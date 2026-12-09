@@ -86,6 +86,20 @@ def wer(ref, hyp, word=False):
     return d[len(h)] / max(1, len(r))
 
 
+def duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout
+    return float(out or 0)
+
+
+def score(text, hyp, word, path):
+    # Un mot isolé qui dure plus de 2 s est un bafouillage de la synthèse, quelle que soit la retranscription.
+    e = wer(text, hyp, word)
+    if word and duration(path) > 2.0:
+        e = max(e, 1.0) + 1.0
+    return e
+
+
 def load(path):
     raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1",
                           "-ar", "16000", "-"], check=True, capture_output=True).stdout
@@ -128,22 +142,24 @@ def main():
                 continue
             word = t["kind"] == "w"
             hyp = hear(model, p, t["text"])
-            e = wer(t["text"], hyp, word)
+            e = score(t["text"], hyp, word, p)
             tries = 0
             if e > 0 and a.voices:
                 from piper_tts import PiperVoice, SynthesisConfig
                 if acc not in voices:
                     voices[acc] = PiperVoice.load(os.path.join(a.voices, MODELS[acc] + ".onnx"))
                 with tempfile.TemporaryDirectory() as tmp:
-                    for ls, ns, nw in VARIANTS:
+                    # Mot isolé : Piper bafouille parfois sur un texte très court ; un point final le stabilise.
+                    plans = [(v, sfx) for sfx in ((".", "") if word else ("",)) for v in VARIANTS]
+                    for (ls, ns, nw), sfx in plans:
                         tries += 1
                         wav, mp3 = os.path.join(tmp, "v.wav"), os.path.join(tmp, "v%d.mp3" % tries)
                         with wave.open(wav, "wb") as wf:
-                            voices[acc].synthesize_wav(t["text"], wf, syn_config=SynthesisConfig(
+                            voices[acc].synthesize_wav(t["text"] + sfx, wf, syn_config=SynthesisConfig(
                                 length_scale=ls, noise_scale=ns, noise_w_scale=nw))
                         encode(wav, mp3)
                         h2 = hear(model, mp3, t["text"])
-                        e2 = wer(t["text"], h2, word)
+                        e2 = score(t["text"], h2, word, mp3)
                         if e2 < e:
                             os.replace(mp3, p)
                             hyp, e, size = h2, e2, os.path.getsize(p)

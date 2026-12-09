@@ -1,53 +1,165 @@
 # Vérification automatique des fichiers audio
 
-Chaque phrase a été retranscrite par Whisper (faster-whisper, modèle small.en) puis comparée au texte attendu.
+Chaque fichier a été retranscrit par Whisper (faster-whisper, modèle `small.en`), sans lui donner le texte attendu, puis la retranscription a été comparée au texte. Un fichier mal reconnu a été régénéré avec d'autres réglages (jusqu'à 4 essais) et la version la mieux reconnue a été gardée.
 
-- Phrases contrôlées : 486 (US + UK)
-- Retranscription identique : 445 (91.6 %)
-- Écarts : 41
+| | Contrôlés | Retranscription identique | Écarts restants |
+|---|---|---|---|
+| Phrases (US + UK) | 488 | 488 (100.0 %) | 0 |
+| Mots isolés (US + UK) | 670 | 523 (78.1 %) | 147 |
 
-Un écart n'est pas forcément une erreur de prononciation : Whisper peut aussi se tromper, surtout sur des phrases très courtes. Les écarts sont listés pour écoute humaine.
+Fichiers corrigés par régénération : 146.
 
-| Accent | Fichier | Texte attendu | Retranscription | WER |
-|---|---|---|---|---|
-| us | 6363a098 | My coworker speaks Spanish. | My co-workers speak Spanish. | 0.75 |
-| us | e1965d73 | My colleague speaks Spanish. | My colleagues speak Spanish. | 0.50 |
-| uk | 6363a098 | My coworker speaks Spanish. | My co-worker speaks Spanish. | 0.50 |
-| uk | b89ccf86 | Can I have a tea and a croissant, please? | And I have a tea in the croissant piece. | 0.44 |
-| us | 9d51cec7 | My co-worker speaks Spanish. | My co-workers speak Spanish. | 0.40 |
-| us | 0c287282 | I was born in 1990. | I was born in 1980-90. | 0.40 |
-| uk | 4698726c | I like tea very much. | I liked you very much. | 0.40 |
-| uk | d39b8a3d | He does not like fish. | It is not like fish. | 0.40 |
-| us | aad26c82 | Is there a pharmacy near here? | Is there a pharma singer here? | 0.33 |
-| uk | 262a328f | I did not get your email. | I did not get your e-mail. | 0.33 |
-| uk | 1d7d9988 | I have not got your email. | I have not got your e-mail. | 0.33 |
-| uk | a888835c | I will send the file tonight. | I will send the file to lite | 0.33 |
-| uk | e5ff213d | I'd like a coffee, please. | It's like a coffee, please. | 0.33 |
-| uk | 79b9b081 | Hello, I have a reservation for Martin. | Hello, I have a reservation from Artin. | 0.29 |
-| uk | d7ed30f7 | It is cold today. | It is called today. | 0.25 |
-| uk | ba33fdeb | I would like to speak to Ms Smith. | I would like to speak to M.S. Smith. | 0.25 |
-| uk | fadf33b2 | Does he speak English? | Thus he speak English. | 0.25 |
-| uk | 06d9cd92 | I work on Monday. | A work on Monday | 0.25 |
-| uk | 5e3b4945 | There are two rooms. | There are two runes. | 0.25 |
-| uk | 87ca518e | Where does he work? | Why does he work? | 0.25 |
-| us | 36894a56 | I have a black cat. | I have a black hat. | 0.20 |
-| us | 661a8d48 | How much is the ticket? | How much is a ticket? | 0.20 |
-| us | 40ff4435 | Can I pay by credit card? | Can I pay by credit code? | 0.17 |
-| us | 3be3858c | I have got a black cat. | I have got a black hat. | 0.17 |
-| us | 6408fad0 | What time does the meeting start? | What time does a meeting start? | 0.17 |
-| us | 30cc451c | How many bags do you have? | How many beds do you have? | 0.17 |
-| us | 44c7a475 | I'll send the file tonight. | I'll send a file tonight. | 0.17 |
-| uk | 1866b50b | I would like a coffee, please. | I would like a puffy, please. | 0.17 |
-| uk | c1e88e5f | Can I have the bill, please? | Can I have the bell, please? | 0.17 |
-| uk | 27f202ba | Paul and his wife work here. | Hall and his wife work here. | 0.17 |
-| uk | 30cc451c | How many bags do you have? | How many banks do you have? | 0.17 |
-| uk | f3b50f16 | I have never taken a plane. | I have never taken a pain. | 0.17 |
-| us | f20788b2 | Currently I am looking for a job. | Currently I am looking for job | 0.14 |
-| us | e04ecd67 | I will send the file this evening. | I will send a file this evening. | 0.14 |
-| uk | 9a0a23d6 | Can I have a glass of water, please? | and I have a glass of water, please." | 0.12 |
-| uk | 5a1a0275 | At the weekend I like reading and cooking. | At the weekend I like weeding and cooking. | 0.12 |
-| us | 606708c1 | Could I have a tea and a croissant, please? | Could I have a tea and a kwasa, please? | 0.11 |
-| us | bd044e94 | Where do you work? Do you like your job? | What do you work? Do you like your job? | 0.11 |
-| uk | 1a763989 | I don't understand. Can you speak more slowly? | I don't understand, and you speak more slowly. | 0.11 |
-| uk | f3f81812 | I am a teacher and I work in a school. | I am a teacher and I work in school. | 0.10 |
-| uk | 98f662ba | I am sorry, I will be ten minutes late for the meeting. | I'm sorry, I will be 10 minutes late for meeting. | 0.08 |
+Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe aussi, surtout sur les phrases très courtes, les noms propres et les mots isolés (le contrôle des mots est donc indicatif). Les écarts sont listés ci-dessous pour une écoute humaine.
+
+## Mots isolés
+
+| Fichier | Texte attendu | Retranscription | WER |
+|---|---|---|---|
+| us/97487236 | restaurant | Listen, it's true, listen and say | 7.00 |
+| us/aa8eba31 | office | T-T-T-T-T-T price | 7.00 |
+| us/4bd02db4 | large | Los ejos, ay es elle | 5.00 |
+| us/50ae46ec | bed | But, it's the... | 4.00 |
+| us/581bb82d | got | Castellan with the hair | 4.00 |
+| us/6ef6e45e | bought | Bohe c'est l'ére | 4.00 |
+| us/ddd42fdc | job | To do this little | 4.00 |
+| uk/4b45564f | TV | I'll survive | 3.00 |
+| uk/9ad1bb62 | weekend | We can't | 3.00 |
+| us/0c5bcd9d | moment | Mob, I essence. | 3.00 |
+| us/5fc7021f | o'clock | Class of 2003 | 3.00 |
+| us/9918f4ae | really | Reason is lay. | 3.00 |
+| uk/20dc1db0 | does | So hands! | 2.00 |
+| uk/2451943b | luggage | Look each | 2.00 |
+| uk/5fc7021f | o'clock | A clock. | 2.00 |
+| uk/b40eb21c | the | Aww, hell. | 2.00 |
+| uk/c5c23c2a | should | shui teo | 2.00 |
+| us/4c807253 | Fridays | Friday is… | 2.00 |
+| us/540ca757 | get | Get to the... | 2.00 |
+| us/87f05176 | 30 | For Civivate | 2.00 |
+| us/95cd8075 | from | frozen alone | 2.00 |
+| us/c1d9c9dd | offer | All's fair. | 2.00 |
+| uk/00f0e6aa | your | Eww | 1.00 |
+| uk/01c3ac8d | How | Hell! | 1.00 |
+| uk/09784e5b | goes | Blues | 1.00 |
+| uk/0c4afe69 | with | Wait. | 1.00 |
+| uk/0c5bcd9d | moment | Mampan | 1.00 |
+| uk/0f29c2a6 | and | Wubububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububububub | 1.00 |
+| uk/1f6a832c | app | Fuck. | 1.00 |
+| uk/2166e5bd | years | Yes. | 1.00 |
+| uk/2db6483e | Could | tsssssssss... | 1.00 |
+| uk/382ba080 | be | Bye! | 1.00 |
+| uk/3b952e97 | bank | BANG! | 1.00 |
+| uk/4024f153 | am | Aaand... | 1.00 |
+| uk/4064c277 | We're | Where? | 1.00 |
+| uk/406f344d | are | Aww. | 1.00 |
+| uk/420372be | today | Zaytay | 1.00 |
+| uk/4220774b | go | Duh | 1.00 |
+| uk/47388410 | It | 8 | 1.00 |
+| uk/49f57491 | lived | Lint | 1.00 |
+| uk/4e388f15 | is | Eh. | 1.00 |
+| uk/506f6903 | We've | Weave | 1.00 |
+| uk/50ae46ec | bed | just | 1.00 |
+| uk/53cacdb9 | big | Bape! | 1.00 |
+| uk/540ca757 | get | DATES | 1.00 |
+| uk/57251588 | at | Atsou | 1.00 |
+| uk/5c3ae3b6 | He | P. | 1.00 |
+| uk/5fd56df9 | bus | Boss. | 1.00 |
+| uk/66895c93 | Paul | pull | 1.00 |
+| uk/69b0596d | don't | So, So, | 1.00 |
+| uk/6ef6e45e | bought | What? | 1.00 |
+| uk/7261c8af | send | scene | 1.00 |
+| uk/72ea8bed | need | Neat. | 1.00 |
+| uk/7ac4d962 | would | Whittle. | 1.00 |
+| uk/8827595f | card | CA- | 1.00 |
+| uk/93f5d17b | croissant | Quasar | 1.00 |
+| uk/9f519cc9 | school | spool | 1.00 |
+| uk/a4761c07 | I'd | I'm into... | 1.00 |
+| uk/a65b72c3 | been | In | 1.00 |
+| uk/ade176a3 | finished | Finish | 1.00 |
+| uk/ae7f4d1c | year | Yeah. | 1.00 |
+| uk/ae9674b9 | booked | Mormont? | 1.00 |
+| uk/afd8d0ec | banks | Thanks! | 1.00 |
+| uk/b241f4fe | bigs | AIMS | 1.00 |
+| uk/b3f184a9 | call | TOOL | 1.00 |
+| uk/b401e629 | tea | T | 1.00 |
+| uk/b6032c0f | hour | Aww. | 1.00 |
+| uk/bdf0855a | find | Fian | 1.00 |
+| uk/c508c328 | must | Maas | 1.00 |
+| uk/d762953e | Did | so | 1.00 |
+| uk/dd1c9ddc | Sam | Some | 1.00 |
+| uk/ddd42fdc | job | Joel | 1.00 |
+| uk/e0aa7e6f | Lyon | Lion | 1.00 |
+| uk/e2befe92 | had | Hat | 1.00 |
+| uk/e5185c1a | than | Then... | 1.00 |
+| uk/e5671e2a | buyed | Blainty! | 1.00 |
+| uk/f203a92b | glass | class | 1.00 |
+| uk/f4b2c848 | beach | Please. | 1.00 |
+| uk/f4b48d8c | her | Huh? | 1.00 |
+| uk/f4c5f285 | piece | Peace. | 1.00 |
+| uk/fd42bc61 | come | COM | 1.00 |
+| us/00f0e6aa | your | Here. | 1.00 |
+| us/0661579a | France | FRANZ | 1.00 |
+| us/0be7cf36 | like | light | 1.00 |
+| us/0f29c2a6 | and | n | 1.00 |
+| us/1f6a832c | app | F | 1.00 |
+| us/2451943b | luggage | LODDEDICILILILILILI | 1.00 |
+| us/27cb3b23 | close | Plews | 1.00 |
+| us/29b19c8a | not | Non- | 1.00 |
+| us/2a6fcf2d | accountant | ACCOUNTED | 1.00 |
+| us/2c95c42b | rooms | Ousilans | 1.00 |
+| us/3044938a | parents | Parachins | 1.00 |
+| us/37fd327a | room | Fusilicinalae | 1.00 |
+| us/382ba080 | be | B | 1.00 |
+| us/4024f153 | am | him | 1.00 |
+| us/406f344d | are | EH | 1.00 |
+| us/4124f2e6 | an | ...in. | 1.00 |
+| us/44f1708a | Sorry | Sophie | 1.00 |
+| us/47388410 | It | Ist. | 1.00 |
+| us/49f57491 | lived | Later. | 1.00 |
+| us/4c5165c8 | lot | Lassen... | 1.00 |
+| us/53cacdb9 | big | Pity | 1.00 |
+| us/57251588 | at | Yes. | 1.00 |
+| us/57f20f90 | Smith | SMANSSSSSSSSSSS | 1.00 |
+| us/59167492 | finish | Fizenhesh | 1.00 |
+| us/5b155444 | colleague | Khaledi | 1.00 |
+| us/5cb7f3a1 | mustn't | mustn | 1.00 |
+| us/621cd814 | Do | 2 | 1.00 |
+| us/6261af7f | sent | SEND | 1.00 |
+| us/69343c68 | of | oi | 1.00 |
+| us/720c3fd5 | tired | HIDE! | 1.00 |
+| us/76c55440 | cooked | Cutie | 1.00 |
+| us/82eef0ad | bigger | Vega | 1.00 |
+| us/888603c3 | three | Be | 1.00 |
+| us/89a3b5d3 | rain | PAIN! | 1.00 |
+| us/8b2c112f | want | 1. | 1.00 |
+| us/934449e6 | 1990 | 1998-90 | 1.00 |
+| us/93f5d17b | croissant | Hwatha. | 1.00 |
+| us/9a3d08ff | July | T | 1.00 |
+| us/9cd71404 | doing | Zooling | 1.00 |
+| us/a3ce4d61 | worked | Werti | 1.00 |
+| us/a4761c07 | I'd | and | 1.00 |
+| us/a65b72c3 | been | Than | 1.00 |
+| us/adbcc5ee | minutes | Metists | 1.00 |
+| us/ae7f4d1c | year | YEAH | 1.00 |
+| us/ae9674b9 | booked | BOTTA | 1.00 |
+| us/aeb44395 | five | Farsiv | 1.00 |
+| us/afad8963 | fish | Phonization | 1.00 |
+| us/b241f4fe | bigs | BAKES | 1.00 |
+| us/b3711c47 | check | Chatty | 1.00 |
+| us/b401e629 | tea | T | 1.00 |
+| us/b5ce175e | arrive | Adderahasiv | 1.00 |
+| us/bb4ecf1c | bill | Betel | 1.00 |
+| us/c2ecdf53 | long | lon | 1.00 |
+| us/c487c2fe | born | button | 1.00 |
+| us/c7e7bc2e | store | STOY | 1.00 |
+| us/cafafb13 | German | Cheers! | 1.00 |
+| us/d4b5cafd | reserved | Resurrected | 1.00 |
+| us/d762953e | Did | Zetulule | 1.00 |
+| us/e0aa7e6f | Lyon | LION | 1.00 |
+| us/e5185c1a | than | FEN | 1.00 |
+| us/e5671e2a | buyed | bite | 1.00 |
+| us/e6ef5696 | Look | literally | 1.00 |
+| us/ed786bd6 | can't | Khant! | 1.00 |
+| us/f4c5f285 | piece | Peace. | 1.00 |
+| us/f79f39aa | nurse | Nisses | 1.00 |
+| uk/50d9a1b9 | I'll | I am. | 0.50 |
+
