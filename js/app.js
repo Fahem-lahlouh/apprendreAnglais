@@ -110,6 +110,61 @@ Au plus 4 erreurs, les plus importantes d'abord. Si la réponse est juste, error
     errors: (j.errors || []).slice(0, 4).map(e => ({ tag: D.TAGS[e.tag] || e.tag === 'voc' ? e.tag : it.t, wrong: String(e.wrong || ''), right: String(e.right || ''), why: String(e.why || '') })),
     better: String(j.better || ''), tip: String(j.tip || ''), minor: [] };
 }
+// ---------- langue des explications (français, arabe ou les deux) et prononciation écrite ----------
+const AR = window.AR || {}, Pron = window.Pron;
+const wantFr = () => (S.lang || 'fr+ar') !== 'ar';
+const wantAr = () => (S.lang || 'fr+ar') !== 'fr';
+const arSpan = t => `<span class="ar" dir="rtl" lang="ar">${esc(t)}</span>`;
+// Texte français du contenu (consigne, traduction) avec sa version arabe.
+function bi(fr) {
+  const ar = AR[fr];
+  if (!ar) return esc(fr);
+  return (wantFr() ? esc(fr) : '') + (wantAr() ? arSpan(ar) : '');
+}
+// Prononciation approximative écrite en lettres françaises et arabes.
+function pronLine(text) {
+  const p = Pron && Pron.pronounce(text);
+  if (!p) return '';
+  return `<span class="pron" title="Prononciation approximative : l’écoute reste la référence">${wantFr() ? `<span class="pf"><b>Se prononce</b> ${esc(p.fr)}</span>` : ''}${wantAr() ? `<span class="pa" dir="rtl" lang="ar"><b>النطق</b> ${esc(p.ar)}</span>` : ''}</span>`;
+}
+// Explications produites par le moteur (en français) : la version arabe est demandée à Claude puis gardée en mémoire.
+const AR_KEY = 'anglais-pas-a-pas.ar';
+let arCache = {};
+try { arCache = JSON.parse(localStorage.getItem(AR_KEY)) || {}; } catch (e) { /* pas de stockage */ }
+const arPending = new Set();
+let arFailed = false;
+function ex(fr) {
+  fr = String(fr || '');
+  if (!wantAr() || !fr) return esc(fr);
+  const ar = arCache[fr];
+  const arPart = ar ? arSpan(ar) : `<span class="ar wait" dir="rtl" lang="ar" data-ar="${esc(fr)}">${aiOn() && !arFailed ? '… الترجمة' : ''}</span>`;
+  return (wantFr() || !ar ? esc(fr) : '') + arPart;
+}
+async function fillArabic() {
+  if (!wantAr() || !aiOn() || arFailed) return;
+  const todo = [...new Set([...document.querySelectorAll('[data-ar]')].map(n => n.dataset.ar))].filter(t => !arCache[t] && !arPending.has(t)).slice(0, 12);
+  if (!todo.length) return;
+  todo.forEach(t => arPending.add(t));
+  try {
+    const j = parseJSON(await askAI(`Tu traduis en arabe standard moderne des explications de grammaire anglaise destinées à un débutant. Garde tels quels, en lettres latines, les mots et exemples anglais. Sois fidèle et simple.
+Réponds uniquement avec un objet JSON de la forme {"t": ["traduction 1", "traduction 2"]}, dans le même ordre que les textes.
+Textes :
+${todo.map((t, i) => (i + 1) + '. ' + t).join('\n')}`));
+    if (!Array.isArray(j.t) || j.t.length !== todo.length) throw new Error('format');
+    todo.forEach((t, i) => { if (j.t[i]) arCache[t] = String(j.t[i]); });
+    const keys = Object.keys(arCache);
+    if (keys.length > 400) keys.slice(0, keys.length - 400).forEach(k => delete arCache[k]);
+    try { localStorage.setItem(AR_KEY, JSON.stringify(arCache)); } catch (e) { /* mode privé */ }
+  } catch (e) { arFailed = true; }
+  todo.forEach(t => arPending.delete(t));
+  document.querySelectorAll('[data-ar]').forEach(n => {
+    const ar = arCache[n.dataset.ar];
+    if (ar) { n.textContent = ar; n.classList.remove('wait'); n.removeAttribute('data-ar'); }
+    else if (arFailed) n.textContent = '';
+  });
+  if (!arFailed) fillArabic();
+}
+
 // Moteurs que l'élève a déclarés inaudibles dans le test audio : on les évite en mode automatique.
 const unheard = () => Object.fromEntries(Object.entries(S.heard || {}).filter(([, v]) => v === false).map(([k]) => [k, 'unheard']));
 function speak(text, speed, restart) {
@@ -121,13 +176,15 @@ function speak(text, speed, restart) {
 }
 // Boutons d'écoute d'une phrase : normal, lent, mot par mot.
 function spk(text, o = {}) {
-  if (!canAudio() || !text) return '';
+  if (!text) return '';
+  if (!canAudio()) return o.noPron ? '' : pronLine(text);
   const t = esc(text), open = openWords.has(text);
   let h = `<span class="aud"><button class="spk" data-act="say" data-text="${t}" aria-label="Écouter la phrase" title="Écouter (réappuyer pour arrêter)">${icon('spk')}</button>`
     + `<button class="spk txt" data-act="say-slow" data-text="${t}" aria-label="Écouter lentement" title="Écouter lentement">lent</button>`;
   if (!o.noWords && AK.wordsOf(text).length > 1) h += `<button class="spk txt" data-act="words" data-text="${t}" aria-expanded="${open}" title="Écouter mot par mot">mots</button>`;
   h += '</span>';
-  if (open) h += `<span class="words" lang="en">${AK.wordsOf(text).map(w => `<button data-act="say-word" data-text="${esc(w)}" title="Écouter « ${esc(w)} »">${esc(w)}</button>`).join('')}</span>`;
+  if (open) h += `<span class="words" lang="en">${AK.wordsOf(text).map(w => { const p = Pron && Pron.pronounce(w); return `<button data-act="say-word" data-text="${esc(w)}" title="Écouter « ${esc(w)} »">${esc(w)}${p ? `<small>${wantFr() ? esc(p.fr) : ''}${wantFr() && wantAr() ? ' · ' : ''}${wantAr() ? `<span lang="ar">${esc(p.ar)}</span>` : ''}</small>` : ''}</button>`; }).join('')}</span>`;
+  if (!o.noPron) h += pronLine(text);
   return h;
 }
 // Met à jour les boutons et le message d'erreur sans redessiner toute la page.
@@ -418,15 +475,15 @@ function exerciseBody(it) {
   if (it.k === 'mcq') {
     h += `<p class="prompt">${esc(it.q)}</p><div class="opts" role="group">${it.o.map((o, i) => `<button data-act="choose" data-i="${i}" aria-pressed="${cur.choice === i}" ${checked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
   } else if (it.k === 'gap') {
-    h += `<p class="gapline" lang="en">${esc(it.s).replace('___', `<span class="slot">${esc(cur.choice || ' ')}</span>`)}</p><p class="sub">${esc(it.fr)}</p>
+    h += `<p class="gapline" lang="en">${esc(it.s).replace('___', `<span class="slot">${esc(cur.choice || ' ')}</span>`)}</p><p class="sub">${bi(it.fr)}</p>
       <div class="opts" role="group">${it.o.split('/').map(o => `<button data-act="pick" data-v="${esc(o)}" aria-pressed="${cur.choice === o}" ${checked ? 'disabled' : ''} lang="en">${esc(o)}</button>`).join('')}</div>`;
   } else if (it.k === 'listen') {
     const a = answersFor(it)[0];
     h += `<p class="prompt">Écoute, puis écris la phrase en anglais.</p><div class="play">
       <button class="btn" data-act="say" data-restart="1" data-text="${esc(a)}">${icon('spk')} Écouter</button><button class="btn ghost" data-act="say-slow" data-restart="1" data-text="${esc(a)}">Plus lentement</button></div>` + typeBox('Écris ce que tu entends…');
   } else {
-    h += `<p class="prompt">${esc(it.fr)}</p>`;
-    if (it.k === 'fix') h += `<p class="sub">Cette phrase contient une erreur. Corrige-la :</p><p class="wrong-src" lang="en">${esc(it.w)}</p>`;
+    h += `<p class="prompt">${bi(it.fr)}</p>`;
+    if (it.k === 'fix') h += `<p class="sub">Cette phrase contient une erreur. Corrige-la :</p><p class="wrong-src" lang="en">${esc(it.w)}${pronLine(it.w)}</p>`;
     if (it.k === 'free') h += `<p class="sub">Écris une ou deux phrases en anglais. ${aiOn() ? 'Claude corrigera ta phrase, quelle qu’elle soit.' : 'Plusieurs réponses sont possibles.'}</p>`;
     if (it.k === 'build' && !cur.typing) {
       h += `<div class="zone"><div class="answer" aria-label="Ta phrase">${cur.built.map((ti, k) => `<button class="tile" data-act="untile" data-k="${k}" ${checked ? 'disabled' : ''} lang="en">${esc(cur.tiles[ti])}</button>`).join('')}</div>
@@ -470,13 +527,13 @@ function feedback(it) {
     h += `<div><p class="lbl">Correction</p><p class="sent" lang="en">${r.skipped || it.k === 'mcq' ? esc(ans) : marked(r.A, r.ops, 'a') || esc(ans)} ${spk(ans)}</p></div>`;
     if (r.better) h += `<div><p class="lbl">Encore plus naturel</p><p class="sent" lang="en">${esc(r.better)} ${spk(r.better)}</p></div>`;
   }
-  if (it.k === 'listen' || it.k === 'gap') h += `<p class="small mute">Traduction : ${esc(it.fr)}</p>`;
+  if (it.fr && it.k !== 'free' && it.k !== 'mcq') h += `<p class="trad"><b>Traduction</b> ${bi(it.fr)}</p>`;
   if (r.errors && r.errors.length) {
-    h += `<div><p class="lbl">Pourquoi ?</p><ul class="why">${r.errors.map(e => `<li>${e.wrong || e.right ? `<span class="pair" lang="en">${e.wrong ? `<s>${esc(cap(e.wrong))}</s>` : ''}${e.wrong && e.right ? ' → ' : ''}${e.right ? `<em>${esc(cap(e.right))}</em>` : ''}</span>` : ''}<span>${esc(cap(e.why))}</span></li>`).join('')}</ul></div>`;
+    h += `<div><p class="lbl">Pourquoi ?</p><ul class="why">${r.errors.map(e => `<li>${e.wrong || e.right ? `<span class="pair" lang="en">${e.wrong ? `<s>${esc(cap(e.wrong))}</s>` : ''}${e.wrong && e.right ? ' → ' : ''}${e.right ? `<em>${esc(cap(e.right))}</em>` : ''}</span>` : ''}<span>${ex(cap(e.why))}</span></li>`).join('')}</ul></div>`;
   }
   if (r.minor && r.minor.length) h += r.minor.map(m => `<p class="small">${esc(m)}</p>`).join('');
   if (r.tip) h += `<p>${esc(r.tip)}</p>`;
-  if (it.n) h += `<div class="key"><p class="lbl">Le point clé</p><p>${esc(it.n)}</p><button class="link" data-act="fiche" data-tag="${it.t}">Voir la fiche : ${esc(D.TAGS[it.t].name)}</button></div>`;
+  if (it.n) h += `<div class="key"><p class="lbl">Le point clé</p><p>${ex(it.n)}</p><button class="link" data-act="fiche" data-tag="${it.t}">Voir la fiche : ${esc(D.TAGS[it.t].name)}</button></div>`;
   if (cur.remedQueued && !ok) h += `<p class="small"><b>On refait un exercice sur ce point juste après.</b></p>`;
   if (cur.more) h += `<div class="ai-box">${esc(cur.more)}</div>`;
   if (cur.busy) h += `<div class="busy"><i></i>Claude réfléchit…</div>`;
@@ -553,6 +610,8 @@ function viewHome() {
     <div><label for="goal">Objectif quotidien</label><select id="goal">${[20, 40, 80, 150].map(g => `<option value="${g}" ${S.goal === g ? 'selected' : ''}>${g} XP${g === 40 ? ' (conseillé)' : ''}</option>`).join('')}</select></div>
     <div><label for="rate">Vitesse de la voix</label><select id="rate">${[[0.75, 'Lente'], [0.9, 'Posée'], [1, 'Normale']].map(([v, n]) => `<option value="${v}" ${S.rate === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <label for="accent" style="margin-top:12px">Accent</label><select id="accent"><option value="us" ${S.accent !== 'uk' ? 'selected' : ''}>Américain (US)</option><option value="uk" ${S.accent === 'uk' ? 'selected' : ''}>Britannique (UK)</option></select></div>
+    <div><label for="lang">Langue des explications</label><select id="lang">${[['fr+ar', 'Français + arabe'], ['fr', 'Français seulement'], ['ar', 'Arabe seulement']].map(([v, n]) => `<option value="${v}" ${(S.lang || 'fr+ar') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <p class="small mute" style="margin-top:8px">Traductions et prononciations écrites : aides approximatives, non relues par un locuteur arabophone.${aiOn() ? '' : ' Les explications de grammaire en arabe demandent Claude (indisponible ici).'}</p></div>
     <div><label for="engine">Voix utilisée</label><select id="engine">${[['auto', 'Automatique (conseillé)'], ['file', 'Enregistrements intégrés'], ['claude', 'Voix Claude'], ['browser', 'Voix du navigateur']].map(([v, n]) => `<option value="${v}" ${(S.engine || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <p style="margin-top:10px"><button class="btn ghost" data-act="audio-diag">Tester le son</button></p></div>
     <div><p style="font-weight:600;margin-bottom:6px">Niveau</p><div class="seg">${D.LEVELS.map((x, i) => `<button data-act="set-level" data-v="${i}" aria-pressed="${S.level === i}">${x.code}</button>`).join('')}</div><p style="margin-top:8px"><button class="link" data-act="test">Refaire le mini-test</button></p></div>
@@ -578,7 +637,7 @@ function viewDone() {
     <div class="cta"><button class="btn sun big" data-act="lesson-again">Encore une leçon</button><button class="btn ghost" data-act="home">Retour à l’accueil</button></div>
   </div></section>
   <section class="band"><div class="wrap grid2">${streakPanel(V.stamped)}
-    <div class="panel"><h2>À retenir</h2>${keep.length ? `<ul class="why" style="margin-top:6px">${keep.map(t => [t, byTag[t]]).map(([t, es]) => `<li><b>${esc(D.TAGS[t].name)}</b><span>${esc(cap(es[0].why))}</span><button class="link" data-act="fiche" data-tag="${t}" style="justify-self:start">Revoir la fiche</button></li>`).join('')}</ul>` : '<p>Aucune erreur sur cette leçon.</p>'}
+    <div class="panel"><h2>À retenir</h2>${keep.length ? `<ul class="why" style="margin-top:6px">${keep.map(t => [t, byTag[t]]).map(([t, es]) => `<li><b>${esc(D.TAGS[t].name)}</b><span>${ex(cap(es[0].why))}</span><button class="link" data-act="fiche" data-tag="${t}" style="justify-self:start">Revoir la fiche</button></li>`).join('')}</ul>` : '<p>Aucune erreur sur cette leçon.</p>'}
       ${weak.length ? `<p style="margin-top:16px"><b>Prochaine leçon :</b> on insistera sur ${esc(weak.map(t => D.TAGS[t].name).join(', '))}.</p>` : ''}</div></div></section>`;
 }
 const ENGINE_NAME = { file: 'Enregistrements intégrés', claude: 'Voix Claude', browser: 'Voix du navigateur' };
@@ -627,8 +686,8 @@ function viewModal() {
   if (modal.type === 'audio') return audioModal();
   if (modal.type === 'fiche') {
     const T = D.TAGS[modal.tag];
-    return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(T.name)}</h2><p>${esc(T.fiche)}</p>
-      <ul class="ex">${T.ex.map(([en, fr]) => `<li><div><b lang="en">${esc(en)}</b><br><span class="small mute">${esc(fr)}</span></div>${spk(en)}</li>`).join('')}</ul>
+    return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(T.name)}</h2><p>${ex(T.fiche)}</p>
+      <ul class="ex">${T.ex.map(([en, fr]) => `<li><div><b lang="en">${esc(en)}</b><br><span class="small mute">${bi(fr)}</span></div>${spk(en)}</li>`).join('')}</ul>
       <div class="row-btns">${V.view !== 'lesson' && V.view !== 'test' ? `<button class="btn" data-act="train" data-tag="${modal.tag}">S’entraîner sur ce point</button>` : ''}<button class="btn ghost" data-act="close">Fermer</button></div></div></div>`;
   }
   if (modal.type === 'confirm') {
@@ -656,6 +715,7 @@ function render(top) {
   const ta = document.getElementById('say');
   if (ta && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
   syncAudioUI();
+  fillArabic();
   player.prefetch([...new Set([...document.querySelectorAll('[data-act="say"],[data-act="say-word"]')].map(b => b.dataset.text))], S.accent);
 }
 
@@ -711,7 +771,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'ask-reset': modal = { type: 'confirm', title: 'Tout effacer ?', text: 'Ta progression, ta série et ton carnet d’erreurs seront supprimés de cet appareil.', yes: 'Tout effacer', no: 'Annuler', act: 'reset' }; render(); break;
-    case 'reset': { const keep = { goal: S.goal, rate: S.rate, accent: S.accent, engine: S.engine, heard: S.heard }; S = Object.assign(E.blank(), keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
+    case 'reset': { const keep = { goal: S.goal, rate: S.rate, lang: S.lang, accent: S.accent, engine: S.engine, heard: S.heard }; S = Object.assign(E.blank(), keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
   }
 });
 // Garder le panneau des réglages ouvert quand la page est redessinée.
@@ -725,6 +785,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); render(); }
   if (e.target.id === 'rate') { S.rate = +e.target.value; save(); }
+  if (e.target.id === 'lang') { S.lang = e.target.value; arFailed = false; save(); render(); }
   if (e.target.id === 'accent') { S.accent = e.target.value === 'uk' ? 'uk' : 'us'; save(); }
   if (e.target.id === 'engine') { S.engine = e.target.value; player.reset(); save(); }
 });

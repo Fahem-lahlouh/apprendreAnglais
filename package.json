@@ -4,7 +4,7 @@
   "private": true,
   "description": "Application pour apprendre l'anglais en construisant de vraies phrases, avec correction expliquée et progression.",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/audio.test.js",
+    "test": "node tests/engine.test.js && node tests/audio.test.js && node tests/content.test.js",
     "e2e": "node tests/e2e-audio.js",
     "audio:list": "node tools/audio-texts.js"
   }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anglais pas à pas</title>
-<meta name="claude:search" content="Application pour apprendre l'anglais quand on est francophone débutant : un mini-test de niveau, puis des leçons où l'on construit de vraies phrases (voyage, travail, vie courante). Chaque faute est corrigée et expliquée en français, les exercices suivants insistent sur les erreurs, et la progression, l'XP et la série de jours sont gardées. Chaque phrase et chaque mot s'écoutent en accent américain ou britannique, à vitesse normale ou lente. Le design reprend une ligne de métro : chaque niveau est une station.">
+<meta name="claude:search" content="Application pour apprendre l'anglais quand on est francophone débutant : un mini-test de niveau, puis des leçons où l'on construit de vraies phrases (voyage, travail, vie courante). Chaque faute est corrigée et expliquée en français, avec traduction en arabe et prononciation écrite en lettres françaises et arabes, les exercices suivants insistent sur les erreurs, et la progression, l'XP et la série de jours sont gardées. Chaque phrase et chaque mot s'écoutent en accent américain ou britannique, à vitesse normale ou lente. Le design reprend une ligne de métro : chaque niveau est une station.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -159,6 +159,15 @@ textarea.say{font-size:19px;min-height:110px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.spk.playing,.btn.playing,.words button.playing{animation:none}}
 .words{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
 .words button{min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:500 17px var(--f1);color:var(--ink)}
+/* arabe, prononciation écrite, traduction */
+.ar{display:block;font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;font-size:1.08em;line-height:1.7;text-align:right;unicode-bidi:isolate}
+.ar.wait{opacity:.55;font-size:.9em}
+.pron{flex-basis:100%;display:grid;gap:2px;font:400 15px/1.5 var(--f2);color:var(--mute);margin-top:2px}
+.pron b{font-weight:600;font-size:12px;margin-inline-end:6px}
+.pron .pa{font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;font-size:17px;text-align:right}
+.wrong-src .pron{margin-top:6px}
+.trad{font-size:16px}.trad b{font-size:13px;color:var(--mute);margin-inline-end:6px}
+.words button small{display:block;font:400 12px/1.3 var(--f2);color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink);border:2px solid var(--ko);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;display:grid;gap:10px}
 .diag{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .diag li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -222,6 +231,8 @@ textarea.say{font-size:19px;min-height:110px;resize:vertical}
 <main id="app"><div class="band blue"><div class="wrap"><h1>Anglais pas à pas</h1><p style="margin-top:12px">Chargement de ta leçon…</p></div></div></main>
 <script src="audio/manifest.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/ar.js"></script>
+<script src="js/pron.js"></script>
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>
