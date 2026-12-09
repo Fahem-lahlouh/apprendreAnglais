@@ -48,7 +48,7 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `js/engine.js` : le moteur (normalisation, correction expliquée, adaptation, série)
 - `js/audio.js` : la lecture audio (enregistrements → voix Claude → voix du navigateur)
 - `js/app.js` : l'interface
-- `audio/us`, `audio/uk` : les enregistrements MP3 ; `audio/manifest.js` : leur liste
+- `audio/us`, `audio/uk` : les enregistrements MP3 sources ; `audio/us-*.mp3`, `audio/uk-*.mp3` : les paquets chargés par l'appli (`tools/pack_audio.py`) ; `audio/manifest.js` : leur contenu
 - `tools/` : génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
 - `tests/` : moteur, audio, et test de bout en bout dans Chromium
 - `docs/AUDIT.md` : audit, architecture cible, feuille de route

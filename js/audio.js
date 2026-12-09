@@ -101,7 +101,7 @@ function createPlayer(opts) {
   P.on = f => { listeners.add(f); return () => listeners.delete(f); };
   // loading : lecture demandée, pas encore confirmée ; playing : le moteur a signalé le démarrage.
   P.state = () => ({ playing: !!(P.current && P.current.engine), loading: !!(P.current && !P.current.engine), text: P.current && P.current.text, speed: P.current && P.current.speed, engine: P.current && P.current.engine, error: P.lastError });
-  P.hasFile = text => ids.has(audioId(text));
+  P.hasFile = (text, accent) => { const id = audioId(text); return ids.has(id) && (!usePacks || !accent || !!locate(accent, id)); };
   P.fileCount = () => ids.size;
   P.voices = () => synth ? synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang || '')) : [];
   P.available = () => ({ file: ids.size > 0, claude: !!P.tts, browser: !!synth });
@@ -311,7 +311,8 @@ function createPlayer(opts) {
     const accent = o.accent === 'uk' ? 'uk' : 'us';
     const avail = P.available();
     let order = o.only ? (avail[o.only] ? [o.only] : []) : engineOrder(o.engine, avail, P.broken);
-    if (!o.only && !ids.has(audioId(text))) order = order.filter(e => e !== 'file');
+    // Pas d'enregistrement pour ce texte dans cet accent : on passe directement aux autres voix.
+    if (!o.only && !P.hasFile(text, accent)) order = order.filter(e => e !== 'file');
     P.current = { text, speed, engine: null };
     P.lastError = null;
     emit();

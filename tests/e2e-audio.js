@@ -124,7 +124,7 @@ const FAKE_SYNTH = `(() => {
     await page.locator('.modal [data-act="words"]').first().click();
     const chips = page.locator('.modal .words button');
     ok(await chips.count() >= 2, 'mots : boutons affichés');
-    await chips.nth(1).click();
+    await chips.nth(2).click(); // « tired » (un mot dont l’enregistrement est livré)
     await page.waitForSelector('.modal .words button[aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'mot : lecture non confirmée'));
     await page.click('.modal [data-act="close"]');
 
@@ -220,5 +220,5 @@ const FAKE_SYNTH = `(() => {
 
 function window_count() {
   const M = require('../audio/manifest.js');
-  return M.count * Object.keys(M.voices).length;
+  return M.count * Object.keys(M.voices).length - M.withheld;
 }

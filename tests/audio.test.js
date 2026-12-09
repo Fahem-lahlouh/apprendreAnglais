@@ -68,7 +68,16 @@ for (const acc of Object.keys(M.voices)) {
     }
     if (off !== pack.length) bad++;
   }
-  ok(bad === 0 && n === ids.size, `paquets ${acc} : ${bad} écart(s) avec les fichiers sources (${n} entrées) → relancer tools/pack_audio.py`);
+  ok(bad === 0 && n > ids.size * 0.85 && n <= ids.size, `paquets ${acc} : ${bad} écart(s) avec les fichiers sources (${n} entrées) → relancer tools/pack_audio.py`);
+}
+
+// toutes les phrases sont livrées dans les deux accents (seuls des mots isolés douteux peuvent être retirés)
+{
+  const inPack = acc => new Set(Object.values(M.packs[acc]).flatMap(l => l.split(',').map(e => e.split(':')[0])));
+  const us = inPack('us'), uk = inPack('uk');
+  const lost = texts.filter(t => t.kind === 's' && !(us.has(t.id) && uk.has(t.id)));
+  ok(lost.length === 0, `paquets : ${lost.length} phrase(s) absente(s)`);
+  eq(ids.size * 2 - us.size - uk.size, M.withheld, 'paquets : nombre de mots retirés');
 }
 
 // ---------- lecteur avec de faux moteurs ----------

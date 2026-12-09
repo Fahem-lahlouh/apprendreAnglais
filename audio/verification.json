@@ -1,4 +1,12 @@
 {
+"uk/00f0e6aa": {
+"heard": "Eww",
+"kind": "w",
+"size": 4798,
+"text": "your",
+"tries": 8,
+"wer": 1.0
+},
 "uk/010382db": {
 "heard": "LEAVING",
 "kind": "w",
@@ -14,6 +22,14 @@
 "text": "Excuse me, where is the station?",
 "tries": 0,
 "wer": 0.0
+},
+"uk/01c3ac8d": {
+"heard": "Hell!",
+"kind": "w",
+"size": 4668,
+"text": "How",
+"tries": 8,
+"wer": 1.0
 },
 "uk/01e7403f": {
 "heard": "You should go to bed.",
@@ -135,6 +151,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/09784e5b": {
+"heard": "Blues",
+"kind": "w",
+"size": 4798,
+"text": "goes",
+"tries": 8,
+"wer": 1.0
+},
 "uk/09ad7134": {
 "heard": "I go to work by Metro.",
 "kind": "s",
@@ -182,6 +206,22 @@
 "text": "I was born in 1990.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/0c4afe69": {
+"heard": "...with...",
+"kind": "w",
+"size": 4145,
+"text": "with",
+"tries": 3,
+"wer": 0.0
+},
+"uk/0c5bcd9d": {
+"heard": "Mampan",
+"kind": "w",
+"size": 4537,
+"text": "moment",
+"tries": 8,
+"wer": 1.0
 },
 "uk/0c6ab7d3": {
 "heard": "How many suitcases do you have?",
@@ -237,6 +277,14 @@
 "size": 9762,
 "text": "Is there a restaurant near here?",
 "tries": 0,
+"wer": 0.0
+},
+"uk/0f29c2a6": {
+"heard": "and",
+"kind": "w",
+"size": 5190,
+"text": "and",
+"tries": 1,
 "wer": 0.0
 },
 "uk/0f79fd98": {
@@ -423,6 +471,22 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/1f6a832c": {
+"heard": "Fuck.",
+"kind": "w",
+"size": 4145,
+"text": "app",
+"tries": 8,
+"wer": 1.0
+},
+"uk/20dc1db0": {
+"heard": "Salsa",
+"kind": "w",
+"size": 5321,
+"text": "does",
+"tries": 8,
+"wer": 1.0
+},
 "uk/213b65cb": {
 "heard": "Here.",
 "kind": "w",
@@ -430,6 +494,14 @@
 "text": "here",
 "tries": 0,
 "wer": 0.0
+},
+"uk/2166e5bd": {
+"heard": "Yes.",
+"kind": "w",
+"size": 3884,
+"text": "years",
+"tries": 8,
+"wer": 1.0
 },
 "uk/23308124": {
 "heard": "I've already been to New York.",
@@ -446,6 +518,14 @@
 "text": "apples",
 "tries": 0,
 "wer": 0.0
+},
+"uk/2451943b": {
+"heard": "Luckage",
+"kind": "w",
+"size": 5713,
+"text": "luggage",
+"tries": 8,
+"wer": 1.0
 },
 "uk/2481e602": {
 "heard": "How much does the ticket cost?",
@@ -655,6 +735,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/2db6483e": {
+"heard": "questions ...",
+"kind": "w",
+"size": 22953,
+"text": "Could",
+"tries": 8,
+"wer": 2.0
+},
 "uk/2e3e57fb": {
 "heard": "Reading",
 "kind": "w",
@@ -855,6 +943,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/382ba080": {
+"heard": "Bae",
+"kind": "w",
+"size": 3492,
+"text": "be",
+"tries": 8,
+"wer": 1.0
+},
 "uk/3845ff3e": {
 "heard": "before.",
 "kind": "w",
@@ -886,6 +982,14 @@
 "text": "Is there a restaurant around here?",
 "tries": 0,
 "wer": 0.0
+},
+"uk/3b952e97": {
+"heard": "BANG!",
+"kind": "w",
+"size": 4145,
+"text": "bank",
+"tries": 8,
+"wer": 1.0
 },
 "uk/3baaf4e6": {
 "heard": "Bags",
@@ -927,6 +1031,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/4024f153": {
+"heard": "Aaand...",
+"kind": "w",
+"size": 10023,
+"text": "am",
+"tries": 8,
+"wer": 1.0
+},
 "uk/403b595e": {
 "heard": "Hello, can you hear me?",
 "kind": "s",
@@ -934,6 +1046,22 @@
 "text": "Hello! Can you hear me?",
 "tries": 1,
 "wer": 0.0
+},
+"uk/4064c277": {
+"heard": "Where?",
+"kind": "w",
+"size": 4276,
+"text": "We're",
+"tries": 8,
+"wer": 1.0
+},
+"uk/406f344d": {
+"heard": "Aww.",
+"kind": "w",
+"size": 3623,
+"text": "are",
+"tries": 8,
+"wer": 1.0
 },
 "uk/40ff4435": {
 "heard": "Can I pay by credit card?",
@@ -965,6 +1093,22 @@
 "size": 10676,
 "text": "I have been to New York before.",
 "tries": 0,
+"wer": 0.0
+},
+"uk/420372be": {
+"heard": "Zaytay",
+"kind": "w",
+"size": 4668,
+"text": "today",
+"tries": 8,
+"wer": 1.0
+},
+"uk/4220774b": {
+"heard": "Go!",
+"kind": "w",
+"size": 3884,
+"text": "go",
+"tries": 5,
 "wer": 0.0
 },
 "uk/42454824": {
@@ -1079,6 +1223,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/47388410": {
+"heard": "It.",
+"kind": "w",
+"size": 3492,
+"text": "It",
+"tries": 5,
+"wer": 0.0
+},
 "uk/48118245": {
 "heard": "Scotland",
 "kind": "w",
@@ -1127,6 +1279,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/49f57491": {
+"heard": "lived.",
+"kind": "w",
+"size": 4145,
+"text": "lived",
+"tries": 2,
+"wer": 0.0
+},
 "uk/4a0aa091": {
 "heard": "I am 30.",
 "kind": "s",
@@ -1142,6 +1302,14 @@
 "text": "The hotel is nice. It is near the beach.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/4b45564f": {
+"heard": "I'll survive",
+"kind": "w",
+"size": 10937,
+"text": "TV",
+"tries": 8,
+"wer": 4.0
 },
 "uk/4b838ebe": {
 "heard": "I need information.",
@@ -1199,6 +1367,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/4e388f15": {
+"heard": "is",
+"kind": "w",
+"size": 4668,
+"text": "is",
+"tries": 1,
+"wer": 0.0
+},
 "uk/4f05dbaa": {
 "heard": "I have never been on a plane.",
 "kind": "s",
@@ -1231,12 +1407,36 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/506f6903": {
+"heard": "Weave",
+"kind": "w",
+"size": 5190,
+"text": "We've",
+"tries": 8,
+"wer": 1.0
+},
+"uk/50ae46ec": {
+"heard": "Fire suit.",
+"kind": "w",
+"size": 5713,
+"text": "bed",
+"tries": 8,
+"wer": 2.0
+},
 "uk/50b8d09c": {
 "heard": "You",
 "kind": "w",
 "size": 4406,
 "text": "you",
 "tries": 2,
+"wer": 0.0
+},
+"uk/50d9a1b9": {
+"heard": "I'll...",
+"kind": "w",
+"size": 4145,
+"text": "I'll",
+"tries": 1,
 "wer": 0.0
 },
 "uk/526dfd3a": {
@@ -1270,6 +1470,22 @@
 "text": "She is an engineer.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/53cacdb9": {
+"heard": "Bape!",
+"kind": "w",
+"size": 4406,
+"text": "big",
+"tries": 8,
+"wer": 1.0
+},
+"uk/540ca757": {
+"heard": "DATES",
+"kind": "w",
+"size": 4276,
+"text": "get",
+"tries": 8,
+"wer": 1.0
 },
 "uk/542bcc94": {
 "heard": "Bye!",
@@ -1342,6 +1558,14 @@
 "text": "black",
 "tries": 0,
 "wer": 0.0
+},
+"uk/57251588": {
+"heard": "Atsou",
+"kind": "w",
+"size": 5321,
+"text": "at",
+"tries": 8,
+"wer": 1.0
 },
 "uk/57b20f7d": {
 "heard": "DINNER",
@@ -1455,6 +1679,14 @@
 "tries": 1,
 "wer": 0.0
 },
+"uk/5c3ae3b6": {
+"heard": "He",
+"kind": "w",
+"size": 4145,
+"text": "He",
+"tries": 6,
+"wer": 0.0
+},
 "uk/5c47afa9": {
 "heard": "We.",
 "kind": "w",
@@ -1510,6 +1742,22 @@
 "text": "I am always late on Mondays.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/5fc7021f": {
+"heard": "A clock.",
+"kind": "w",
+"size": 4276,
+"text": "o'clock",
+"tries": 8,
+"wer": 2.0
+},
+"uk/5fd56df9": {
+"heard": "Boss.",
+"kind": "w",
+"size": 3884,
+"text": "bus",
+"tries": 8,
+"wer": 1.0
 },
 "uk/604808e3": {
 "heard": "Passport",
@@ -1687,6 +1935,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/66895c93": {
+"heard": "pull",
+"kind": "w",
+"size": 3623,
+"text": "Paul",
+"tries": 8,
+"wer": 1.0
+},
 "uk/6736afe4": {
 "heard": "Always.",
 "kind": "w",
@@ -1734,6 +1990,14 @@
 "text": "of",
 "tries": 3,
 "wer": 0.0
+},
+"uk/69b0596d": {
+"heard": "Don't hold.",
+"kind": "w",
+"size": 6235,
+"text": "don't",
+"tries": 8,
+"wer": 0.5
 },
 "uk/6b2f85c8": {
 "heard": "I'm not at the office today.",
@@ -1799,6 +2063,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/6ef6e45e": {
+"heard": "What?",
+"kind": "w",
+"size": 3623,
+"text": "bought",
+"tries": 8,
+"wer": 1.0
+},
 "uk/6f086020": {
 "heard": "How much is that?",
 "kind": "s",
@@ -1861,6 +2133,22 @@
 "size": 13419,
 "text": "Could I have a glass of water, please?",
 "tries": 0,
+"wer": 0.0
+},
+"uk/7261c8af": {
+"heard": "SEND",
+"kind": "w",
+"size": 4406,
+"text": "send",
+"tries": 1,
+"wer": 0.0
+},
+"uk/72ea8bed": {
+"heard": "Need",
+"kind": "w",
+"size": 4537,
+"text": "need",
+"tries": 1,
 "wer": 0.0
 },
 "uk/73cace48": {
@@ -2006,6 +2294,14 @@
 "text": "We've just finished the meeting.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/7ac4d962": {
+"heard": "Whittle.",
+"kind": "w",
+"size": 4798,
+"text": "would",
+"tries": 8,
+"wer": 1.0
 },
 "uk/7b316cdf": {
 "heard": "We just finished the meeting.",
@@ -2175,6 +2471,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/8827595f": {
+"heard": "CA-",
+"kind": "w",
+"size": 4276,
+"text": "card",
+"tries": 8,
+"wer": 1.0
+},
 "uk/8869f3f3": {
 "heard": "How much is this?",
 "kind": "s",
@@ -2335,6 +2639,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/93f5d17b": {
+"heard": "Quasar",
+"kind": "w",
+"size": 4929,
+"text": "croissant",
+"tries": 8,
+"wer": 1.0
+},
 "uk/940eef66": {
 "heard": "I need some information.",
 "kind": "s",
@@ -2463,6 +2775,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/9ad1bb62": {
+"heard": "WICKEND",
+"kind": "w",
+"size": 5582,
+"text": "weekend",
+"tries": 8,
+"wer": 1.0
+},
 "uk/9ba78aeb": {
 "heard": "Meetings",
 "kind": "w",
@@ -2509,6 +2829,14 @@
 "size": 15639,
 "text": "The hotel is nice. It is close to the beach.",
 "tries": 0,
+"wer": 0.0
+},
+"uk/9f519cc9": {
+"heard": "school.",
+"kind": "w",
+"size": 4929,
+"text": "school",
+"tries": 1,
 "wer": 0.0
 },
 "uk/9f9c4fd4": {
@@ -2583,6 +2911,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/a4761c07": {
+"heard": "I'm into...",
+"kind": "w",
+"size": 9892,
+"text": "I'd",
+"tries": 8,
+"wer": 1.0
+},
 "uk/a53859c9": {
 "heard": "leaves",
 "kind": "w",
@@ -2590,6 +2926,14 @@
 "text": "leaves",
 "tries": 1,
 "wer": 0.0
+},
+"uk/a65b72c3": {
+"heard": "In",
+"kind": "w",
+"size": 4668,
+"text": "been",
+"tries": 8,
+"wer": 1.0
 },
 "uk/a7b62cbd": {
 "heard": "I am leaving tomorrow",
@@ -2743,6 +3087,30 @@
 "tries": 2,
 "wer": 0.0
 },
+"uk/ade176a3": {
+"heard": "Finished.",
+"kind": "w",
+"size": 4537,
+"text": "finished",
+"tries": 1,
+"wer": 0.0
+},
+"uk/ae7f4d1c": {
+"heard": "Yeah.",
+"kind": "w",
+"size": 4276,
+"text": "year",
+"tries": 8,
+"wer": 1.0
+},
+"uk/ae9674b9": {
+"heard": "Mormont?",
+"kind": "w",
+"size": 4929,
+"text": "booked",
+"tries": 8,
+"wer": 1.0
+},
 "uk/aeb44395": {
 "heard": "5",
 "kind": "w",
@@ -2767,6 +3135,14 @@
 "tries": 2,
 "wer": 0.0
 },
+"uk/afd8d0ec": {
+"heard": "Thanks!",
+"kind": "w",
+"size": 4798,
+"text": "banks",
+"tries": 8,
+"wer": 1.0
+},
 "uk/afdbc838": {
 "heard": "I am tired.",
 "kind": "s",
@@ -2790,6 +3166,14 @@
 "text": "I need to leave at five.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/b241f4fe": {
+"heard": "AIMS",
+"kind": "w",
+"size": 8717,
+"text": "bigs",
+"tries": 8,
+"wer": 1.0
 },
 "uk/b272a126": {
 "heard": "Where do you work? Do you like your work?",
@@ -2822,6 +3206,30 @@
 "text": "check",
 "tries": 1,
 "wer": 0.0
+},
+"uk/b3f184a9": {
+"heard": "TOOL",
+"kind": "w",
+"size": 4276,
+"text": "call",
+"tries": 8,
+"wer": 1.0
+},
+"uk/b401e629": {
+"heard": "T",
+"kind": "w",
+"size": 3884,
+"text": "tea",
+"tries": 8,
+"wer": 1.0
+},
+"uk/b40eb21c": {
+"heard": "So...",
+"kind": "w",
+"size": 5060,
+"text": "the",
+"tries": 8,
+"wer": 1.0
 },
 "uk/b4385590": {
 "heard": "Are you hungry?",
@@ -2870,6 +3278,14 @@
 "text": "arrive",
 "tries": 1,
 "wer": 0.0
+},
+"uk/b6032c0f": {
+"heard": "Aww.",
+"kind": "w",
+"size": 4276,
+"text": "hour",
+"tries": 8,
+"wer": 1.0
 },
 "uk/b6d555c3": {
 "heard": "Did you go to the beach?",
@@ -3039,6 +3455,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/bdf0855a": {
+"heard": "FIND",
+"kind": "w",
+"size": 5060,
+"text": "find",
+"tries": 1,
+"wer": 0.0
+},
 "uk/be248829": {
 "heard": "2",
 "kind": "w",
@@ -3167,6 +3591,14 @@
 "tries": 1,
 "wer": 0.0
 },
+"uk/c508c328": {
+"heard": "must.",
+"kind": "w",
+"size": 4798,
+"text": "must",
+"tries": 1,
+"wer": 0.0
+},
 "uk/c50ebd6e": {
 "heard": "Do you work on Saturdays?",
 "kind": "s",
@@ -3190,6 +3622,14 @@
 "text": "co-worker",
 "tries": 4,
 "wer": 0.0
+},
+"uk/c5c23c2a": {
+"heard": "Sure.",
+"kind": "w",
+"size": 11721,
+"text": "should",
+"tries": 8,
+"wer": 2.0
 },
 "uk/c6a99a42": {
 "heard": "There is a meeting room on the first floor.",
@@ -3399,6 +3839,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/d762953e": {
+"heard": "so",
+"kind": "w",
+"size": 38235,
+"text": "Did",
+"tries": 8,
+"wer": 2.0
+},
 "uk/d7ed30f7": {
 "heard": "It is cold today.",
 "kind": "s",
@@ -3439,6 +3887,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/dd1c9ddc": {
+"heard": "Some",
+"kind": "w",
+"size": 4276,
+"text": "Sam",
+"tries": 8,
+"wer": 1.0
+},
 "uk/ddae7abb": {
 "heard": "SPANISH",
 "kind": "w",
@@ -3446,6 +3902,14 @@
 "text": "Spanish",
 "tries": 0,
 "wer": 0.0
+},
+"uk/ddd42fdc": {
+"heard": "Joel",
+"kind": "w",
+"size": 3362,
+"text": "job",
+"tries": 8,
+"wer": 1.0
 },
 "uk/de1e553a": {
 "heard": "Right, now I'm looking for a job.",
@@ -3470,6 +3934,14 @@
 "text": "I will send the file this evening.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/e0aa7e6f": {
+"heard": "Lion",
+"kind": "w",
+"size": 4406,
+"text": "Lyon",
+"tries": 8,
+"wer": 1.0
 },
 "uk/e18c56af": {
 "heard": "Make",
@@ -3527,6 +3999,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/e2befe92": {
+"heard": "HAD",
+"kind": "w",
+"size": 4537,
+"text": "had",
+"tries": 1,
+"wer": 0.0
+},
 "uk/e3832cc9": {
 "heard": "I must leave at 5.",
 "kind": "s",
@@ -3566,6 +4046,22 @@
 "text": "I work Mondays.",
 "tries": 0,
 "wer": 0.0
+},
+"uk/e5185c1a": {
+"heard": "Then...",
+"kind": "w",
+"size": 4406,
+"text": "than",
+"tries": 8,
+"wer": 1.0
+},
+"uk/e5671e2a": {
+"heard": "Blainty!",
+"kind": "w",
+"size": 7672,
+"text": "buyed",
+"tries": 8,
+"wer": 1.0
 },
 "uk/e57cca71": {
 "heard": "London is bigger than Paris.",
@@ -3799,6 +4295,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/f203a92b": {
+"heard": "Glass",
+"kind": "w",
+"size": 5190,
+"text": "glass",
+"tries": 1,
+"wer": 0.0
+},
 "uk/f20788b2": {
 "heard": "Currently, I'm looking for a job.",
 "kind": "s",
@@ -3871,6 +4375,22 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/f4b2c848": {
+"heard": "Please.",
+"kind": "w",
+"size": 8455,
+"text": "beach",
+"tries": 8,
+"wer": 1.0
+},
+"uk/f4b48d8c": {
+"heard": "Huh?",
+"kind": "w",
+"size": 3362,
+"text": "her",
+"tries": 8,
+"wer": 1.0
+},
 "uk/f4bd82be": {
 "heard": "Project",
 "kind": "w",
@@ -3878,6 +4398,14 @@
 "text": "project",
 "tries": 1,
 "wer": 0.0
+},
+"uk/f4c5f285": {
+"heard": "Peace.",
+"kind": "w",
+"size": 4145,
+"text": "piece",
+"tries": 8,
+"wer": 1.0
 },
 "uk/f590e1e5": {
 "heard": "Umbrella",
@@ -4031,6 +4559,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"uk/fd42bc61": {
+"heard": "COME",
+"kind": "w",
+"size": 5060,
+"text": "come",
+"tries": 6,
+"wer": 0.0
+},
 "uk/fd849519": {
 "heard": "It's the best restaurant in town.",
 "kind": "s",
@@ -4094,6 +4630,14 @@
 "text": "I have worked here for three years.",
 "tries": 0,
 "wer": 0.0
+},
+"us/00f0e6aa": {
+"heard": "Here.",
+"kind": "w",
+"size": 4668,
+"text": "your",
+"tries": 8,
+"wer": 1.0
 },
 "us/010382db": {
 "heard": "Leaving",
@@ -4191,6 +4735,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/0661579a": {
+"heard": "France",
+"kind": "w",
+"size": 4537,
+"text": "France",
+"tries": 3,
+"wer": 0.0
+},
 "us/06745c07": {
 "heard": "Cat",
 "kind": "w",
@@ -4271,6 +4823,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/0be7cf36": {
+"heard": "like",
+"kind": "w",
+"size": 4276,
+"text": "like",
+"tries": 2,
+"wer": 0.0
+},
 "us/0c287282": {
 "heard": "I was born in 1990.",
 "kind": "s",
@@ -4286,6 +4846,14 @@
 "text": "with",
 "tries": 1,
 "wer": 0.0
+},
+"us/0c5bcd9d": {
+"heard": "Mob plans",
+"kind": "w",
+"size": 8455,
+"text": "moment",
+"tries": 8,
+"wer": 2.0
 },
 "us/0c6ab7d3": {
 "heard": "How many suitcases do you have?",
@@ -4342,6 +4910,14 @@
 "text": "Is there a restaurant near here?",
 "tries": 0,
 "wer": 0.0
+},
+"us/0f29c2a6": {
+"heard": "n",
+"kind": "w",
+"size": 3623,
+"text": "and",
+"tries": 8,
+"wer": 1.0
 },
 "us/0f79fd98": {
 "heard": "I have booked a room for two nights.",
@@ -4527,6 +5103,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/1f6a832c": {
+"heard": "APP",
+"kind": "w",
+"size": 4015,
+"text": "app",
+"tries": 1,
+"wer": 0.0
+},
 "us/20dc1db0": {
 "heard": "Does",
 "kind": "w",
@@ -4565,6 +5149,14 @@
 "size": 5451,
 "text": "apples",
 "tries": 0,
+"wer": 0.0
+},
+"us/2451943b": {
+"heard": "Luggage",
+"kind": "w",
+"size": 5190,
+"text": "luggage",
+"tries": 1,
 "wer": 0.0
 },
 "us/2481e602": {
@@ -4631,6 +5223,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/27cb3b23": {
+"heard": "Close",
+"kind": "w",
+"size": 4668,
+"text": "close",
+"tries": 1,
+"wer": 0.0
+},
 "us/27f202ba": {
 "heard": "Paul and his wife work here.\"",
 "kind": "s",
@@ -4695,6 +5295,22 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/29b19c8a": {
+"heard": "Not.",
+"kind": "w",
+"size": 4798,
+"text": "not",
+"tries": 1,
+"wer": 0.0
+},
+"us/2a6fcf2d": {
+"heard": "Accountant",
+"kind": "w",
+"size": 6235,
+"text": "accountant",
+"tries": 1,
+"wer": 0.0
+},
 "us/2aaabf8c": {
 "heard": "At the moment I am working on a new project.",
 "kind": "s",
@@ -4743,6 +5359,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/2c95c42b": {
+"heard": "Rooms",
+"kind": "w",
+"size": 5843,
+"text": "rooms",
+"tries": 1,
+"wer": 0.0
+},
 "us/2db6483e": {
 "heard": "could",
 "kind": "w",
@@ -4773,6 +5397,14 @@
 "size": 8325,
 "text": "It is a large city.",
 "tries": 0,
+"wer": 0.0
+},
+"us/3044938a": {
+"heard": "Parents",
+"kind": "w",
+"size": 5190,
+"text": "parents",
+"tries": 1,
 "wer": 0.0
 },
 "us/30abcea7": {
@@ -4927,6 +5559,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/37fd327a": {
+"heard": "Fusilicinalae",
+"kind": "w",
+"size": 9500,
+"text": "room",
+"tries": 8,
+"wer": 1.0
+},
 "us/38175324": {
 "heard": "I did not receive your email.",
 "kind": "s",
@@ -4934,6 +5574,14 @@
 "text": "I did not receive your email.",
 "tries": 0,
 "wer": 0.0
+},
+"us/382ba080": {
+"heard": "B",
+"kind": "w",
+"size": 4015,
+"text": "be",
+"tries": 8,
+"wer": 1.0
 },
 "us/3845ff3e": {
 "heard": "before",
@@ -5015,6 +5663,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/4024f153": {
+"heard": "him",
+"kind": "w",
+"size": 4668,
+"text": "am",
+"tries": 8,
+"wer": 1.0
+},
 "us/403b595e": {
 "heard": "Hello, can you hear me?",
 "kind": "s",
@@ -5031,6 +5687,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/406f344d": {
+"heard": "EH",
+"kind": "w",
+"size": 2709,
+"text": "are",
+"tries": 8,
+"wer": 1.0
+},
 "us/40ff4435": {
 "heard": "Can I pay by credit card?",
 "kind": "s",
@@ -5038,6 +5702,14 @@
 "text": "Can I pay by credit card?",
 "tries": 1,
 "wer": 0.0
+},
+"us/4124f2e6": {
+"heard": "...in.",
+"kind": "w",
+"size": 3884,
+"text": "an",
+"tries": 8,
+"wer": 1.0
 },
 "us/41387a9e": {
 "heard": "In.",
@@ -5111,6 +5783,14 @@
 "tries": 1,
 "wer": 0.0
 },
+"us/44f1708a": {
+"heard": "Sorry",
+"kind": "w",
+"size": 5190,
+"text": "Sorry",
+"tries": 1,
+"wer": 0.0
+},
 "us/450aa302": {
 "heard": "I booked a room for two nights.",
 "kind": "s",
@@ -5175,6 +5855,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/47388410": {
+"heard": "It...",
+"kind": "w",
+"size": 5974,
+"text": "It",
+"tries": 1,
+"wer": 0.0
+},
 "us/48118245": {
 "heard": "Scotland",
 "kind": "w",
@@ -5223,6 +5911,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/49f57491": {
+"heard": "Lived",
+"kind": "w",
+"size": 4798,
+"text": "lived",
+"tries": 1,
+"wer": 0.0
+},
 "us/4a0aa091": {
 "heard": "I am 30.",
 "kind": "s",
@@ -5255,12 +5951,36 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/4bd02db4": {
+"heard": "Large",
+"kind": "w",
+"size": 5321,
+"text": "large",
+"tries": 1,
+"wer": 0.0
+},
 "us/4c2dfe93": {
 "heard": "MY",
 "kind": "w",
 "size": 4406,
 "text": "my",
 "tries": 0,
+"wer": 0.0
+},
+"us/4c5165c8": {
+"heard": "Lot",
+"kind": "w",
+"size": 4145,
+"text": "lot",
+"tries": 1,
+"wer": 0.0
+},
+"us/4c807253": {
+"heard": "Fridays.",
+"kind": "w",
+"size": 6235,
+"text": "Fridays",
+"tries": 1,
 "wer": 0.0
 },
 "us/4cfa1739": {
@@ -5327,6 +6047,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/50ae46ec": {
+"heard": "Bed",
+"kind": "w",
+"size": 4145,
+"text": "bed",
+"tries": 1,
+"wer": 0.0
+},
 "us/50b8d09c": {
 "heard": "You.",
 "kind": "w",
@@ -5373,6 +6101,22 @@
 "size": 8847,
 "text": "She is an engineer.",
 "tries": 0,
+"wer": 0.0
+},
+"us/53cacdb9": {
+"heard": "Pity",
+"kind": "w",
+"size": 6757,
+"text": "big",
+"tries": 8,
+"wer": 1.0
+},
+"us/540ca757": {
+"heard": "Get!",
+"kind": "w",
+"size": 4406,
+"text": "get",
+"tries": 1,
 "wer": 0.0
 },
 "us/542bcc94": {
@@ -5447,6 +6191,14 @@
 "tries": 4,
 "wer": 0.0
 },
+"us/57251588": {
+"heard": "Yes.",
+"kind": "w",
+"size": 5190,
+"text": "at",
+"tries": 8,
+"wer": 1.0
+},
 "us/57b20f7d": {
 "heard": "DINNER",
 "kind": "w",
@@ -5455,12 +6207,36 @@
 "tries": 1,
 "wer": 0.0
 },
+"us/57f20f90": {
+"heard": "Smith",
+"kind": "w",
+"size": 6366,
+"text": "Smith",
+"tries": 1,
+"wer": 0.0
+},
+"us/581bb82d": {
+"heard": ".",
+"kind": "w",
+"size": 4406,
+"text": "got",
+"tries": 8,
+"wer": 1.0
+},
 "us/58d25932": {
 "heard": "I have never flown.",
 "kind": "s",
 "size": 7672,
 "text": "I have never flown.",
 "tries": 0,
+"wer": 0.0
+},
+"us/59167492": {
+"heard": "Finish",
+"kind": "w",
+"size": 5190,
+"text": "finish",
+"tries": 1,
 "wer": 0.0
 },
 "us/59e3b23e": {
@@ -5511,6 +6287,14 @@
 "tries": 1,
 "wer": 0.0
 },
+"us/5b155444": {
+"heard": "Colleague",
+"kind": "w",
+"size": 4537,
+"text": "colleague",
+"tries": 2,
+"wer": 0.0
+},
 "us/5b4d8162": {
 "heard": "I reserved a room for two nights.",
 "kind": "s",
@@ -5551,6 +6335,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/5cb7f3a1": {
+"heard": "mustn't",
+"kind": "w",
+"size": 5060,
+"text": "mustn't",
+"tries": 1,
+"wer": 0.0
+},
 "us/5d3c9be4": {
 "heard": "Time.",
 "kind": "w",
@@ -5581,6 +6373,14 @@
 "size": 11982,
 "text": "I am always late on Mondays.",
 "tries": 0,
+"wer": 0.0
+},
+"us/5fc7021f": {
+"heard": "o'clock",
+"kind": "w",
+"size": 4145,
+"text": "o'clock",
+"tries": 3,
 "wer": 0.0
 },
 "us/5fd56df9": {
@@ -5639,6 +6439,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/621cd814": {
+"heard": "Do",
+"kind": "w",
+"size": 4276,
+"text": "Do",
+"tries": 2,
+"wer": 0.0
+},
 "us/62366ffa": {
 "heard": "No.",
 "kind": "w",
@@ -5654,6 +6462,14 @@
 "text": "I will call you tomorrow.",
 "tries": 0,
 "wer": 0.0
+},
+"us/6261af7f": {
+"heard": "SEND",
+"kind": "w",
+"size": 4668,
+"text": "sent",
+"tries": 8,
+"wer": 1.0
 },
 "us/6363a098": {
 "heard": "My co-worker speaks Spanish.",
@@ -5799,6 +6615,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/69343c68": {
+"heard": "oi",
+"kind": "w",
+"size": 4406,
+"text": "of",
+"tries": 8,
+"wer": 1.0
+},
 "us/69b0596d": {
 "heard": "Don't",
 "kind": "w",
@@ -5871,6 +6695,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/6ef6e45e": {
+"heard": "But...",
+"kind": "w",
+"size": 4276,
+"text": "bought",
+"tries": 8,
+"wer": 1.0
+},
 "us/6f086020": {
 "heard": "How much is that?",
 "kind": "s",
@@ -5917,6 +6749,14 @@
 "size": 5713,
 "text": "cinema",
 "tries": 0,
+"wer": 0.0
+},
+"us/720c3fd5": {
+"heard": "TIRED",
+"kind": "w",
+"size": 4537,
+"text": "tired",
+"tries": 1,
 "wer": 0.0
 },
 "us/720fc767": {
@@ -5996,6 +6836,14 @@
 "kind": "w",
 "size": 5713,
 "text": "Edinburgh",
+"tries": 1,
+"wer": 0.0
+},
+"us/76c55440": {
+"heard": "Cooked",
+"kind": "w",
+"size": 3884,
+"text": "cooked",
 "tries": 1,
 "wer": 0.0
 },
@@ -6183,6 +7031,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/82eef0ad": {
+"heard": "Vega",
+"kind": "w",
+"size": 4406,
+"text": "bigger",
+"tries": 8,
+"wer": 1.0
+},
 "us/842fc545": {
 "heard": "I am calling about the job offer.",
 "kind": "s",
@@ -6239,6 +7095,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/87f05176": {
+"heard": "30",
+"kind": "w",
+"size": 5321,
+"text": "30",
+"tries": 1,
+"wer": 0.0
+},
 "us/8827595f": {
 "heard": "Card",
 "kind": "w",
@@ -6261,6 +7125,14 @@
 "size": 5713,
 "text": "trains",
 "tries": 0,
+"wer": 0.0
+},
+"us/888603c3": {
+"heard": "3",
+"kind": "w",
+"size": 4537,
+"text": "three",
+"tries": 1,
 "wer": 0.0
 },
 "us/888e7aa2": {
@@ -6287,6 +7159,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/89a3b5d3": {
+"heard": "PAIN!",
+"kind": "w",
+"size": 4276,
+"text": "rain",
+"tries": 8,
+"wer": 1.0
+},
 "us/89cd2904": {
 "heard": "There is a problem with my room.",
 "kind": "s",
@@ -6301,6 +7181,14 @@
 "size": 5582,
 "text": "email",
 "tries": 0,
+"wer": 0.0
+},
+"us/8b2c112f": {
+"heard": "Want",
+"kind": "w",
+"size": 4537,
+"text": "want",
+"tries": 1,
 "wer": 0.0
 },
 "us/8be0156c": {
@@ -6375,6 +7263,22 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/934449e6": {
+"heard": "1998-90",
+"kind": "w",
+"size": 8717,
+"text": "1990",
+"tries": 8,
+"wer": 1.0
+},
+"us/93f5d17b": {
+"heard": "Qa'Tha",
+"kind": "w",
+"size": 4929,
+"text": "croissant",
+"tries": 8,
+"wer": 1.0
+},
 "us/940eef66": {
 "heard": "I need some information.",
 "kind": "s",
@@ -6407,6 +7311,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/95cd8075": {
+"heard": "Fun",
+"kind": "w",
+"size": 3753,
+"text": "from",
+"tries": 8,
+"wer": 1.0
+},
 "us/963335ee": {
 "heard": "People",
 "kind": "w",
@@ -6421,6 +7333,14 @@
 "size": 5321,
 "text": "airport",
 "tries": 0,
+"wer": 0.0
+},
+"us/97487236": {
+"heard": "restaurant",
+"kind": "w",
+"size": 5974,
+"text": "restaurant",
+"tries": 1,
 "wer": 0.0
 },
 "us/97bd5bd2": {
@@ -6447,6 +7367,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/9918f4ae": {
+"heard": "Really?",
+"kind": "w",
+"size": 4668,
+"text": "really",
+"tries": 1,
+"wer": 0.0
+},
 "us/99e4dd3a": {
 "heard": "MENU",
 "kind": "w",
@@ -6461,6 +7389,14 @@
 "size": 11982,
 "text": "Can I have a glass of water, please?",
 "tries": 0,
+"wer": 0.0
+},
+"us/9a3d08ff": {
+"heard": "July",
+"kind": "w",
+"size": 4929,
+"text": "July",
+"tries": 1,
 "wer": 0.0
 },
 "us/9a9b7821": {
@@ -6501,6 +7437,14 @@
 "size": 4537,
 "text": "best",
 "tries": 0,
+"wer": 0.0
+},
+"us/9cd71404": {
+"heard": "doing",
+"kind": "w",
+"size": 4276,
+"text": "doing",
+"tries": 1,
 "wer": 0.0
 },
 "us/9d51cec7": {
@@ -6583,12 +7527,28 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/a3ce4d61": {
+"heard": "Worked",
+"kind": "w",
+"size": 4537,
+"text": "worked",
+"tries": 1,
+"wer": 0.0
+},
 "us/a429a0d9": {
 "heard": "Sunday.",
 "kind": "w",
 "size": 5843,
 "text": "Sunday",
 "tries": 0,
+"wer": 0.0
+},
+"us/a4761c07": {
+"heard": "I'd",
+"kind": "w",
+"size": 4537,
+"text": "I'd",
+"tries": 1,
 "wer": 0.0
 },
 "us/a53859c9": {
@@ -6598,6 +7558,14 @@
 "text": "leaves",
 "tries": 0,
 "wer": 0.0
+},
+"us/a65b72c3": {
+"heard": "Than",
+"kind": "w",
+"size": 4276,
+"text": "been",
+"tries": 8,
+"wer": 1.0
 },
 "us/a7b62cbd": {
 "heard": "I am leaving tomorrow.",
@@ -6679,6 +7647,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/aa8eba31": {
+"heard": "Ossoffs",
+"kind": "w",
+"size": 6235,
+"text": "office",
+"tries": 8,
+"wer": 1.0
+},
 "us/aad26c82": {
 "heard": "Is there a pharmacy near here?",
 "kind": "s",
@@ -6735,6 +7711,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/adbcc5ee": {
+"heard": "minutes.",
+"kind": "w",
+"size": 4798,
+"text": "minutes",
+"tries": 1,
+"wer": 0.0
+},
 "us/ade176a3": {
 "heard": "Finished",
 "kind": "w",
@@ -6743,12 +7727,44 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/ae7f4d1c": {
+"heard": "YEAH",
+"kind": "w",
+"size": 4015,
+"text": "year",
+"tries": 8,
+"wer": 1.0
+},
+"us/ae9674b9": {
+"heard": "Booked.",
+"kind": "w",
+"size": 4015,
+"text": "booked",
+"tries": 1,
+"wer": 0.0
+},
+"us/aeb44395": {
+"heard": "5.",
+"kind": "w",
+"size": 5321,
+"text": "five",
+"tries": 1,
+"wer": 0.0
+},
 "us/aed72c13": {
 "heard": "STATION",
 "kind": "w",
 "size": 5713,
 "text": "station",
 "tries": 0,
+"wer": 0.0
+},
+"us/afad8963": {
+"heard": "FISH",
+"kind": "w",
+"size": 5582,
+"text": "fish",
+"tries": 1,
 "wer": 0.0
 },
 "us/afd8d0ec": {
@@ -6783,6 +7799,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/b241f4fe": {
+"heard": "BAKES",
+"kind": "w",
+"size": 4929,
+"text": "bigs",
+"tries": 8,
+"wer": 1.0
+},
 "us/b272a126": {
 "heard": "Where do you work? Do you like your work?",
 "kind": "s",
@@ -6807,6 +7831,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/b3711c47": {
+"heard": "Check",
+"kind": "w",
+"size": 3492,
+"text": "check",
+"tries": 1,
+"wer": 0.0
+},
 "us/b3f184a9": {
 "heard": "Call.",
 "kind": "w",
@@ -6814,6 +7846,14 @@
 "text": "call",
 "tries": 0,
 "wer": 0.0
+},
+"us/b401e629": {
+"heard": "T",
+"kind": "w",
+"size": 4276,
+"text": "tea",
+"tries": 8,
+"wer": 1.0
 },
 "us/b40eb21c": {
 "heard": "The",
@@ -6861,6 +7901,14 @@
 "size": 12113,
 "text": "I will finish it on Friday.",
 "tries": 0,
+"wer": 0.0
+},
+"us/b5ce175e": {
+"heard": "ARRIVE!",
+"kind": "w",
+"size": 5713,
+"text": "arrive",
+"tries": 1,
 "wer": 0.0
 },
 "us/b6032c0f": {
@@ -6957,6 +8005,14 @@
 "size": 11198,
 "text": "There are two banks in this street.",
 "tries": 0,
+"wer": 0.0
+},
+"us/bb4ecf1c": {
+"heard": "bill",
+"kind": "w",
+"size": 4537,
+"text": "bill",
+"tries": 2,
 "wer": 0.0
 },
 "us/bc5fd7fe": {
@@ -7079,6 +8135,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/c1d9c9dd": {
+"heard": "Offer",
+"kind": "w",
+"size": 4668,
+"text": "offer",
+"tries": 4,
+"wer": 0.0
+},
 "us/c1e88e5f": {
 "heard": "Can I have the bill please?",
 "kind": "s",
@@ -7100,6 +8164,14 @@
 "kind": "w",
 "size": 4276,
 "text": "play",
+"tries": 1,
+"wer": 0.0
+},
+"us/c2ecdf53": {
+"heard": "long",
+"kind": "w",
+"size": 4668,
+"text": "long",
 "tries": 1,
 "wer": 0.0
 },
@@ -7142,6 +8214,14 @@
 "text": "The shop opens at nine am.",
 "tries": 0,
 "wer": 0.0
+},
+"us/c487c2fe": {
+"heard": "button",
+"kind": "w",
+"size": 4668,
+"text": "born",
+"tries": 8,
+"wer": 1.0
 },
 "us/c508c328": {
 "heard": "Must.",
@@ -7191,6 +8271,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/c7e7bc2e": {
+"heard": "STORE",
+"kind": "w",
+"size": 5582,
+"text": "store",
+"tries": 1,
+"wer": 0.0
+},
 "us/c7f8ce68": {
 "heard": "Working",
 "kind": "w",
@@ -7221,6 +8309,14 @@
 "size": 4145,
 "text": "Anna",
 "tries": 0,
+"wer": 0.0
+},
+"us/cafafb13": {
+"heard": "German",
+"kind": "w",
+"size": 4798,
+"text": "German",
+"tries": 1,
 "wer": 0.0
 },
 "us/cb18332c": {
@@ -7335,6 +8431,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/d4b5cafd": {
+"heard": "Reserved",
+"kind": "w",
+"size": 5060,
+"text": "reserved",
+"tries": 1,
+"wer": 0.0
+},
 "us/d4fa8470": {
 "heard": "8.",
 "kind": "w",
@@ -7365,6 +8469,14 @@
 "size": 12504,
 "text": "Where do you work and do you like your job?",
 "tries": 0,
+"wer": 0.0
+},
+"us/d762953e": {
+"heard": "Did.",
+"kind": "w",
+"size": 3623,
+"text": "Did",
+"tries": 3,
 "wer": 0.0
 },
 "us/d7ed30f7": {
@@ -7423,6 +8535,14 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/ddd42fdc": {
+"heard": "job",
+"kind": "w",
+"size": 3884,
+"text": "job",
+"tries": 2,
+"wer": 0.0
+},
 "us/de1e553a": {
 "heard": "Right now, I'm looking for a job.",
 "kind": "s",
@@ -7446,6 +8566,14 @@
 "text": "I will send the file this evening.",
 "tries": 1,
 "wer": 0.0
+},
+"us/e0aa7e6f": {
+"heard": "LION",
+"kind": "w",
+"size": 5190,
+"text": "Lyon",
+"tries": 8,
+"wer": 1.0
 },
 "us/e18c56af": {
 "heard": "Make",
@@ -7551,6 +8679,22 @@
 "tries": 0,
 "wer": 0.0
 },
+"us/e5185c1a": {
+"heard": "FEN",
+"kind": "w",
+"size": 4145,
+"text": "than",
+"tries": 8,
+"wer": 1.0
+},
+"us/e5671e2a": {
+"heard": "bite",
+"kind": "w",
+"size": 5060,
+"text": "buyed",
+"tries": 8,
+"wer": 1.0
+},
 "us/e57cca71": {
 "heard": "London is bigger than Paris.",
 "kind": "s",
@@ -7597,6 +8741,14 @@
 "size": 4537,
 "text": "night",
 "tries": 0,
+"wer": 0.0
+},
+"us/e6ef5696": {
+"heard": "Look!",
+"kind": "w",
+"size": 4015,
+"text": "Look",
+"tries": 1,
 "wer": 0.0
 },
 "us/e72be4b8": {
@@ -7718,6 +8870,14 @@
 "text": "You don't have to come tomorrow.",
 "tries": 0,
 "wer": 0.0
+},
+"us/ed786bd6": {
+"heard": "Khant!",
+"kind": "w",
+"size": 3884,
+"text": "can't",
+"tries": 8,
+"wer": 1.0
 },
 "us/ed8a0e87": {
 "heard": "She usually goes to work by bus.",
@@ -7871,6 +9031,14 @@
 "tries": 2,
 "wer": 0.0
 },
+"us/f4c5f285": {
+"heard": "Peace.",
+"kind": "w",
+"size": 4537,
+"text": "piece",
+"tries": 8,
+"wer": 1.0
+},
 "us/f590e1e5": {
 "heard": "Umbrella",
 "kind": "w",
@@ -7916,6 +9084,14 @@
 "kind": "w",
 "size": 4406,
 "text": "ever",
+"tries": 1,
+"wer": 0.0
+},
+"us/f79f39aa": {
+"heard": "nurse",
+"kind": "w",
+"size": 5451,
+"text": "nurse",
 "tries": 1,
 "wer": 0.0
 },

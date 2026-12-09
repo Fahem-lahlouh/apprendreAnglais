@@ -23,11 +23,17 @@ HEX = "0123456789abcdef"
 def main():
     A = os.path.join(ROOT, "audio")
     ids = sorted(f[:-4] for f in os.listdir(os.path.join(A, "us")) if f.endswith(".mp3"))
+    # Mots isolés que le contrôle (tools/verify_audio.py) n'a pas reconnus : on ne les livre pas.
+    # L'appli les fait alors dire par la voix Claude ou celle du navigateur.
+    doubt = set()
+    vf = os.path.join(A, "verification.json")
+    if os.path.exists(vf):
+        doubt = {k for k, v in json.load(open(vf, encoding="utf-8")).items() if v["wer"] > 0 and v["kind"] == "w"}
     packs = {}
     for acc in VOICES:
         packs[acc] = {}
         for c in HEX:
-            part = [i for i in ids if i[0] == c]
+            part = [i for i in ids if i[0] == c and (acc + "/" + i) not in doubt]
             out = os.path.join(A, "%s-%s.mp3" % (acc, c))
             if not part:
                 if os.path.exists(out):
@@ -41,7 +47,7 @@ def main():
                     entries.append("%s:%d" % (i, len(b)))
             packs[acc][c] = ",".join(entries)
     manifest = {"v": 2, "voices": {k: {"lang": v["lang"], "name": v["name"], "model": v["model"]} for k, v in VOICES.items()},
-                "count": len(ids), "ids": " ".join(ids), "packs": packs}
+                "count": len(ids), "ids": " ".join(ids), "packs": packs, "withheld": len(doubt)}
     with open(os.path.join(A, "manifest.js"), "w", encoding="utf-8") as f:
         f.write("/* Généré par tools/pack_audio.py : identifiants des enregistrements et contenu des paquets. */\n")
         f.write("(function (root) { const M = " + json.dumps(manifest, ensure_ascii=False) + ";\n")
