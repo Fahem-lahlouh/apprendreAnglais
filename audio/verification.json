@@ -1,0 +1,1602 @@
+{
+"us/01518d7d": {
+"heard": "Excuse me, where's the station?",
+"kind": "s",
+"size": 11198,
+"text": "Excuse me, where is the station?",
+"tries": 0,
+"wer": 0.0
+},
+"us/02c34cf4": {
+"heard": "The meeting is on Tuesday at 3.",
+"kind": "s",
+"size": 10806,
+"text": "The meeting is on Tuesday at three.",
+"tries": 0,
+"wer": 0.0
+},
+"us/040c0a74": {
+"heard": "Could you repeat that please?",
+"kind": "s",
+"size": 9500,
+"text": "Could you repeat that, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/05f8a213": {
+"heard": "Is there a restaurant nearby?",
+"kind": "s",
+"size": 8978,
+"text": "Is there a restaurant nearby?",
+"tries": 0,
+"wer": 0.0
+},
+"us/06d9cd92": {
+"heard": "I work on Monday.",
+"kind": "s",
+"size": 7019,
+"text": "I work on Monday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/091601a1": {
+"heard": "Look at the clouds, it is going to rain.",
+"kind": "s",
+"size": 14072,
+"text": "Look at the clouds! It is going to rain.",
+"tries": 0,
+"wer": 0.0
+},
+"us/09ad7134": {
+"heard": "I go to work by metro.",
+"kind": "s",
+"size": 9109,
+"text": "I go to work by metro.",
+"tries": 0,
+"wer": 0.0
+},
+"us/0c287282": {
+"heard": "I was born in 1990.",
+"kind": "s",
+"size": 12504,
+"text": "I was born in 1990.",
+"tries": 3,
+"wer": 0.0
+},
+"us/0c6ab7d3": {
+"heard": "How many suitcases do you have?",
+"kind": "s",
+"size": 10545,
+"text": "How many suitcases do you have?",
+"tries": 0,
+"wer": 0.0
+},
+"us/0c6f8f9a": {
+"heard": "Are you ready?",
+"kind": "s",
+"size": 6104,
+"text": "Are you ready?",
+"tries": 0,
+"wer": 0.0
+},
+"us/0cf12828": {
+"heard": "I do not have much time.",
+"kind": "s",
+"size": 8978,
+"text": "I do not have much time.",
+"tries": 0,
+"wer": 0.0
+},
+"us/0ed21380": {
+"heard": "Is there a restaurant near here?",
+"kind": "s",
+"size": 9631,
+"text": "Is there a restaurant near here?",
+"tries": 0,
+"wer": 0.0
+},
+"us/0f79fd98": {
+"heard": "I have booked a room for two nights.",
+"kind": "s",
+"size": 10806,
+"text": "I have booked a room for two nights.",
+"tries": 0,
+"wer": 0.0
+},
+"us/11661601": {
+"heard": "You look tired, you should go to bed.",
+"kind": "s",
+"size": 12243,
+"text": "You look tired. You should go to bed.",
+"tries": 0,
+"wer": 0.0
+},
+"us/13c7436e": {
+"heard": "Where is the train station?",
+"kind": "s",
+"size": 9370,
+"text": "Where is the train station?",
+"tries": 0,
+"wer": 0.0
+},
+"us/13d96ba5": {
+"heard": "Yesterday I went to work and I cooked dinner.",
+"kind": "s",
+"size": 13157,
+"text": "Yesterday I went to work and I cooked dinner.",
+"tries": 0,
+"wer": 0.0
+},
+"us/15afe80f": {
+"heard": "I'm on holiday.",
+"kind": "s",
+"size": 8064,
+"text": "I am on holiday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/17d618b9": {
+"heard": "My sister watches TV every night.",
+"kind": "s",
+"size": 14072,
+"text": "My sister watches TV every night.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1866b50b": {
+"heard": "I would like a coffee, please.",
+"kind": "s",
+"size": 9239,
+"text": "I would like a coffee, please.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1a763989": {
+"heard": "I don't understand. Can you speak more slowly?",
+"kind": "s",
+"size": 16945,
+"text": "I don't understand. Can you speak more slowly?",
+"tries": 0,
+"wer": 0.0
+},
+"us/1ab66e5f": {
+"heard": "The train is faster than the bus.",
+"kind": "s",
+"size": 10545,
+"text": "The train is faster than the bus.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1ac21c6f": {
+"heard": "You have to show your passport.",
+"kind": "s",
+"size": 10023,
+"text": "You have to show your passport.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1ce52877": {
+"heard": "Their office is on the second floor.",
+"kind": "s",
+"size": 11068,
+"text": "Their office is on the second floor.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1d7d9988": {
+"heard": "I have not got your email.",
+"kind": "s",
+"size": 8455,
+"text": "I have not got your email.",
+"tries": 0,
+"wer": 0.0
+},
+"us/1e62ea44": {
+"heard": "I sent you the report this morning.",
+"kind": "s",
+"size": 10937,
+"text": "I sent you the report this morning.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2481e602": {
+"heard": "How much does the ticket cost?",
+"kind": "s",
+"size": 9370,
+"text": "How much does the ticket cost?",
+"tries": 0,
+"wer": 0.0
+},
+"us/24ac9cd0": {
+"heard": "Yesterday we visited the museum.",
+"kind": "s",
+"size": 10545,
+"text": "Yesterday we visited the museum.",
+"tries": 0,
+"wer": 0.0
+},
+"us/262a328f": {
+"heard": "I did not get your email.",
+"kind": "s",
+"size": 8325,
+"text": "I did not get your email.",
+"tries": 0,
+"wer": 0.0
+},
+"us/26aa5bf3": {
+"heard": "He has two children.",
+"kind": "s",
+"size": 8455,
+"text": "He has two children.",
+"tries": 0,
+"wer": 0.0
+},
+"us/27136003": {
+"heard": "What time does the meeting begin?",
+"kind": "s",
+"size": 9892,
+"text": "What time does the meeting begin?",
+"tries": 0,
+"wer": 0.0
+},
+"us/27b6c985": {
+"heard": "Sorry, I will be late for the meeting.",
+"kind": "s",
+"size": 11721,
+"text": "Sorry, I will be late for the meeting.",
+"tries": 0,
+"wer": 0.0
+},
+"us/27f202ba": {
+"heard": "Paul and his wife work here.\"",
+"kind": "s",
+"size": 12113,
+"text": "Paul and his wife work here.",
+"tries": 0,
+"wer": 0.0
+},
+"us/280f8f68": {
+"heard": "She does not work on Friday.",
+"kind": "s",
+"size": 9631,
+"text": "She does not work on Friday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/288b66cc": {
+"heard": "Could I have the menu please?",
+"kind": "s",
+"size": 9500,
+"text": "Could I have the menu, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/2952c733": {
+"heard": "I have to leave at 5.",
+"kind": "s",
+"size": 8978,
+"text": "I have to leave at five.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2aaabf8c": {
+"heard": "At the moment I am working on a new project.",
+"kind": "s",
+"size": 14333,
+"text": "At the moment I am working on a new project.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2b49a212": {
+"heard": "At the moment, I'm looking for a job.",
+"kind": "s",
+"size": 11982,
+"text": "At the moment I am looking for a job.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2b7e4781": {
+"heard": "She does not work on Fridays.",
+"kind": "s",
+"size": 10806,
+"text": "She does not work on Fridays.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2e87ccd4": {
+"heard": "We don't have any meetings today.",
+"kind": "s",
+"size": 9892,
+"text": "We don't have any meetings today.",
+"tries": 0,
+"wer": 0.0
+},
+"us/2f8a548f": {
+"heard": "It is a large city.",
+"kind": "s",
+"size": 8325,
+"text": "It is a large city.",
+"tries": 0,
+"wer": 0.0
+},
+"us/30abcea7": {
+"heard": "My sister watches TV every evening.",
+"kind": "s",
+"size": 16031,
+"text": "My sister watches TV every evening.",
+"tries": 0,
+"wer": 0.0
+},
+"us/30cc451c": {
+"heard": "How many bags do you have?",
+"kind": "s",
+"size": 9500,
+"text": "How many bags do you have?",
+"tries": 1,
+"wer": 0.0
+},
+"us/323e4e19": {
+"heard": "I like coffee.",
+"kind": "s",
+"size": 6757,
+"text": "I like coffee.",
+"tries": 0,
+"wer": 0.0
+},
+"us/33141017": {
+"heard": "Have you ever visited Scotland?",
+"kind": "s",
+"size": 10284,
+"text": "Have you ever visited Scotland?",
+"tries": 0,
+"wer": 0.0
+},
+"us/333ac125": {
+"heard": "This hotel is cheaper than the other.",
+"kind": "s",
+"size": 10806,
+"text": "This hotel is cheaper than the other.",
+"tries": 0,
+"wer": 0.0
+},
+"us/33458b31": {
+"heard": "Do you work on Saturday?",
+"kind": "s",
+"size": 8455,
+"text": "Do you work on Saturday?",
+"tries": 0,
+"wer": 0.0
+},
+"us/33bc96a1": {
+"heard": "There is no milk.",
+"kind": "s",
+"size": 6757,
+"text": "There is no milk.",
+"tries": 0,
+"wer": 0.0
+},
+"us/34158067": {
+"heard": "The shop is closed on Sunday.",
+"kind": "s",
+"size": 11329,
+"text": "The shop is closed on Sunday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/34e5a3cb": {
+"heard": "I would like to speak to Mrs. Smith.",
+"kind": "s",
+"size": 10937,
+"text": "I would like to speak to Mrs Smith.",
+"tries": 0,
+"wer": 0.0
+},
+"us/35cf2e1f": {
+"heard": "Could you repeat, please?",
+"kind": "s",
+"size": 8978,
+"text": "Could you repeat, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/36894a56": {
+"heard": "I have a black cat.",
+"kind": "s",
+"size": 7672,
+"text": "I have a black cat.",
+"tries": 2,
+"wer": 0.0
+},
+"us/36fc8463": {
+"heard": "Where is the nearest pharmacy?",
+"kind": "s",
+"size": 11068,
+"text": "Where is the nearest pharmacy?",
+"tries": 0,
+"wer": 0.0
+},
+"us/38175324": {
+"heard": "I did not receive your email.",
+"kind": "s",
+"size": 9500,
+"text": "I did not receive your email.",
+"tries": 0,
+"wer": 0.0
+},
+"us/3af95043": {
+"heard": "Is there a restaurant around here?",
+"kind": "s",
+"size": 10153,
+"text": "Is there a restaurant around here?",
+"tries": 0,
+"wer": 0.0
+},
+"us/3be3858c": {
+"heard": "I've got a black cat.",
+"kind": "s",
+"size": 7933,
+"text": "I have got a black cat.",
+"tries": 1,
+"wer": 0.0
+},
+"us/3daba3f8": {
+"heard": "Excuse me, where is the museum? When does it open?",
+"kind": "s",
+"size": 17337,
+"text": "Excuse me, where is the museum? When does it open?",
+"tries": 0,
+"wer": 0.0
+},
+"us/3e8d07f6": {
+"heard": "She is working from home today.",
+"kind": "s",
+"size": 11460,
+"text": "She is working from home today.",
+"tries": 0,
+"wer": 0.0
+},
+"us/40ff4435": {
+"heard": "Can I pay by credit card?",
+"kind": "s",
+"size": 10284,
+"text": "Can I pay by credit card?",
+"tries": 1,
+"wer": 0.0
+},
+"us/41770d3d": {
+"heard": "I have been to New York before.",
+"kind": "s",
+"size": 10023,
+"text": "I have been to New York before.",
+"tries": 0,
+"wer": 0.0
+},
+"us/450aa302": {
+"heard": "I booked a room for two nights.",
+"kind": "s",
+"size": 10023,
+"text": "I booked a room for two nights.",
+"tries": 0,
+"wer": 0.0
+},
+"us/45812e95": {
+"heard": "It is the best restaurant in the city.",
+"kind": "s",
+"size": 11198,
+"text": "It is the best restaurant in the city.",
+"tries": 0,
+"wer": 0.0
+},
+"us/45c98884": {
+"heard": "I need a piece of information.",
+"kind": "s",
+"size": 10676,
+"text": "I need a piece of information.",
+"tries": 0,
+"wer": 0.0
+},
+"us/4698726c": {
+"heard": "I like tea very much.",
+"kind": "s",
+"size": 8194,
+"text": "I like tea very much.",
+"tries": 0,
+"wer": 0.0
+},
+"us/46f2543a": {
+"heard": "What are you doing?",
+"kind": "s",
+"size": 7933,
+"text": "What are you doing?",
+"tries": 0,
+"wer": 0.0
+},
+"us/46f8902d": {
+"heard": "This hotel is cheaper than the other one.",
+"kind": "s",
+"size": 11982,
+"text": "This hotel is cheaper than the other one.",
+"tries": 0,
+"wer": 0.0
+},
+"us/48bd7154": {
+"heard": "We have two large rooms.",
+"kind": "s",
+"size": 9631,
+"text": "We have two large rooms.",
+"tries": 0,
+"wer": 0.0
+},
+"us/4a0aa091": {
+"heard": "I am 30.",
+"kind": "s",
+"size": 5974,
+"text": "I am 30.",
+"tries": 0,
+"wer": 0.0
+},
+"us/4b2d8786": {
+"heard": "The hotel is nice, it is near the beach.",
+"kind": "s",
+"size": 15770,
+"text": "The hotel is nice. It is near the beach.",
+"tries": 0,
+"wer": 0.0
+},
+"us/4b838ebe": {
+"heard": "I need information.",
+"kind": "s",
+"size": 8586,
+"text": "I need information.",
+"tries": 0,
+"wer": 0.0
+},
+"us/526dfd3a": {
+"heard": "I love tea.",
+"kind": "s",
+"size": 6366,
+"text": "I love tea.",
+"tries": 0,
+"wer": 0.0
+},
+"us/52bde295": {
+"heard": "Can I get the bill please?",
+"kind": "s",
+"size": 9631,
+"text": "Can I get the bill, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/532a4e3f": {
+"heard": "She is an engineer.",
+"kind": "s",
+"size": 8847,
+"text": "She is an engineer.",
+"tries": 0,
+"wer": 0.0
+},
+"us/551cfd3d": {
+"heard": "I am hungry and I am cold.",
+"kind": "s",
+"size": 11982,
+"text": "I am hungry and I am cold.",
+"tries": 0,
+"wer": 0.0
+},
+"us/59e3b23e": {
+"heard": "I'm 30 years old.",
+"kind": "s",
+"size": 8847,
+"text": "I am 30 years old.",
+"tries": 0,
+"wer": 0.0
+},
+"us/59fa5c08": {
+"heard": "I am a nurse.",
+"kind": "s",
+"size": 6627,
+"text": "I am a nurse.",
+"tries": 0,
+"wer": 0.0
+},
+"us/5a19d898": {
+"heard": "I love coffee",
+"kind": "s",
+"size": 7149,
+"text": "I love coffee.",
+"tries": 0,
+"wer": 0.0
+},
+"us/5b4d8162": {
+"heard": "I reserved a room for two nights.",
+"kind": "s",
+"size": 10806,
+"text": "I reserved a room for two nights.",
+"tries": 0,
+"wer": 0.0
+},
+"us/5f0839cb": {
+"heard": "I am always late on Mondays.",
+"kind": "s",
+"size": 11982,
+"text": "I am always late on Mondays.",
+"tries": 0,
+"wer": 0.0
+},
+"us/606708c1": {
+"heard": "Could I have a tea and a croissant, please?",
+"kind": "s",
+"size": 14986,
+"text": "Could I have a tea and a croissant, please?",
+"tries": 1,
+"wer": 0.0
+},
+"us/60cef698": {
+"heard": "I do not have a lot of time.",
+"kind": "s",
+"size": 9239,
+"text": "I do not have a lot of time.",
+"tries": 0,
+"wer": 0.0
+},
+"us/610f0d02": {
+"heard": "Can I have the check please?",
+"kind": "s",
+"size": 9631,
+"text": "Can I have the check, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/612618e3": {
+"heard": "I am at the airport.",
+"kind": "s",
+"size": 10937,
+"text": "I am at the airport.",
+"tries": 0,
+"wer": 0.0
+},
+"us/624f6542": {
+"heard": "I will call you tomorrow.",
+"kind": "s",
+"size": 9109,
+"text": "I will call you tomorrow.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6363a098": {
+"heard": "My co-worker speaks Spanish.",
+"kind": "s",
+"size": 11982,
+"text": "My coworker speaks Spanish.",
+"tries": 1,
+"wer": 0.0
+},
+"us/6408fad0": {
+"heard": "What time does the meeting start?",
+"kind": "s",
+"size": 10937,
+"text": "What time does the meeting start?",
+"tries": 1,
+"wer": 0.0
+},
+"us/65d551ae": {
+"heard": "I would like to speak with Mrs. Smith.",
+"kind": "s",
+"size": 12504,
+"text": "I would like to speak with Mrs Smith.",
+"tries": 0,
+"wer": 0.0
+},
+"us/661a8d48": {
+"heard": "How much is the ticket?",
+"kind": "s",
+"size": 7411,
+"text": "How much is the ticket?",
+"tries": 1,
+"wer": 0.0
+},
+"us/692cfdcd": {
+"heard": "He is my boss.",
+"kind": "s",
+"size": 6496,
+"text": "He is my boss.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6b2f85c8": {
+"heard": "I am not at the office today.",
+"kind": "s",
+"size": 10545,
+"text": "I am not at the office today.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6c4d1fd1": {
+"heard": "I would like a tea and a croissant please.",
+"kind": "s",
+"size": 13549,
+"text": "I would like a tea and a croissant, please.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6c935429": {
+"heard": "She bought a ticket.",
+"kind": "s",
+"size": 7280,
+"text": "She bought a ticket.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6e479448": {
+"heard": "There are apples in the kitchen.",
+"kind": "s",
+"size": 9500,
+"text": "There are apples in the kitchen.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6edcede1": {
+"heard": "He never drinks coffee.",
+"kind": "s",
+"size": 8847,
+"text": "He never drinks coffee.",
+"tries": 0,
+"wer": 0.0
+},
+"us/6f086020": {
+"heard": "How much is that?",
+"kind": "s",
+"size": 6888,
+"text": "How much is that?",
+"tries": 0,
+"wer": 0.0
+},
+"us/6f1c564b": {
+"heard": "It is an hour away.",
+"kind": "s",
+"size": 8325,
+"text": "It is an hour away.",
+"tries": 0,
+"wer": 0.0
+},
+"us/705dacbf": {
+"heard": "It is the best restaurant in town.",
+"kind": "s",
+"size": 11460,
+"text": "It is the best restaurant in town.",
+"tries": 0,
+"wer": 0.0
+},
+"us/720fc767": {
+"heard": "Could I have a glass of water please?",
+"kind": "s",
+"size": 11851,
+"text": "Could I have a glass of water, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/742761f6": {
+"heard": "I will finish the report on Friday.",
+"kind": "s",
+"size": 12113,
+"text": "I will finish the report on Friday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/75678496": {
+"heard": "The train is late.",
+"kind": "s",
+"size": 7280,
+"text": "The train is late.",
+"tries": 0,
+"wer": 0.0
+},
+"us/76782b8e": {
+"heard": "I have a meeting at 10.",
+"kind": "s",
+"size": 8064,
+"text": "I have a meeting at ten.",
+"tries": 0,
+"wer": 0.0
+},
+"us/7774b2ac": {
+"heard": "I'm hungry and cold.",
+"kind": "s",
+"size": 9500,
+"text": "I am hungry and cold.",
+"tries": 0,
+"wer": 0.0
+},
+"us/7c09a286": {
+"heard": "I have already been to New York.",
+"kind": "s",
+"size": 11198,
+"text": "I have already been to New York.",
+"tries": 0,
+"wer": 0.0
+},
+"us/7d374129": {
+"heard": "You must show your passport.",
+"kind": "s",
+"size": 9892,
+"text": "You must show your passport.",
+"tries": 0,
+"wer": 0.0
+},
+"us/7ee01479": {
+"heard": "It is an hour from here.",
+"kind": "s",
+"size": 8847,
+"text": "It is an hour from here.",
+"tries": 0,
+"wer": 0.0
+},
+"us/842fc545": {
+"heard": "I am calling about the job offer.",
+"kind": "s",
+"size": 10676,
+"text": "I am calling about the job offer.",
+"tries": 0,
+"wer": 0.0
+},
+"us/85bb51a6": {
+"heard": "Anna is with her brother.",
+"kind": "s",
+"size": 8455,
+"text": "Anna is with her brother.",
+"tries": 0,
+"wer": 0.0
+},
+"us/86bd2e57": {
+"heard": "This is my passport.",
+"kind": "s",
+"size": 8717,
+"text": "This is my passport.",
+"tries": 0,
+"wer": 0.0
+},
+"us/8869f3f3": {
+"heard": "How much is this?",
+"kind": "s",
+"size": 7802,
+"text": "How much is this?",
+"tries": 0,
+"wer": 0.0
+},
+"us/89cd2904": {
+"heard": "There is a problem with my room.",
+"kind": "s",
+"size": 10153,
+"text": "There is a problem with my room.",
+"tries": 0,
+"wer": 0.0
+},
+"us/8c652deb": {
+"heard": "This project is more important than the last one.",
+"kind": "s",
+"size": 16162,
+"text": "This project is more important than the last one.",
+"tries": 0,
+"wer": 0.0
+},
+"us/8c7c4395": {
+"heard": "How many people are coming?",
+"kind": "s",
+"size": 9892,
+"text": "How many people are coming?",
+"tries": 0,
+"wer": 0.0
+},
+"us/91f3dd6e": {
+"heard": "Where's the museum? What time does it open?",
+"kind": "s",
+"size": 13157,
+"text": "Where is the museum? What time does it open?",
+"tries": 0,
+"wer": 0.0
+},
+"us/92e550d5": {
+"heard": "We have two big rooms.",
+"kind": "s",
+"size": 9109,
+"text": "We have two big rooms.",
+"tries": 0,
+"wer": 0.0
+},
+"us/940eef66": {
+"heard": "I need some information.",
+"kind": "s",
+"size": 9239,
+"text": "I need some information.",
+"tries": 0,
+"wer": 0.0
+},
+"us/9424b7c1": {
+"heard": "Do you like tea?",
+"kind": "s",
+"size": 6366,
+"text": "Do you like tea?",
+"tries": 0,
+"wer": 0.0
+},
+"us/952f9cd6": {
+"heard": "There are some apples in the kitchen.",
+"kind": "s",
+"size": 10676,
+"text": "There are some apples in the kitchen.",
+"tries": 0,
+"wer": 0.0
+},
+"us/97bd5bd2": {
+"heard": "Could I pay by credit card?",
+"kind": "s",
+"size": 10153,
+"text": "Could I pay by credit card?",
+"tries": 0,
+"wer": 0.0
+},
+"us/98f662ba": {
+"heard": "I am sorry, I will be 10 minutes late for the meeting.",
+"kind": "s",
+"size": 16684,
+"text": "I am sorry, I will be ten minutes late for the meeting.",
+"tries": 0,
+"wer": 0.0
+},
+"us/9a0a23d6": {
+"heard": "Can I have a glass of water please?",
+"kind": "s",
+"size": 11982,
+"text": "Can I have a glass of water, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/9d51cec7": {
+"heard": "My co-worker speaks Spanish.",
+"kind": "s",
+"size": 12374,
+"text": "My co-worker speaks Spanish.",
+"tries": 1,
+"wer": 0.0
+},
+"us/9e0bebb5": {
+"heard": "The hotel is nice, it is close to the beach.",
+"kind": "s",
+"size": 16684,
+"text": "The hotel is nice. It is close to the beach.",
+"tries": 0,
+"wer": 0.0
+},
+"us/a169f44d": {
+"heard": "Where is my phone? I can't find it.",
+"kind": "s",
+"size": 15247,
+"text": "Where is my phone? I can't find it.",
+"tries": 0,
+"wer": 0.0
+},
+"us/a32efee0": {
+"heard": "It is my passport.",
+"kind": "s",
+"size": 7802,
+"text": "It is my passport.",
+"tries": 0,
+"wer": 0.0
+},
+"us/a7e2a7e7": {
+"heard": "There is not any milk.",
+"kind": "s",
+"size": 8064,
+"text": "There is not any milk.",
+"tries": 0,
+"wer": 0.0
+},
+"us/a802b751": {
+"heard": "Excuse me, how do I get to the station?",
+"kind": "s",
+"size": 12896,
+"text": "Excuse me, how do I get to the station?",
+"tries": 0,
+"wer": 0.0
+},
+"us/a888835c": {
+"heard": "I will send the file tonight.",
+"kind": "s",
+"size": 9762,
+"text": "I will send the file tonight.",
+"tries": 0,
+"wer": 0.0
+},
+"us/a9df1933": {
+"heard": "I work on Mondays.",
+"kind": "s",
+"size": 7672,
+"text": "I work on Mondays.",
+"tries": 0,
+"wer": 0.0
+},
+"us/aa64edde": {
+"heard": "I am on vacation.",
+"kind": "s",
+"size": 8586,
+"text": "I am on vacation.",
+"tries": 0,
+"wer": 0.0
+},
+"us/abbc071b": {
+"heard": "There are no trains on Sundays.",
+"kind": "s",
+"size": 10937,
+"text": "There are no trains on Sundays.",
+"tries": 0,
+"wer": 0.0
+},
+"us/b0ce97f8": {
+"heard": "Where is the station?",
+"kind": "s",
+"size": 7149,
+"text": "Where is the station?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b16fc0fd": {
+"heard": "I need to leave at 5.",
+"kind": "s",
+"size": 9370,
+"text": "I need to leave at five.",
+"tries": 0,
+"wer": 0.0
+},
+"us/b272a126": {
+"heard": "Where do you work? Do you like your work?",
+"kind": "s",
+"size": 11851,
+"text": "Where do you work? Do you like your work?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b3093869": {
+"heard": "Do you work Saturdays?",
+"kind": "s",
+"size": 8455,
+"text": "Do you work Saturdays?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b494a66f": {
+"heard": "How long is the flight?",
+"kind": "s",
+"size": 8978,
+"text": "How long is the flight?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b591dbb8": {
+"heard": "I will finish it on Friday.",
+"kind": "s",
+"size": 12113,
+"text": "I will finish it on Friday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/b6d555c3": {
+"heard": "Did you go to the beach?",
+"kind": "s",
+"size": 7541,
+"text": "Did you go to the beach?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b6ddc9c5": {
+"heard": "Yesterday I had a long meeting.",
+"kind": "s",
+"size": 11198,
+"text": "Yesterday I had a long meeting.",
+"tries": 0,
+"wer": 0.0
+},
+"us/b89ccf86": {
+"heard": "Can I have a tea and a croissant please?",
+"kind": "s",
+"size": 13549,
+"text": "Can I have a tea and a croissant, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/b9d4cf16": {
+"heard": "I have been to New York.",
+"kind": "s",
+"size": 6888,
+"text": "I have been to New York.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ba155674": {
+"heard": "The bus leaves at 8.",
+"kind": "s",
+"size": 7933,
+"text": "The bus leaves at eight.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ba33fdeb": {
+"heard": "I would like to speak to Ms. Smith.",
+"kind": "s",
+"size": 11068,
+"text": "I would like to speak to Ms Smith.",
+"tries": 0,
+"wer": 0.0
+},
+"us/baff6066": {
+"heard": "There are two banks in this street.",
+"kind": "s",
+"size": 11198,
+"text": "There are two banks in this street.",
+"tries": 0,
+"wer": 0.0
+},
+"us/bc5fd7fe": {
+"heard": "Where did you go last weekend?",
+"kind": "s",
+"size": 9500,
+"text": "Where did you go last weekend?",
+"tries": 0,
+"wer": 0.0
+},
+"us/bd044e94": {
+"heard": "Where do you work? Do you like your job?",
+"kind": "s",
+"size": 12374,
+"text": "Where do you work? Do you like your job?",
+"tries": 1,
+"wer": 0.0
+},
+"us/bda639a2": {
+"heard": "What time is it?",
+"kind": "s",
+"size": 6888,
+"text": "What time is it?",
+"tries": 0,
+"wer": 0.0
+},
+"us/be6a0436": {
+"heard": "We are waiting for the bus.\"",
+"kind": "s",
+"size": 9892,
+"text": "We are waiting for the bus.",
+"tries": 0,
+"wer": 0.0
+},
+"us/c0e4a1ae": {
+"heard": "Have you ever been to Scotland?",
+"kind": "s",
+"size": 8717,
+"text": "Have you ever been to Scotland?",
+"tries": 0,
+"wer": 0.0
+},
+"us/c1e88e5f": {
+"heard": "Can I have the bill please?",
+"kind": "s",
+"size": 9631,
+"text": "Can I have the bill, please?",
+"tries": 0,
+"wer": 0.0
+},
+"us/c24bcfdc": {
+"heard": "We will visit Edinburgh.",
+"kind": "s",
+"size": 9109,
+"text": "We will visit Edinburgh.",
+"tries": 0,
+"wer": 0.0
+},
+"us/c43b187c": {
+"heard": "We visited the museum yesterday.",
+"kind": "s",
+"size": 11590,
+"text": "We visited the museum yesterday.",
+"tries": 0,
+"wer": 0.0
+},
+"us/c47619b8": {
+"heard": "The shop opens at 9am.",
+"kind": "s",
+"size": 10545,
+"text": "The shop opens at nine am.",
+"tries": 0,
+"wer": 0.0
+},
+"us/c50ebd6e": {
+"heard": "Do you work on Saturdays?",
+"kind": "s",
+"size": 10153,
+"text": "Do you work on Saturdays?",
+"tries": 0,
+"wer": 0.0
+},
+"us/c51e6e90": {
+"heard": "It is a big city.",
+"kind": "s",
+"size": 7149,
+"text": "It is a big city.",
+"tries": 0,
+"wer": 0.0
+},
+"us/c6a99a42": {
+"heard": "There is a meeting room on the first floor.",
+"kind": "s",
+"size": 11590,
+"text": "There is a meeting room on the first floor.",
+"tries": 0,
+"wer": 0.0
+},
+"us/cc493d2c": {
+"heard": "Currently I am working on a new project.",
+"kind": "s",
+"size": 13941,
+"text": "Currently I am working on a new project.",
+"tries": 0,
+"wer": 0.0
+},
+"us/cd203ed8": {
+"heard": "What is your name?",
+"kind": "s",
+"size": 7019,
+"text": "What is your name?",
+"tries": 0,
+"wer": 0.0
+},
+"us/ce253022": {
+"heard": "I've been working here for three years.",
+"kind": "s",
+"size": 12374,
+"text": "I have been working here for three years.",
+"tries": 0,
+"wer": 0.0
+},
+"us/d2127bc6": {
+"heard": "I go to work by subway.",
+"kind": "s",
+"size": 9892,
+"text": "I go to work by subway.",
+"tries": 0,
+"wer": 0.0
+},
+"us/d39b8a3d": {
+"heard": "He does not like fish.",
+"kind": "s",
+"size": 8325,
+"text": "He does not like fish.",
+"tries": 0,
+"wer": 0.0
+},
+"us/d3a9596a": {
+"heard": "May I pay by credit card?",
+"kind": "s",
+"size": 9631,
+"text": "May I pay by credit card?",
+"tries": 0,
+"wer": 0.0
+},
+"us/d3c26ede": {
+"heard": "I have worked here since 2020.",
+"kind": "s",
+"size": 16031,
+"text": "I have worked here since 2020.",
+"tries": 0,
+"wer": 0.0
+},
+"us/d70a873e": {
+"heard": "Where do you work and do you like your job?",
+"kind": "s",
+"size": 12504,
+"text": "Where do you work and do you like your job?",
+"tries": 0,
+"wer": 0.0
+},
+"us/d7ed30f7": {
+"heard": "It is cold today.",
+"kind": "s",
+"size": 8194,
+"text": "It is cold today.",
+"tries": 0,
+"wer": 0.0
+},
+"us/de1e553a": {
+"heard": "Right now, I'm looking for a job.",
+"kind": "s",
+"size": 11590,
+"text": "Right now I am looking for a job.",
+"tries": 0,
+"wer": 0.0
+},
+"us/dfbaef8c": {
+"heard": "How much is it?",
+"kind": "s",
+"size": 6104,
+"text": "How much is it?",
+"tries": 0,
+"wer": 0.0
+},
+"us/e04ecd67": {
+"heard": "I will send the file this evening.",
+"kind": "s",
+"size": 10676,
+"text": "I will send the file this evening.",
+"tries": 1,
+"wer": 0.0
+},
+"us/e1965d73": {
+"heard": "My colleague speaks Spanish.",
+"kind": "s",
+"size": 12635,
+"text": "My colleague speaks Spanish.",
+"tries": 2,
+"wer": 0.0
+},
+"us/e26d3458": {
+"heard": "She starts work at 9.",
+"kind": "s",
+"size": 8847,
+"text": "She starts work at nine.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e298b7b1": {
+"heard": "We are going to visit Edinburgh.",
+"kind": "s",
+"size": 11068,
+"text": "We are going to visit Edinburgh.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e3832cc9": {
+"heard": "I must leave at 5.",
+"kind": "s",
+"size": 9239,
+"text": "I must leave at five.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e4ee2224": {
+"heard": "I really like tea.",
+"kind": "s",
+"size": 7411,
+"text": "I really like tea.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e505d63c": {
+"heard": "I work Mondays.",
+"kind": "s",
+"size": 7672,
+"text": "I work Mondays.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e57cca71": {
+"heard": "London is bigger than Paris.",
+"kind": "s",
+"size": 10415,
+"text": "London is bigger than Paris.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e58e71c8": {
+"heard": "It is a useful app.",
+"kind": "s",
+"size": 7149,
+"text": "It is a useful app.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e5b49d53": {
+"heard": "I have not got much time.",
+"kind": "s",
+"size": 9239,
+"text": "I have not got much time.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e6232da6": {
+"heard": "He lives in London.",
+"kind": "s",
+"size": 8325,
+"text": "He lives in London.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e72be4b8": {
+"heard": "I do not speak German.",
+"kind": "s",
+"size": 8325,
+"text": "I do not speak German.",
+"tries": 0,
+"wer": 0.0
+},
+"us/e82850e5": {
+"heard": "When does the meeting start?",
+"kind": "s",
+"size": 8586,
+"text": "When does the meeting start?",
+"tries": 0,
+"wer": 0.0
+},
+"us/eac64114": {
+"heard": "I have got a meeting at 10.",
+"kind": "s",
+"size": 8325,
+"text": "I have got a meeting at ten.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ed1bd02a": {
+"heard": "It is the best restaurant in the town.",
+"kind": "s",
+"size": 11721,
+"text": "It is the best restaurant in the town.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ed45653e": {
+"heard": "You don't have to come tomorrow.",
+"kind": "s",
+"size": 9370,
+"text": "You don't have to come tomorrow.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ed8a0e87": {
+"heard": "She usually goes to work by bus.",
+"kind": "s",
+"size": 11982,
+"text": "She usually goes to work by bus.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f20788b2": {
+"heard": "Currently, I am looking for a job.",
+"kind": "s",
+"size": 11198,
+"text": "Currently I am looking for a job.",
+"tries": 1,
+"wer": 0.0
+},
+"us/f304f204": {
+"heard": "Right now I am working on a new project.",
+"kind": "s",
+"size": 14464,
+"text": "Right now I am working on a new project.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f39d1470": {
+"heard": "I go to work by underground.",
+"kind": "s",
+"size": 11329,
+"text": "I go to work by underground.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f45f5d15": {
+"heard": "Yesterday I visited my parents.",
+"kind": "s",
+"size": 12896,
+"text": "Yesterday I visited my parents.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f473a4e2": {
+"heard": "The shop opens at 9.",
+"kind": "s",
+"size": 10284,
+"text": "The shop opens at nine.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f5aaab69": {
+"heard": "She works in a bank.",
+"kind": "s",
+"size": 6496,
+"text": "She works in a bank.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f6d7ebf7": {
+"heard": "We arrive in July.",
+"kind": "s",
+"size": 8847,
+"text": "We arrive in July.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f81987cb": {
+"heard": "The store opens at 9am.",
+"kind": "s",
+"size": 10415,
+"text": "The store opens at nine am.",
+"tries": 0,
+"wer": 0.0
+},
+"us/f9e16ec4": {
+"heard": "Look, it is raining.",
+"kind": "s",
+"size": 9370,
+"text": "Look! It is raining.",
+"tries": 0,
+"wer": 0.0
+},
+"us/fa0caef1": {
+"heard": "I will take the ten o'clock train.",
+"kind": "s",
+"size": 12504,
+"text": "I will take the ten o'clock train.",
+"tries": 0,
+"wer": 0.0
+},
+"us/fa77d655": {
+"heard": "I need an umbrella",
+"kind": "s",
+"size": 8717,
+"text": "I need an umbrella.",
+"tries": 0,
+"wer": 0.0
+},
+"us/faca2a0e": {
+"heard": "Could you please repeat that?",
+"kind": "s",
+"size": 8586,
+"text": "Could you please repeat that?",
+"tries": 0,
+"wer": 0.0
+},
+"us/fadf33b2": {
+"heard": "Does he speak English?",
+"kind": "s",
+"size": 7802,
+"text": "Does he speak English?",
+"tries": 0,
+"wer": 0.0
+},
+"us/fb6013d4": {
+"heard": "Look at the clouds, it will rain.",
+"kind": "s",
+"size": 12374,
+"text": "Look at the clouds! It will rain.",
+"tries": 0,
+"wer": 0.0
+},
+"us/fc86fa07": {
+"heard": "How much luggage do you have?",
+"kind": "s",
+"size": 9892,
+"text": "How much luggage do you have?",
+"tries": 0,
+"wer": 0.0
+},
+"us/fe12ee70": {
+"heard": "We are from France.",
+"kind": "s",
+"size": 8847,
+"text": "We are from France.",
+"tries": 0,
+"wer": 0.0
+},
+"us/fe79e376": {
+"heard": "I went to London last year.",
+"kind": "s",
+"size": 10806,
+"text": "I went to London last year.",
+"tries": 0,
+"wer": 0.0
+},
+"us/ffa148a9": {
+"heard": "I have worked here for three years.",
+"kind": "s",
+"size": 12113,
+"text": "I have worked here for three years.",
+"tries": 0,
+"wer": 0.0
+}
+}

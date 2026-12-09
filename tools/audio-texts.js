@@ -1,0 +1,40 @@
+/* Liste toutes les phrases et tous les mots anglais que l'appli peut faire écouter.
+   Sortie : JSON [{id, text, kind}] sur la sortie standard (kind : s = phrase, w = mot).
+   Utilisé par tools/gen_audio.py et par les tests (chaque phrase affichée doit avoir son fichier). */
+'use strict';
+const path = require('path');
+const D = require(path.join(__dirname, '../js/data.js'));
+const E = require(path.join(__dirname, '../js/engine.js'));
+const A = require(path.join(__dirname, '../js/audio.js'));
+
+// Phrase du test audio (js/app.js, TEST_PHRASE).
+const UI_PHRASES = ['Hello! Can you hear me?'];
+// Phrases que l'interface propose à l'écoute (mêmes règles que js/app.js).
+function sentencesOf(it) {
+  if (!it.en) return [];
+  const a = E.answersOf(it.en);
+  if (it.k === 'gap') return a.slice(0, 3).map(f => it.s.replace('___', f));
+  return a.slice(0, 3);
+}
+function collect() {
+  const sent = [];
+  for (const it of D.ITEMS) sent.push(...sentencesOf(it));
+  for (const it of D.TEST) sent.push(...sentencesOf(it));
+  for (const t of Object.values(D.TAGS)) for (const [en] of t.ex) sent.push(en);
+  sent.push(...UI_PHRASES);
+  const words = [];
+  for (const s of sent) words.push(...A.wordsOf(s));
+  for (const it of D.ITEMS) if (it.d) words.push(...A.wordsOf(it.d));
+  const out = [], seen = new Set();
+  const add = (text, kind) => {
+    const id = A.audioId(text);
+    if (seen.has(id)) return;
+    seen.add(id);
+    out.push({ id, text: text.trim(), kind });
+  };
+  sent.forEach(s => add(s, 's'));
+  words.forEach(w => add(w === 'i' ? 'I' : w, 'w'));
+  return out;
+}
+if (require.main === module) process.stdout.write(JSON.stringify(collect(), null, 0));
+module.exports = { collect, sentencesOf };

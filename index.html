@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anglais pas à pas</title>
-<meta name="claude:search" content="Application pour apprendre l'anglais quand on est francophone débutant : un mini-test de niveau, puis des leçons où l'on construit de vraies phrases (voyage, travail, vie courante). Chaque faute est corrigée et expliquée en français, les exercices suivants insistent sur les erreurs, et la progression, l'XP et la série de jours sont gardées. Le design reprend une ligne de métro : chaque niveau est une station.">
+<meta name="claude:search" content="Application pour apprendre l'anglais quand on est francophone débutant : un mini-test de niveau, puis des leçons où l'on construit de vraies phrases (voyage, travail, vie courante). Chaque faute est corrigée et expliquée en français, les exercices suivants insistent sur les erreurs, et la progression, l'XP et la série de jours sont gardées. Chaque phrase et chaque mot s'écoutent en accent américain ou britannique, à vitesse normale ou lente. Le design reprend une ligne de métro : chaque niveau est une station.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -150,6 +150,21 @@ textarea.say{font-size:19px;min-height:110px;resize:vertical}
 .play .btn{min-height:64px;font-size:20px}
 .acts-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;flex-wrap:wrap}
 .spk{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--blue);vertical-align:middle;flex:none}
+/* audio : groupe de boutons, état « en lecture », mots, message d'erreur, diagnostic */
+.aud{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;flex:none}
+.spk.txt{width:auto;min-width:44px;padding:0 12px;border-radius:22px;font:600 14px var(--f2)}
+.spk.playing,.btn.playing,.words button.playing{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0a0f1f);animation:pulse 1.1s ease-in-out infinite}
+.spk.loading,.btn.loading,.words button.loading{border-style:dashed;opacity:.8}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 25%,transparent)}}
+@media (prefers-reduced-motion:reduce){.spk.playing,.btn.playing,.words button.playing{animation:none}}
+.words{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.words button{min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:500 17px var(--f1);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--card);color:var(--ink);border:2px solid var(--ko);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;display:grid;gap:10px}
+.diag{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.diag li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.diag [aria-pressed=true]{outline:3px solid var(--sun);outline-offset:2px}
+.ok-t{color:var(--ok);font-weight:600;margin-top:6px}.ko-t{color:var(--ko);font-weight:600;margin-top:6px}
+.tips{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
 /* correction */
 .fb{margin-top:24px;border-radius:var(--r);padding:clamp(18px,3vw,26px);display:grid;gap:16px}
 .fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}
@@ -189,8 +204,8 @@ textarea.say{font-size:19px;min-height:110px;resize:vertical}
 .modal{position:fixed;inset:0;background:rgba(6,10,30,.55);display:grid;place-items:center;padding:16px;z-index:10}
 .modal>div{background:var(--card);color:var(--ink);border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:clamp(20px,4vw,32px);display:grid;gap:14px}
 .ex{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.ex li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}
-.ex li div{flex:1}
+.ex li{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}
+.ex li div{flex:1 1 180px;min-width:0}
 .row-btns{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:900px){.lesson-card{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.intro{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}.blocks{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -205,6 +220,8 @@ textarea.say{font-size:19px;min-height:110px;resize:vertical}
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/></symbol>
 </svg>
 <main id="app"><div class="band blue"><div class="wrap"><h1>Anglais pas à pas</h1><p style="margin-top:12px">Chargement de ta leçon…</p></div></div></main>
+<script src="audio/manifest.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/app.js"></script>

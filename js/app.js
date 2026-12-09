@@ -22,9 +22,13 @@ function load() {
 let S = load();
 let V = { view: S.level === null ? 'intro' : 'home' };
 let sess = null, test = null, cur = null, planned = null, modal = null;
-let ai = null, aiOff = false, tts = null, db = null, uid = null, remoteReady = false, synced = false;
-const synth = typeof window.speechSynthesis !== 'undefined';
-const canAudio = () => !!tts || synth;
+let ai = null, aiOff = false, db = null, uid = null, remoteReady = false, synced = false;
+// Audio : voir js/audio.js (fichiers intégrés → voix Claude → voix du navigateur, lecture vérifiée).
+const AK = window.AudioKit;
+const player = AK.createPlayer({ manifest: window.AUDIO_MANIFEST, base: 'audio/' });
+const canAudio = () => player.any();
+const TEST_PHRASE = 'Hello! Can you hear me?';
+const openWords = new Set();
 
 function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* mode privé */ } }
 function save() { S.updated = Date.now(); saveLocal(); push(); }
@@ -76,7 +80,7 @@ async function initSync() {
 function initClaude() {
   if (!window.claude || !window.claude.use) return;
   window.claude.use('sample').then(s => { ai = s; if (V.view === 'home') render(); }).catch(() => {});
-  window.claude.use('tts').then(t => { tts = t; if (V.view === 'home' || (V.view === 'lesson' && !isTyping())) render(); }).catch(() => {});
+  window.claude.use('tts').then(t => { if (!t) return; player.setTts(t); if (V.view === 'home' || (modal && modal.type === 'audio')) render(); }).catch(() => {});
 }
 const aiOn = () => !!ai && !aiOff;
 function parseJSON(text) {
@@ -106,24 +110,43 @@ Au plus 4 erreurs, les plus importantes d'abord. Si la réponse est juste, error
     errors: (j.errors || []).slice(0, 4).map(e => ({ tag: D.TAGS[e.tag] || e.tag === 'voc' ? e.tag : it.t, wrong: String(e.wrong || ''), right: String(e.right || ''), why: String(e.why || '') })),
     better: String(j.better || ''), tip: String(j.tip || ''), minor: [] };
 }
-async function speak(text, slow) {
-  const rate = slow ? 0.7 : (S.rate || 0.9);
-  if (tts) {
-    try { await tts.speak(text, { language: 'en', rate }); return; }
-    catch (e) { if (e && e.code === 'not_granted') { tts = null; } else if (e && e.code !== 'viewer_stopped') { /* on tente la voix du navigateur */ } else return; }
-  }
-  if (synth) {
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-GB'; u.rate = rate;
-      const v = speechSynthesis.getVoices().find(x => /^en(-|_)GB/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^en/i.test(x.lang));
-      if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } catch (e) { /* pas de voix */ }
-  }
+// Moteurs que l'élève a déclarés inaudibles dans le test audio : on les évite en mode automatique.
+const unheard = () => Object.fromEntries(Object.entries(S.heard || {}).filter(([, v]) => v === false).map(([k]) => [k, 'unheard']));
+function speak(text, speed, restart) {
+  const st = player.state();
+  // Un deuxième appui sur la phrase en cours de lecture l'arrête (sauf boutons « reprendre du début »).
+  if (!restart && (st.playing || st.loading) && st.text === String(text).trim() && (st.speed === 'slow') === (speed === 'slow')) { player.stop(); return Promise.resolve({ ok: false, code: 'stopped' }); }
+  Object.assign(player.broken, unheard());
+  return player.play(text, { speed, accent: S.accent || 'us', engine: S.engine || 'auto', rate: S.rate || 1 });
 }
-const spk = (text, label = 'Écouter') => canAudio() ? `<button class="spk" data-act="say" data-text="${esc(text)}" aria-label="${label}" title="${label}">${icon('spk')}</button>` : '';
+// Boutons d'écoute d'une phrase : normal, lent, mot par mot.
+function spk(text, o = {}) {
+  if (!canAudio() || !text) return '';
+  const t = esc(text), open = openWords.has(text);
+  let h = `<span class="aud"><button class="spk" data-act="say" data-text="${t}" aria-label="Écouter la phrase" title="Écouter (réappuyer pour arrêter)">${icon('spk')}</button>`
+    + `<button class="spk txt" data-act="say-slow" data-text="${t}" aria-label="Écouter lentement" title="Écouter lentement">lent</button>`;
+  if (!o.noWords && AK.wordsOf(text).length > 1) h += `<button class="spk txt" data-act="words" data-text="${t}" aria-expanded="${open}" title="Écouter mot par mot">mots</button>`;
+  h += '</span>';
+  if (open) h += `<span class="words" lang="en">${AK.wordsOf(text).map(w => `<button data-act="say-word" data-text="${esc(w)}" title="Écouter « ${esc(w)} »">${esc(w)}</button>`).join('')}</span>`;
+  return h;
+}
+// Met à jour les boutons et le message d'erreur sans redessiner toute la page.
+function syncAudioUI(st) {
+  st = st || player.state();
+  document.querySelectorAll('[data-act="say"],[data-act="say-slow"],[data-act="say-word"]').forEach(b => {
+    const mine = (b.dataset.text || '').trim() === st.text && (b.dataset.act === 'say-slow') === (st.speed === 'slow');
+    b.classList.toggle('playing', mine && !!st.playing);
+    b.classList.toggle('loading', mine && !!st.loading);
+    b.setAttribute('aria-pressed', mine && st.playing ? 'true' : 'false');
+    b.setAttribute('aria-busy', mine && st.loading ? 'true' : 'false');
+  });
+  let t = document.getElementById('audio-toast');
+  if (st.error && !(modal && modal.type === 'audio')) {
+    if (!t) { t = document.createElement('div'); t.id = 'audio-toast'; t.className = 'toast'; t.setAttribute('role', 'alert'); document.body.appendChild(t); }
+    t.innerHTML = `<p><b>Pas de son.</b> ${esc(st.error.text)}</p><div class="row-btns"><button class="btn sun" data-act="audio-diag">Diagnostic audio</button><button class="btn ghost" data-act="toast-close">Fermer</button></div>`;
+  } else if (t) t.remove();
+}
+player.on(syncAudioUI);
 
 // ---------- leçons ----------
 function startSession(mode, tag) {
@@ -134,7 +157,10 @@ function startSession(mode, tag) {
   cur = newCur(list[0]);
   V = { view: 'lesson' };
   render(true);
+  autoListen();
 }
+// Exercice d'écoute : la phrase est lue dès l'arrivée (on est encore dans le clic de l'élève).
+function autoListen() { const it = cur && byId(cur.id); if (it && it.k === 'listen') speak(answersFor(it)[0], 'normal', true); }
 function newCur(entry) {
   const it = byId(entry.id);
   const c = { id: entry.id, why: entry.why, typed: it.k === 'fix' ? it.w : '', built: [], choice: null, typing: false, checked: false, res: null, ok: null, more: '', busy: false };
@@ -205,7 +231,7 @@ function doContinue() {
   if (sess.i >= sess.list.length) return finish();
   cur = newCur(sess.list[sess.i]);
   render(true);
-  if (byId(cur.id).k === 'listen') speak(answersFor(byId(cur.id))[0]);
+  autoListen();
 }
 function finish() {
   const gain = 20;
@@ -397,7 +423,7 @@ function exerciseBody(it) {
   } else if (it.k === 'listen') {
     const a = answersFor(it)[0];
     h += `<p class="prompt">Écoute, puis écris la phrase en anglais.</p><div class="play">
-      <button class="btn" data-act="say" data-text="${esc(a)}">${icon('spk')} Écouter</button><button class="btn ghost" data-act="say-slow" data-text="${esc(a)}">Plus lentement</button></div>` + typeBox('Écris ce que tu entends…');
+      <button class="btn" data-act="say" data-restart="1" data-text="${esc(a)}">${icon('spk')} Écouter</button><button class="btn ghost" data-act="say-slow" data-restart="1" data-text="${esc(a)}">Plus lentement</button></div>` + typeBox('Écris ce que tu entends…');
   } else {
     h += `<p class="prompt">${esc(it.fr)}</p>`;
     if (it.k === 'fix') h += `<p class="sub">Cette phrase contient une erreur. Corrige-la :</p><p class="wrong-src" lang="en">${esc(it.w)}</p>`;
@@ -523,9 +549,12 @@ function viewHome() {
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Tes points à travailler</h2><p class="mute" style="margin-top:6px">Les plus fragiles d’abord. Ils reviennent automatiquement dans tes leçons.</p>${skillsBlock()}</div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Carnet d’erreurs</h2><div style="margin-top:12px">${mistakesBlock()}</div></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Fiches de grammaire</h2><div class="fiches" style="margin-top:12px">${Object.keys(D.TAGS).map(t => `<button data-act="fiche" data-tag="${t}">${esc(D.TAGS[t].name)}</button>`).join('')}</div></div></section>
-  <section class="band" style="padding-top:0"><div class="wrap"><details class="settings"><summary>Réglages et sauvegarde</summary><div class="set-grid">
+  <section class="band" style="padding-top:0"><div class="wrap"><details class="settings" ${V.setOpen ? 'open' : ''}><summary>Réglages et sauvegarde</summary><div class="set-grid">
     <div><label for="goal">Objectif quotidien</label><select id="goal">${[20, 40, 80, 150].map(g => `<option value="${g}" ${S.goal === g ? 'selected' : ''}>${g} XP${g === 40 ? ' (conseillé)' : ''}</option>`).join('')}</select></div>
-    <div><label for="rate">Vitesse de la voix</label><select id="rate">${[[0.75, 'Lente'], [0.9, 'Posée'], [1, 'Normale']].map(([v, n]) => `<option value="${v}" ${S.rate === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div><label for="rate">Vitesse de la voix</label><select id="rate">${[[0.75, 'Lente'], [0.9, 'Posée'], [1, 'Normale']].map(([v, n]) => `<option value="${v}" ${S.rate === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <label for="accent" style="margin-top:12px">Accent</label><select id="accent"><option value="us" ${S.accent !== 'uk' ? 'selected' : ''}>Américain (US)</option><option value="uk" ${S.accent === 'uk' ? 'selected' : ''}>Britannique (UK)</option></select></div>
+    <div><label for="engine">Voix utilisée</label><select id="engine">${[['auto', 'Automatique (conseillé)'], ['file', 'Enregistrements intégrés'], ['claude', 'Voix Claude'], ['browser', 'Voix du navigateur']].map(([v, n]) => `<option value="${v}" ${(S.engine || 'auto') === v ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <p style="margin-top:10px"><button class="btn ghost" data-act="audio-diag">Tester le son</button></p></div>
     <div><p style="font-weight:600;margin-bottom:6px">Niveau</p><div class="seg">${D.LEVELS.map((x, i) => `<button data-act="set-level" data-v="${i}" aria-pressed="${S.level === i}">${x.code}</button>`).join('')}</div><p style="margin-top:8px"><button class="link" data-act="test">Refaire le mini-test</button></p></div>
     <div><p style="font-weight:600;margin-bottom:6px">Sauvegarde</p><p class="small mute">${db ? (synced ? 'Ta progression est enregistrée dans ce navigateur et synchronisée avec ton compte.' : 'Ta progression est enregistrée dans ce navigateur ; synchronisation avec ton compte en cours.') : 'Ta progression est enregistrée dans ce navigateur. Copie-la pour la transférer sur un autre appareil.'}</p>
       <div class="row-btns" style="margin-top:10px"><button class="btn ghost" data-act="export">Copier ma progression</button><button class="btn ghost" data-act="import">Importer une progression</button><button class="btn ghost" data-act="ask-reset">Tout effacer</button></div></div>
@@ -552,8 +581,50 @@ function viewDone() {
     <div class="panel"><h2>À retenir</h2>${keep.length ? `<ul class="why" style="margin-top:6px">${keep.map(t => [t, byTag[t]]).map(([t, es]) => `<li><b>${esc(D.TAGS[t].name)}</b><span>${esc(cap(es[0].why))}</span><button class="link" data-act="fiche" data-tag="${t}" style="justify-self:start">Revoir la fiche</button></li>`).join('')}</ul>` : '<p>Aucune erreur sur cette leçon.</p>'}
       ${weak.length ? `<p style="margin-top:16px"><b>Prochaine leçon :</b> on insistera sur ${esc(weak.map(t => D.TAGS[t].name).join(', '))}.</p>` : ''}</div></div></section>`;
 }
+const ENGINE_NAME = { file: 'Enregistrements intégrés', claude: 'Voix Claude', browser: 'Voix du navigateur' };
+async function testEngine(eng) {
+  if (!modal || modal.type !== 'audio') return;
+  modal.res[eng] = { busy: true }; render();
+  const t0 = Date.now();
+  const r = await player.play(TEST_PHRASE, { only: eng, accent: S.accent || 'us', rate: S.rate || 1 });
+  const last = player.log[0] || {};
+  const detail = eng === 'file' ? (last.detail === 'uk' ? 'accent britannique' : 'accent américain') : (last.detail || '');
+  const res = r.ok ? { ok: true, ms: Date.now() - t0, detail } : { ok: false, code: r.code, msg: AK.message(r.code) };
+  if (modal && modal.type === 'audio') { modal.res[eng] = res; render(); }
+}
+function audioModal() {
+  const av = player.available(), M = window.AUDIO_MANIFEST, en = player.voices();
+  const info = {
+    file: av.file ? `${player.fileCount()} phrases et mots enregistrés, voix ${esc(M.voices.us.name)} et ${esc(M.voices.uk.name)}.` : 'Fichiers audio absents.',
+    claude: av.claude ? 'Disponible dans Claude. Accent non réglable.' : 'Indisponible ici (page ouverte hors de Claude, ou voix désactivée).',
+    browser: !av.browser ? 'Non prise en charge par ce navigateur.' : en.length ? `${en.length} voix anglaise${en.length > 1 ? 's' : ''} : ${esc(en.slice(0, 4).map(v => v.name + ' (' + v.lang + ')').join(', '))}${en.length > 4 ? '…' : ''}` : 'Aucune voix anglaise détectée pour l’instant.'
+  };
+  const rows = ['file', 'claude', 'browser'].map(eng => {
+    const r = modal.res[eng], h = (S.heard || {})[eng];
+    let st = '';
+    if (r && r.busy) st = '<p class="small">Lecture en cours…</p>';
+    else if (r && r.ok) st = `<p class="small ok-t">La lecture a démarré (${r.ms} ms)${r.detail ? ' · ' + esc(r.detail) : ''}.</p>
+      <p class="small" style="margin-top:6px">Tu as entendu « ${esc(TEST_PHRASE)} » ?</p><div class="row-btns" style="margin-top:6px"><button class="btn" data-act="heard" data-eng="${eng}" data-v="1" aria-pressed="${h === true}">Oui</button><button class="btn ghost" data-act="heard" data-eng="${eng}" data-v="0" aria-pressed="${h === false}">Non</button></div>`;
+    else if (r) st = `<p class="small ko-t">Échec : ${esc(r.msg)} <span class="mute">(${esc(r.code)})</span></p>`;
+    if (h === false && !(r && r.busy)) st += '<p class="small mute">Cette voix est évitée en mode automatique.</p>';
+    return `<li><div><b>${ENGINE_NAME[eng]}</b><p class="small mute">${info[eng]}</p>${st}</div>${av[eng] ? `<button class="btn ghost" data-act="audio-test" data-eng="${eng}" ${r && r.busy ? 'disabled' : ''}>Tester</button>` : ''}</li>`;
+  }).join('');
+  const logRows = player.log.slice(0, 8).map(l => `<li>${new Date(l.at).toLocaleTimeString('fr-FR')} · ${ENGINE_NAME[l.engine]} · ${l.ok ? 'démarrée en ' + l.ms + ' ms' : 'échec ' + esc(l.code)} · « ${esc(l.text.slice(0, 40))} »</li>`).join('');
+  return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Diagnostic audio</h2>
+    <p class="small">Teste chaque voix. L’appli vérifie que la lecture démarre vraiment, mais elle ne peut pas savoir si le son sort de ton appareil : c’est à toi de confirmer.</p>
+    <ul class="diag">${rows}</ul>
+    <details><summary>Je n’entends toujours rien</summary><ul class="tips small">
+      <li>Monte le volume de l’appareil, pas seulement celui de la page.</li>
+      <li>iPhone : désactive le mode silencieux (bouton sur le côté). Les voix du navigateur sont coupées en mode silencieux, pas les enregistrements intégrés.</li>
+      <li>Vérifie la sortie audio : un casque Bluetooth peut être connecté sans que tu le portes.</li>
+      <li>Un autre onglet ou une autre appli peut garder la main sur le son : ferme-les et réessaie.</li>
+      <li>Sur ordinateur, sans voix anglaise installée, la voix du navigateur reste muette : les enregistrements intégrés n’en ont pas besoin.</li></ul></details>
+    ${logRows ? `<details><summary>Journal des dernières lectures</summary><ul class="tips small">${logRows}</ul></details>` : ''}
+    <div class="row-btns"><button class="btn ghost" data-act="close">Fermer</button></div></div></div>`;
+}
 function viewModal() {
   if (!modal) return '';
+  if (modal.type === 'audio') return audioModal();
   if (modal.type === 'fiche') {
     const T = D.TAGS[modal.tag];
     return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${esc(T.name)}</h2><p>${esc(T.fiche)}</p>
@@ -584,6 +655,7 @@ function render(top) {
   if (top) window.scrollTo(0, 0);
   const ta = document.getElementById('say');
   if (ta && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  syncAudioUI();
 }
 
 // ---------- événements ----------
@@ -612,8 +684,13 @@ document.addEventListener('click', e => {
     case 'override': override(); break;
     case 'ai-valid': aiValid(); break;
     case 'ai-explain': aiExplain(); break;
-    case 'say': speak(b.dataset.text); break;
-    case 'say-slow': speak(b.dataset.text, true); break;
+    case 'say': case 'say-word': speak(b.dataset.text, 'normal', !!b.dataset.restart); break;
+    case 'say-slow': speak(b.dataset.text, 'slow', !!b.dataset.restart); break;
+    case 'words': { const t = b.dataset.text; if (openWords.has(t)) openWords.delete(t); else openWords.add(t); render(); break; }
+    case 'audio-diag': player.reset(); modal = { type: 'audio', res: {} }; render(); break;
+    case 'toast-close': player.clearError(); break;
+    case 'audio-test': testEngine(b.dataset.eng); break;
+    case 'heard': { S.heard = Object.assign({}, S.heard, { [b.dataset.eng]: b.dataset.v === '1' }); if (b.dataset.v === '1') delete player.broken[b.dataset.eng]; save(); render(); break; }
     case 'fiche': modal = { type: 'fiche', tag: b.dataset.tag }; render(); break;
     case 'close': case 'close-bg': modal = null; render(); break;
     case 'ask-quit': modal = { type: 'confirm', title: 'Quitter la leçon ?', text: 'Les réponses déjà données sont gardées. La série du jour compte quand une leçon est terminée.', yes: 'Quitter', no: 'Continuer la leçon', act: 'quit' }; render(); break;
@@ -633,9 +710,11 @@ document.addEventListener('click', e => {
       break;
     }
     case 'ask-reset': modal = { type: 'confirm', title: 'Tout effacer ?', text: 'Ta progression, ta série et ton carnet d’erreurs seront supprimés de cet appareil.', yes: 'Tout effacer', no: 'Annuler', act: 'reset' }; render(); break;
-    case 'reset': { const keep = { goal: S.goal, rate: S.rate }; S = Object.assign(E.blank(), keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
+    case 'reset': { const keep = { goal: S.goal, rate: S.rate, accent: S.accent, engine: S.engine, heard: S.heard }; S = Object.assign(E.blank(), keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
   }
 });
+// Garder le panneau des réglages ouvert quand la page est redessinée.
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('settings')) V.setOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
   if (e.target.id === 'say' && cur) {
     cur.typed = e.target.value;
@@ -645,6 +724,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); render(); }
   if (e.target.id === 'rate') { S.rate = +e.target.value; save(); }
+  if (e.target.id === 'accent') { S.accent = e.target.value === 'uk' ? 'uk' : 'us'; save(); }
+  if (e.target.id === 'engine') { S.engine = e.target.value; player.reset(); save(); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && modal) { modal = null; render(); return; }

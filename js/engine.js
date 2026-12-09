@@ -575,7 +575,7 @@ function addDays(s, n) { const [y, m, d] = s.split('-').map(Number); return day(
 // ---------- progression ----------
 const INTERVAL = [0, 1, 2, 4, 8, 16];
 function blank() {
-  return { v: 1, level: null, placement: null, xp: 0, streak: 0, best: 0, lastDay: null, days: {}, sd: {}, goal: 40, theme: 'all', rate: 0.9,
+  return { v: 1, level: null, placement: null, xp: 0, streak: 0, best: 0, lastDay: null, days: {}, sd: {}, goal: 40, theme: 'all', rate: 0.9, accent: 'us', engine: 'auto', heard: {},
     tags: {}, items: {}, hist: [], mistakes: [], sessions: 0, updated: 0 };
 }
 function tagStat(S, t) { return S.tags[t] || (S.tags[t] = { s: 0.5, n: 0, ko: 0 }); }

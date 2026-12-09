@@ -20,7 +20,14 @@ avec trois objectifs : voyager, travailler, comprendre.
 - **Progression et série de jours** : XP, objectif quotidien, série et record,
   calendrier des 5 dernières semaines, carnet d'erreurs, passage au niveau suivant
   quand tu réussis plus de 80 % des exercices de ton niveau.
+- **Écoute fiable** : chaque phrase et chaque mot ont un enregistrement intégré
+  (accent américain ou britannique), en vitesse normale ou lente, phrase entière ou
+  mot par mot. Si un son ne peut pas être joué, la page le dit et propose un diagnostic.
 - 126 exercices, 17 fiches de grammaire, thèmes Voyage / Boulot / Quotidien.
+
+L'audit de l'existant, l'architecture cible et la feuille de route vers la plateforme
+complète (A0 à C1, arabe, prononciation, verbes, anglais IT…) sont dans
+[`docs/AUDIT.md`](docs/AUDIT.md).
 
 ## Utiliser
 
@@ -29,16 +36,50 @@ La progression est enregistrée dans le navigateur (bouton « Copier ma progress
 pour la transférer sur un autre appareil).
 
 Publiée comme artefact Claude, la page utilise en plus, quand ils sont disponibles :
-la correction des phrases libres par Claude, la voix de Claude pour l'écoute, et la
-synchronisation de la progression avec ton compte.
+la correction des phrases libres par Claude, la voix de Claude pour les phrases sans
+enregistrement, et la synchronisation de la progression avec ton compte.
+
+Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne sur ton appareil.
 
 ## Structure
 
 - `index.html` : la page et les styles
 - `js/data.js` : le contenu (exercices, fiches, mini-test)
 - `js/engine.js` : le moteur (normalisation, correction expliquée, adaptation, série)
+- `js/audio.js` : la lecture audio (enregistrements → voix Claude → voix du navigateur)
 - `js/app.js` : l'interface
-- `tests/engine.test.js` : les tests du moteur (`node tests/engine.test.js`)
+- `audio/us`, `audio/uk` : les enregistrements MP3 ; `audio/manifest.js` : leur liste
+- `tools/` : génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
+- `tests/` : moteur, audio, et test de bout en bout dans Chromium
+- `docs/AUDIT.md` : audit, architecture cible, feuille de route
+
+## Tests
+
+```
+npm test       # moteur de correction + audio (Node seul)
+npm run e2e    # lecture audio réelle dans Chromium (Playwright)
+```
+
+## Audio
+
+Les enregistrements sont produits hors ligne avec [Piper](https://github.com/OHF-Voice/piper1-gpl)
+et deux voix entraînées sur des lectures du domaine public (LibriVox) : `en_US-kristin-medium`
+et `en_GB-cori-high`. Après avoir ajouté des phrases dans `js/data.js` :
+
+```
+pip install piper-tts faster-whisper
+node tools/audio-texts.js > /tmp/texts.json
+python -I tools/gen_audio.py /tmp/texts.json DOSSIER_DES_VOIX     # ne génère que ce qui manque
+python -I tools/verify_audio.py /tmp/texts.json --voices DOSSIER_DES_VOIX   # retranscription de contrôle, régénère les fichiers mal reconnus
+npm test                                                          # échoue si une phrase n'a pas son fichier
+```
+
+Le bilan du contrôle est dans [`audio/VERIFICATION.md`](audio/VERIFICATION.md).
+
+Le fichier d'une phrase est nommé d'après son texte (`audioId` dans `js/audio.js`) : une
+même phrase n'est enregistrée qu'une fois. Les phrases écrites par l'élève ou proposées
+par Claude n'ont pas d'enregistrement : elles passent par la voix Claude (dans l'artefact)
+ou par la voix du navigateur.
 
 ### Ajouter un exercice
 
