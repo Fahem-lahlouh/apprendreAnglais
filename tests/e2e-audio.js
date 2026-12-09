@@ -16,7 +16,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { console.log('Playwright absent : test ignoré.'); process.exit(0); }
 
 const ROOT = path.join(__dirname, '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg', '.css': 'text/css', '.md': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mp3': 'audio/mpeg',  '.css': 'text/css', '.md': 'text/plain' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
   if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -53,6 +53,8 @@ const FAKE_SYNTH = `(() => {
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(String(e)));
+    page.__packs = [];
+    page.on('request', r => { if (/-[0-9a-f]\.mp3$/.test(r.url())) page.__packs.push(r.url()); });
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
     await page.goto(url);
     return page;
@@ -64,17 +66,22 @@ const FAKE_SYNTH = `(() => {
       const M = window.AUDIO_MANIFEST, ids = M.ids.split(' '), out = { n: 0, bad: [] };
       const ctx = new OfflineAudioContext(1, 22050, 22050);
       for (const acc of Object.keys(M.voices)) {
-        for (let i = 0; i < ids.length; i += 24) {
-          await Promise.all(ids.slice(i, i + 24).map(async id => {
+        for (const [c, list] of Object.entries(M.packs[acc])) {
+          const bytes = await (await fetch(`audio/${acc}-${c}.mp3`)).arrayBuffer();
+          let off = 0;
+          for (const e of list.split(',')) {
+            const [id, n] = e.split(':');
             try {
-              const buf = await ctx.decodeAudioData(await (await fetch(`audio/${acc}/${id}.mp3`)).arrayBuffer());
+              const buf = await ctx.decodeAudioData(bytes.slice(off, off + +n));
               const d = buf.getChannelData(0);
               let sum = 0; for (let k = 0; k < d.length; k++) sum += d[k] * d[k];
               const rms = Math.sqrt(sum / d.length);
               out.n++;
               if (buf.duration < 0.2 || rms < 0.01) out.bad.push(`${acc}/${id} ${buf.duration.toFixed(2)}s rms=${rms.toFixed(3)}`);
             } catch (e) { out.bad.push(`${acc}/${id} indécodable`); }
-          }));
+            off += +n;
+          }
+          if (off !== bytes.byteLength) out.bad.push(`${acc}-${c} : taille du paquet différente du manifeste`);
         }
       }
       return out;
@@ -90,7 +97,7 @@ const FAKE_SYNTH = `(() => {
     await first.click();
     await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'fiche : la lecture n’a pas été confirmée'));
     const t1 = await page.evaluate(() => { const e = window.__els[0]; return { t: e.currentTime, paused: e.paused, src: e.src, rate: e.playbackRate }; });
-    ok(t1.src.includes('/audio/us/'), 'fiche : fichier US par défaut');
+    ok(t1.src.startsWith('blob:'), 'fiche : lecture depuis l’enregistrement en mémoire');
     await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { state: 'detached', timeout: 10000 }).catch(() => {});
     await page.waitForFunction(() => !document.querySelector('.modal [data-act="say"][aria-pressed="true"]'), null, { timeout: 10000 }).then(() => ok(true, ''), () => ok(false, 'fiche : l’état « en lecture » ne se termine pas'));
     const t2 = await page.evaluate(() => { const e = window.__els[0]; return { t: e.currentTime, ended: e.ended, d: e.duration }; });
@@ -127,7 +134,7 @@ const FAKE_SYNTH = `(() => {
     await page.click('.fiches button');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).catch(() => {});
-    ok((await page.evaluate(() => window.__plays[window.__plays.length - 1].src)).includes('/audio/uk/'), 'accent UK : fichier UK');
+    ok(page.__packs.some(u => u.includes('/audio/uk-')), 'accent UK : enregistrement UK');
     await page.click('.modal [data-act="close"]');
     ok(await page.evaluate(() => JSON.parse(localStorage.getItem('anglais-pas-a-pas.v1')).accent) === 'uk', 'accent UK : réglage enregistré');
 
@@ -143,19 +150,11 @@ const FAKE_SYNTH = `(() => {
     ok(await page.evaluate(() => JSON.parse(localStorage.getItem('anglais-pas-a-pas.v1')).heard.file) === true, 'diagnostic : réponse « entendu » enregistrée');
     await page.click('.modal [data-act="close"]');
 
-    // ---------- 3 bis. lecture directe refusée (comme un hôte à politique stricte) → copie en mémoire ----------
-    const strict = await newPage();
-    await strict.route('**/*.mp3', r => r.request().resourceType() === 'media' ? r.abort() : r.continue());
-    await strict.click('[data-act="skip-test"]');
-    await strict.click('.fiches button');
-    await strict.locator('.modal [data-act="say"]').first().click();
-    await strict.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'lecture directe refusée : la copie en mémoire n’a pas pris le relais'));
-    ok((await strict.evaluate(() => window.__els[0].src)).startsWith('blob:'), 'lecture directe refusée : lecture depuis une URL blob:');
-    ok(!(await strict.$('#audio-toast')), 'lecture directe refusée : pas de message d’erreur');
-    await strict.close();
-
     // ---------- 4. aucun moteur ne marche → message visible ----------
+    await page.close();
+    page = await newPage(); // page neuve : rien n'est encore en mémoire
     await page.route('**/*.mp3', r => r.abort());
+    await page.click('[data-act="skip-test"]');
     await page.click('.fiches button');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('#audio-toast', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'échec total : aucun message affiché'));

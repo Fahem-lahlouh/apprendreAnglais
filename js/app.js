@@ -656,6 +656,7 @@ function render(top) {
   const ta = document.getElementById('say');
   if (ta && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
   syncAudioUI();
+  player.prefetch([...new Set([...document.querySelectorAll('[data-act="say"],[data-act="say-word"]')].map(b => b.dataset.text))], S.accent);
 }
 
 // ---------- événements ----------

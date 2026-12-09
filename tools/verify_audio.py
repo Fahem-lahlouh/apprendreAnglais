@@ -203,6 +203,7 @@ def main():
             for k, v in sorted(bad, key=lambda r: -r[1]["wer"]):
                 f.write("| %s | %s | %s | %.2f |\n" % (k, v["text"].replace("|", "/"), v["heard"].replace("|", "/"), v["wer"]))
             f.write("\n")
+    subprocess.run(["python3", "-I", os.path.join(ROOT, "tools", "pack_audio.py")], check=True)
     print(json.dumps({"controles": done, "corriges": fixed, "phrases": len(s_rows), "phrases_ecarts": len(s_bad),
                       "mots": len(w_rows), "mots_ecarts": len(w_bad)}, ensure_ascii=False))
 

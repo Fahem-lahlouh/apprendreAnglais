@@ -54,6 +54,23 @@ for (const acc of Object.keys(M.voices)) {
   ok(extra.length === 0, `fichiers ${acc} : ${extra.length} fichier(s) orphelin(s)`);
 }
 
+// paquets : chaque paquet est exactement la concaténation annoncée par le manifeste
+for (const acc of Object.keys(M.voices)) {
+  let bad = 0, n = 0;
+  for (const [c, list] of Object.entries(M.packs[acc])) {
+    const pack = fs.readFileSync(path.join(__dirname, '..', 'audio', `${acc}-${c}.mp3`));
+    let off = 0;
+    for (const e of list.split(',')) {
+      const [id, len] = e.split(':');
+      const src = fs.readFileSync(path.join(__dirname, '..', 'audio', acc, id + '.mp3'));
+      if (!pack.subarray(off, off + +len).equals(src)) bad++;
+      off += +len; n++;
+    }
+    if (off !== pack.length) bad++;
+  }
+  ok(bad === 0 && n === ids.size, `paquets ${acc} : ${bad} écart(s) avec les fichiers sources (${n} entrées) → relancer tools/pack_audio.py`);
+}
+
 // ---------- lecteur avec de faux moteurs ----------
 function fakeWindow(o = {}) {
   const w = { played: [], spoken: [] };

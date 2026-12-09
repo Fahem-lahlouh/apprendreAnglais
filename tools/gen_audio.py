@@ -7,7 +7,7 @@ Usage :
 Voix utilisées (jeux de données du domaine public, LibriVox) :
     us : en_US-kristin-medium   https://huggingface.co/rhasspy/piper-voices
     uk : en_GB-cori-high
-Sortie : audio/us/<id>.mp3, audio/uk/<id>.mp3 et audio/manifest.js.
+Sortie : audio/us/<id>.mp3, audio/uk/<id>.mp3, puis les paquets et audio/manifest.js (tools/pack_audio.py).
 Seuls les fichiers manquants sont générés ; les fichiers qui ne servent plus sont supprimés.
 Les fichiers sont ensuite contrôlés par tools/verify_audio.py (retranscription automatique).
 """
@@ -56,18 +56,8 @@ def main():
                 )
                 if (i + 1) % 100 == 0:
                     print(f"{acc}: {i + 1}/{len(todo)}", flush=True)
+    subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'pack_audio.py')], check=True)
     ids = sorted(wanted)
-    manifest = {
-        "v": 1,
-        "voices": {k: {"lang": v["lang"], "name": v["name"], "model": v["model"]} for k, v in VOICES.items()},
-        "count": len(ids),
-        "ids": " ".join(ids),
-    }
-    with open(os.path.join(ROOT, "audio", "manifest.js"), "w", encoding="utf-8") as f:
-        f.write("/* Généré par tools/gen_audio.py : identifiants des fichiers audio présents. */\n")
-        f.write("(function (root) { const M = " + json.dumps(manifest, ensure_ascii=False) + ";\n")
-        f.write("if (typeof module === 'object' && module.exports) module.exports = M; else root.AUDIO_MANIFEST = M;\n")
-        f.write("})(typeof self !== 'undefined' ? self : this);\n")
     print(f"{len(ids)} textes x {len(VOICES)} voix", flush=True)
 
 

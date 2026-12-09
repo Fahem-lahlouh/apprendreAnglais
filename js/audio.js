@@ -1,6 +1,7 @@
 /* Lecture audio : plusieurs moteurs, chaque lecture est vérifiée.
    Ordre en mode automatique :
-     1. fichiers MP3 intégrés (audio/us, audio/uk), générés hors ligne ; c'est la voie la plus fiable ;
+     1. enregistrements MP3 intégrés (paquets audio/us-*.mp3 et audio/uk-*.mp3), générés hors ligne ;
+        c'est la voie la plus fiable ;
      2. voix Claude (capacité tts, seulement dans l'artefact Claude) ;
      3. voix du navigateur (speechSynthesis).
    Une lecture n'est déclarée réussie que si le moteur signale qu'elle a démarré
@@ -140,16 +141,49 @@ function createPlayer(opts) {
   // ({ended: Promise}) ou qui est rejetée avec {code}.
 
   // Copie du fichier en mémoire (URL blob:), pour les hôtes qui refusent la lecture directe d'un fichier.
-  const blobs = new Map();
-  function blobFor(url) {
-    if (blobs.has(url)) return Promise.resolve(blobs.get(url));
-    return win.fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); }).then(b => {
-      const bu = win.URL.createObjectURL(/audio/.test(b.type) ? b : new win.Blob([b], { type: 'audio/mpeg' }));
-      blobs.set(url, bu);
-      if (blobs.size > 60) { const k = blobs.keys().next().value; try { win.URL.revokeObjectURL(blobs.get(k)); } catch (e) { /* rien */ } blobs.delete(k); }
-      return bu;
-    });
+  const blobs = new Map(), packData = new Map(), packIndex = {};
+  const usePacks = !!(manifest && manifest.packs);
+  function remember(key, blob) {
+    const bu = win.URL.createObjectURL(blob);
+    blobs.set(key, bu);
+    if (blobs.size > 150) { const k = blobs.keys().next().value; try { win.URL.revokeObjectURL(blobs.get(k)); } catch (e) { /* rien */ } blobs.delete(k); }
+    return bu;
   }
+  // Position d'un enregistrement dans son paquet (manifeste : « id:taille,id:taille… » dans l'ordre).
+  function locate(acc, id) {
+    const c = id[0], k = acc + '-' + c;
+    if (!packIndex[k]) {
+      const m = {}; let off = 0;
+      for (const e of String((manifest.packs[acc] || {})[c] || '').split(',')) { const [i, n] = e.split(':'); if (i) { m[i] = [off, +n]; off += +n; } }
+      packIndex[k] = m;
+    }
+    return packIndex[k][id] ? { key: k, at: packIndex[k][id] } : null;
+  }
+  function packBytes(key) {
+    if (!packData.has(key)) {
+      const p = win.fetch(base + key + '.mp3').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); });
+      packData.set(key, p);
+      p.catch(() => packData.delete(key)); // un échec réseau ne doit pas être gardé en mémoire
+    }
+    return packData.get(key);
+  }
+  function blobFor(acc, id) {
+    const key = acc + '/' + id;
+    if (blobs.has(key)) return Promise.resolve(blobs.get(key));
+    if (usePacks) {
+      const loc = locate(acc, id);
+      if (!loc) return Promise.reject(new Error('absent'));
+      return packBytes(loc.key).then(buf => blobs.get(key) || remember(key, new win.Blob([buf.slice(loc.at[0], loc.at[0] + loc.at[1])], { type: 'audio/mpeg' })));
+    }
+    return win.fetch(base + key + '.mp3').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); })
+      .then(b => blobs.get(key) || remember(key, /audio/.test(b.type) ? b : new win.Blob([b], { type: 'audio/mpeg' })));
+  }
+  // Charge à l'avance les enregistrements des phrases affichées : au clic, la lecture part tout de suite.
+  P.prefetch = (texts, accent) => {
+    if (!usePacks || !win.fetch) return;
+    const acc = accent === 'uk' ? 'uk' : 'us';
+    for (const t of texts || []) { const id = audioId(t); if (ids.has(id)) blobFor(acc, id).catch(() => {}); }
+  };
 
   function viaFile(text, accent, rate, my) {
     const id = audioId(text);
@@ -171,11 +205,11 @@ function createPlayer(opts) {
       const t = setTimeout(() => { if (!started) { clean(); if (mine()) { try { el.pause(); } catch (e) { /* rien */ } } reject({ code: 'no_start' }); } }, P.timeouts.file);
       const viaBlob = code => {
         phase = 1;
-        blobFor(url).then(bu => {
+        blobFor(acc, id).then(bu => {
           if (started) return;
           // Lecture remplacée ou arrêtée pendant le chargement : on ne lance rien.
           if (!mine() || my !== token) { clean(); reject({ code: 'aborted' }); return; }
-          P.direct = false; // lecture directe impossible ici : on ne la retente plus
+          if (!usePacks) P.direct = false; // lecture directe impossible ici : on ne la retente plus
           begin(bu, 2);
         }, () => { if (mine()) clean(); reject({ code: code || 'missing' }); });
       };
@@ -197,7 +231,10 @@ function createPlayer(opts) {
       el.onplaying = () => { if (!mine() || my !== token) return; started = true; clearTimeout(t); resolve({ ended, accent: acc, via: phase === 2 ? 'blob' : 'direct' }); };
       el.onended = () => { if (!mine()) return; clean(); endRes('completed'); };
       el.onpause = () => { if (mine() && started && !el.ended) { clean(); endRes('stopped'); } };
-      if (P.direct === false && canBlob) viaBlob('missing'); else begin(url, 0);
+      // Enregistrement déjà en mémoire : lecture immédiate, dans le clic de l'utilisateur.
+      if (canBlob && blobs.has(acc + '/' + id)) begin(blobs.get(acc + '/' + id), 2);
+      else if ((usePacks || P.direct === false) && canBlob) viaBlob('missing');
+      else begin(url, 0);
     });
   }
 
