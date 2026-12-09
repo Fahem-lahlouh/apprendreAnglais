@@ -1,0 +1,9 @@
+{
+  "name": "anglais-pas-a-pas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application pour apprendre l'anglais en construisant de vraies phrases, avec correction expliquée et progression.",
+  "scripts": {
+    "test": "node tests/engine.test.js"
+  }
+}
