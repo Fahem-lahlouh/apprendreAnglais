@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
     await page.click('[data-act="skip-test"]');
     await page.click('.shorts [data-v="verbs"]');
     const n = await page.locator('#vlist .vmain').count();
-    ok(n === 50, `${w}px : 50 verbes listés (${n})`);
+    ok(n === 100, `${w}px : 100 verbes listés (${n})`);
     await page.fill('#vq', 'boire');
     ok(await page.locator('#vlist .vmain').count() === 1 && (await page.textContent('#vlist')).includes('drink'), `${w}px : recherche en français « boire » → drink`);
     ok(await page.evaluate(() => document.activeElement.id === 'vq'), `${w}px : le champ de recherche garde le focus`);

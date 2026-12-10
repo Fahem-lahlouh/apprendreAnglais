@@ -56,12 +56,64 @@ check|checked|checked|vérifier|يتحقق|tchèk, tchèkt, tchèkt|تشَك، �
 test|tested|tested|tester|يختبر|tèst, TÈSS-tid, TÈSS-tid|تَست، تَستِد، تَستِد
 deploy|deployed|deployed|déployer|ينشر|di-PLOÏ, di-PLOÏD, di-PLOÏD|دِپلوي، دِپلويد، دِپلويد
 update|updated|updated|mettre à jour|يحدّث|eup-DÈÏT, eup-DÈÏ-tid, eup-DÈÏ-tid|أَپدَيت، أَپدَيتِد، أَپدَيتِد
+bring|brought|brought|apporter, amener|يُحضر|brinng, brôt, brôt|برِنڨ، بروت، بروت
+choose|chose|chosen|choisir|يختار|tchouz, tchôz, TCHÔ-zeunn|تشُوز، تشَوز، تشَوزن
+drive|drove|driven|conduire|يقود|draïv, drôv, DRI-veunn|درايڤ، دروڤ، درِڤن
+fall|fell|fallen|tomber|يسقط|fôl, fèl, FÔ-leunn|فول، فَل، فولن
+feel|felt|felt|se sentir, ressentir|يشعر|fîl, fèlt, fèlt|فيل، فَلت، فَلت
+forget|forgot|forgotten|oublier|ينسى|for-GUÈTT, for-GOTT, for-GO-teunn|فورڨَت، فورڨات، فورڨاتَن
+keep|kept|kept|garder|يحتفظ بـ|kîp, kèpt, kèpt|كيپ، كَپت، كَپت
+lose|lost|lost|perdre|يفقد، يخسر|louz, lost, lost|لوز، لوست، لوست
+show|showed|shown|montrer|يُري، يعرض|chô, chôd, chônn|شو، شود، شون
+spend|spent|spent|dépenser ; passer (du temps)|ينفق ؛ يقضي (وقتًا)|spènd, spènt, spènt|سپَند، سپَنت، سپَنت
+teach|taught|taught|enseigner|يعلّم|tîtch, tôt, tôt|تيتش، توت، توت
+wear|wore|worn|porter (un vêtement)|يلبس|ouèr, ouôr, ouôrn|وَير، وور، وورن
+win|won|won|gagner|يفوز|ouinn, oueunn, oueunn|وِن، وَن، وَن
+catch|caught|caught|attraper ; prendre (un train)|يمسك ؛ يلحق (بقطار)|katch, kôt, kôt|كاتش، كوت، كوت
+cut|cut|cut|couper|يقطع|keut, keut, keut|كَت، كَت، كَت
+hold|held|held|tenir|يمسك، يحمل|hôld, hèld, hèld|هولد، هَلد، هَلد
+ride|rode|ridden|monter (à vélo, à cheval), rouler|يركب|raïd, rôd, RI-deunn|رايد، رود، رِدن
+grow|grew|grown|grandir, pousser|ينمو، يكبر|grô, grou, grônn|ڨرو، ڨرُو، ڨرون
+throw|threw|thrown|jeter, lancer|يرمي|srô, srou, srônn|ثرو، ثرُو، ثرون
+stand|stood|stood|être debout, se lever|يقف|stannd, stoud, stoud|ستاند، ستُد، ستُد
+open|opened|opened|ouvrir|يفتح|Ô-peunn, Ô-peunnd, Ô-peunnd|أوپن، أوپند، أوپند
+close|closed|closed|fermer|يغلق|klôz, klôzd, klôzd|كلوز، كلوزد، كلوزد
+answer|answered|answered|répondre|يجيب|ANN-seur, ANN-seurd, ANN-seurd|أنسر، أنسرد، أنسرد
+change|changed|changed|changer|يغيّر|tchèïndj, tchèïndjd, tchèïndjd|تشَينج، تشَينجد، تشَينجد
+move|moved|moved|bouger, déplacer ; déménager|يتحرك، ينقل ؛ ينتقل|mouv, mouvd, mouvd|موڤ، موڤد، موڤد
+stop|stopped|stopped|arrêter, s’arrêter|يتوقف|stop, stopt, stopt|ستوپ، ستوپت، ستوپت
+plan|planned|planned|prévoir, planifier|يخطط|plann, plannd, plannd|پلان، پلاند، پلاند
+travel|traveled|traveled|voyager|يسافر|TRA-veul, TRA-veuld, TRA-veuld|تراڤل، تراڤلد، تراڤلد
+stay|stayed|stayed|rester|يبقى|stèï, stèïd, stèïd|ستَي، ستَيد، ستَيد
+walk|walked|walked|marcher|يمشي|ouôk, ouôkt, ouôkt|ووك، ووكت، ووكت
+study|studied|studied|étudier|يدرس|STEU-di, STEU-did, STEU-did|ستَدي، ستَديد، ستَديد
+save|saved|saved|enregistrer, sauvegarder ; économiser|يحفظ ؛ يدّخر|sèïv, sèïvd, sèïvd|سَيڤ، سَيڤد، سَيڤد
+share|shared|shared|partager|يشارك|chèr, chèrd, chèrd|شَير، شَيرد، شَيرد
+add|added|added|ajouter|يضيف|ad, A-did, A-did|آد، آدِد، آدِد
+click|clicked|clicked|cliquer|ينقر|klik, klikt, klikt|كلِك، كلِكت، كلِكت
+copy|copied|copied|copier|ينسخ|KO-pi, KO-pid, KO-pid|كوپي، كوپيد، كوپيد
+download|downloaded|downloaded|télécharger|يحمّل، ينزّل|DAOUN-lôd, DAOUN-lô-did, DAOUN-lô-did|داونلود، داونلودِد، داونلودِد
+remember|remembered|remembered|se souvenir de|يتذكر|ri-MÈM-beur, ri-MÈM-beurd, ri-MÈM-beurd|رِمَمبر، رِمَمبرد، رِمَمبرد
+explain|explained|explained|expliquer|يشرح|ik-SPLÈÏN, ik-SPLÈÏND, ik-SPLÈÏND|إكسپلَين، إكسپلَيند، إكسپلَيند
+decide|decided|decided|décider|يقرر|di-SAÏD, di-SAÏ-did, di-SAÏ-did|دِسايد، دِسايدِد، دِسايدِد
+arrive|arrived|arrived|arriver|يصل|eu-RAÏV, eu-RAÏVD, eu-RAÏVD|أرايڤ، أرايڤد، أرايڤد
+visit|visited|visited|visiter, rendre visite à|يزور|VI-zit, VI-zi-tid, VI-zi-tid|ڤِزِت، ڤِزِتِد، ڤِزِتِد
+cook|cooked|cooked|cuisiner, faire cuire|يطبخ|kouk, koukt, koukt|كُك، كُكت، كُكت
+clean|cleaned|cleaned|nettoyer|ينظّف|klîn, klînd, klînd|كلين، كليند، كليند
+enjoy|enjoyed|enjoyed|aimer, apprécier|يستمتع بـ|inn-DJOÏ, inn-DJOÏD, inn-DJOÏD|إنجوي، إنجويد، إنجويد
+return|returned|returned|revenir ; rendre|يعود ؛ يُرجع|ri-TEURN, ri-TEURND, ri-TEURND|رِتَرن، رِتَرند، رِتَرند
+turn|turned|turned|tourner|يدور، ينعطف|teurn, teurnd, teurnd|تَرن، تَرند، تَرند
+search|searched|searched|chercher, rechercher|يبحث|seurtch, seurtcht, seurtcht|سَرتش، سَرتشت، سَرتشت
+cancel|canceled|canceled|annuler|يلغي|KANN-seul, KANN-seuld, KANN-seuld|كانسل، كانسلد، كانسلد
+agree|agreed|agreed|être d’accord|يوافق|eu-GRÎ, eu-GRÎD, eu-GRÎD|أڨري، أڨريد، أڨريد
 `;
 const VERBS = RAW.trim().split('\n').map(l => {
   const [base, past, pp, fr, ar, pf, pa] = l.split('|');
   return { base, past, pp, fr, ar, pf: pf.split(', '), pa: pa.split('، '), irregular: !(past === pp && /ed$/.test(past)) };
 });
-const DOUBLE = new Set(['run', 'get', 'begin', 'stop', 'sit', 'swim', 'put', 'cut', 'forget', 'plan', 'shop', 'travel']);
+// Consonne finale doublée devant -ing. « travel » et « cancel » suivent l'orthographe américaine (traveling, canceling) ;
+// l'anglais britannique écrit travelling, cancelling : le dictionnaire reconnaît les deux.
+const DOUBLE = new Set(['run', 'get', 'begin', 'stop', 'sit', 'swim', 'put', 'cut', 'forget', 'plan', 'shop', 'win']);
 function ing(v) {
   if (v === 'be') return 'being';
   if (/ie$/.test(v)) return v.slice(0, -2) + 'ying';

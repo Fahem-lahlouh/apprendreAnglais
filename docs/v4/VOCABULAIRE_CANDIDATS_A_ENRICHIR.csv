@@ -1,0 +1,175 @@
+﻿category,english,french,arabic,level,image,pronunciation,review_status
+MAISON,door,porte,باب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,window,fenêtre,نافذة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,table,table,طاولة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,bed,lit,سرير,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,pillow,oreiller,وسادة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,blanket,couverture,بطانية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,mirror,miroir,مرآة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,lamp,lampe,مصباح,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,floor,sol / étage,أرضية / طابق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,ceiling,plafond,سقف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,wall,mur,جدار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,garden,jardin,حديقة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,kitchen,cuisine,مطبخ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,bathroom,salle de bains,حمّام,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,fridge,réfrigérateur,ثلاجة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,oven,four,فرن,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,sink,évier,حوض,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,towel,serviette,منشفة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,soap,savon,صابون,a_determiner,a_creer,a_valider,brouillon_pedagogique
+MAISON,stairs,escaliers,درج,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,bread,pain,خبز,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,water,eau,ماء,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,milk,lait,حليب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,tea,thé,شاي,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,rice,riz,أرز,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,egg,œuf,بيضة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,cheese,fromage,جبن,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,chicken,poulet,دجاج,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,fish,poisson,سمك,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,meat,viande,لحم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,potato,pomme de terre,بطاطا,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,tomato,tomate,طماطم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,onion,oignon,بصل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,carrot,carotte,جزر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,banana,banane,موز,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,orange,orange,برتقال,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,strawberry,fraise,فراولة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,salt,sel,ملح,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,sugar,sucre,سكر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+NOURRITURE,breakfast,petit-déjeuner,فطور,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,car,voiture,سيارة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,bus,bus,حافلة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,plane,avion,طائرة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,station,gare / station,محطة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,airport,aéroport,مطار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,ticket,billet,تذكرة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,passport,passeport,جواز سفر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,suitcase,valise,حقيبة سفر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,road,route,طريق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,street,rue,شارع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,bridge,pont,جسر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,traffic,circulation,حركة المرور,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,driver,conducteur,سائق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,passenger,passager,راكب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,seat,siège,مقعد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,platform,quai,رصيف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,delay,retard,تأخير,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,departure,départ,مغادرة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,arrival,arrivée,وصول,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRANSPORT,map,carte,خريطة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,meeting,réunion,اجتماع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,colleague,collègue,زميل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,manager,responsable,مدير,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,customer,client,عميل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,team,équipe,فريق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,project,projet,مشروع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,task,tâche,مهمة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,deadline,échéance,موعد نهائي,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,schedule,planning,جدول,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,report,rapport,تقرير,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,document,document,مستند,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,email,courriel / e-mail,بريد إلكتروني,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,contract,contrat,عقد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,office,bureau,مكتب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,feedback,retour / avis,ملاحظات,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,priority,priorité,أولوية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,decision,décision,قرار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,solution,solution,حلّ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,issue,problème / incident,مشكلة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+TRAVAIL,approval,approbation,موافقة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,server,serveur,خادم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,database,base de données,قاعدة بيانات,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,file,fichier,ملف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,folder,dossier,مجلد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,bug,anomalie logicielle,خلل برمجي,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,error,erreur,خطأ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,code,code,شفرة برمجية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,branch,branche Git,فرع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,commit,commit,تسجيل تغيير,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,deployment,déploiement,نشر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,release,version livrée,إصدار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,test,test,اختبار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,environment,environnement,بيئة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,permission,autorisation,إذن,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,password,mot de passe,كلمة مرور,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,account,compte,حساب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,endpoint,point de terminaison API,نقطة نهاية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,request,requête,طلب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,response,réponse,استجابة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+INFORMATIQUE,log,journal technique,سجل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,friend,ami,صديق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,family,famille,عائلة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,neighbor,voisin,جار,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,child,enfant,طفل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,parent,parent,أحد الوالدين,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,doctor,médecin,طبيب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,pharmacy,pharmacie,صيدلية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,hospital,hôpital,مستشفى,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,shop,magasin,متجر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,price,prix,سعر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,money,argent,مال,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,wallet,portefeuille,محفظة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,receipt,reçu,إيصال,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,appointment,rendez-vous,موعد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,weather,météo,طقس,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,rain,pluie,مطر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,sun,soleil,شمس,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,time,temps / heure,وقت,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,week,semaine,أسبوع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VIE,weekend,week-end,عطلة نهاية الأسبوع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,head,tête,رأس,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,eye,œil,عين,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,ear,oreille,أذن,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,nose,nez,أنف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,mouth,bouche,فم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,hand,main,يد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,arm,bras,ذراع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,leg,jambe,ساق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,foot,pied,قدم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,heart,cœur,قلب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,hair,cheveux,شعر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,face,visage,وجه,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,back,dos,ظهر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,shoulder,épaule,كتف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+CORPS,finger,doigt,إصبع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,shirt,chemise,قميص,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,T-shirt,tee-shirt,قميص قصير الأكمام,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,trousers,pantalon,سروال,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,jeans,jean,جينز,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,jacket,veste,سترة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,coat,manteau,معطف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,dress,robe,فستان,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,hat,chapeau,قبعة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,socks,chaussettes,جوارب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,gloves,gants,قفازات,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,scarf,écharpe,وشاح,a_determiner,a_creer,a_valider,brouillon_pedagogique
+VETEMENTS,belt,ceinture,حزام,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,school,école,مدرسة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,library,bibliothèque,مكتبة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,bank,banque,بنك,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,park,parc,حديقة عامة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,restaurant,restaurant,مطعم,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,hotel,hôtel,فندق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,museum,musée,متحف,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,beach,plage,شاطئ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,mountain,montagne,جبل,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,river,rivière,نهر,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,city,ville,مدينة,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,village,village,قرية,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,country,pays,بلد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,market,marché,سوق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+LIEUX,streetlight,réverbère,مصباح شارع,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,happy,heureux,سعيد,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,sad,triste,حزين,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,angry,en colère,غاضب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,tired,fatigué,متعب,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,worried,inquiet,قلق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,surprised,surpris,متفاجئ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,excited,enthousiaste,متحمس,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,calm,calme,هادئ,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,confused,perdu / confus,مرتبك,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,confident,confiant,واثق,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,proud,fier,فخور,a_determiner,a_creer,a_valider,brouillon_pedagogique
+EMOTIONS,afraid,effrayé,خائف,a_determiner,a_creer,a_valider,brouillon_pedagogique

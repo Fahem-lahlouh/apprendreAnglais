@@ -2,7 +2,7 @@
    Design system : css/app.css. Contenu des leçons : js/lessons.js. */
 {
 'use strict';
-const E = window.Engine, D = window.DATA, CD = window.Cards, LX = window.Lexicon, TN = window.Tenses, SC = window.Scenarios, JG = window.Judge;
+const E = window.Engine, D = window.DATA, CD = window.Cards, LX = window.Lexicon, PX = window.Pictures, TN = window.Tenses, SC = window.Scenarios, JG = window.Judge;
 const app = document.getElementById('app');
 const KEY = 'anglais-pas-a-pas.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -453,7 +453,7 @@ function sayCard(en, fr, o = {}) {
     <div class="say-tools">${spk(en, { noPron: !o.pron })}</div>${o.rec ? recBox(en) : ''}</li>`;
 }
 function tabBar() {
-  const tab = { verbs: 'practice', pron: 'practice', vocab: 'practice', tenses: 'practice', scen: 'practice', course: 'path' }[V.view] || V.view;
+  const tab = { verbs: 'practice', pron: 'practice', vocab: 'practice', pics: 'practice', tenses: 'practice', scen: 'practice', course: 'path' }[V.view] || V.view;
   const due = dueIds().length + dueCards().length;
   const items = [['home', 'home', 'Accueil'], ['path', 'path', 'Parcours'], ['practice', 'play', 'Pratiquer'], ['review', 'refresh', 'Réviser'], ['profile', 'user', 'Profil']];
   return `<nav class="nav" aria-label="Navigation principale"><div class="nav-brand"><span class="logo" aria-hidden="true">${icon('cap')}</span><b>Anglais pas à pas</b></div>
@@ -531,8 +531,12 @@ function exerciseBody(it) {
   const checked = cur.checked, res = cur.res;
   let h = `<div class="ex-meta">${badge(KIND[it.k], 'primary')}${V.view === 'lesson' && cur.why && WHY[cur.why] ? badge(WHY[cur.why], cur.why === 'weak' || cur.why === 'remed' ? 'sun' : '') : ''}${V.view === 'lesson' ? badge(esc(it.label || D.TAGS[it.t].name)) : ''}</div>`;
   if (it.k === 'mcq') {
-    h += `<section class="card ex-card"><p class="prompt">${esc(it.q)}</p>${it.ctx ? `<p class="gapline" lang="en">${esc(it.ctx)}</p>` : ''}</section>
-      <div class="opts" role="group" aria-label="Réponses">${it.o.map((o, i) => `<button data-act="choose" data-i="${i}" aria-pressed="${cur.choice === i}" ${checked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+    const mark = i => !checked ? '' : i === it.a ? 'good' : cur.choice === i ? 'bad' : 'dim';
+    h += `<section class="card ex-card"><p class="prompt">${esc(it.q)}</p>${it.img ? `<img class="pic ex-pic" src="${esc(it.img)}" alt="${esc(it.alt || '')}" width="512" height="512" data-w="">` : ''}${it.ctx ? `<p class="gapline" lang="en">${esc(it.ctx)}</p>` : ''}
+      ${it.say ? `<div class="play"><button class="btn primary" data-act="say" data-restart="1" data-text="${esc(it.say)}">${icon('spk')} Écouter</button><button class="btn soft" data-act="say-slow" data-restart="1" data-text="${esc(it.say)}">Plus lentement</button></div>` : ''}</section>
+      <div class="opts ${it.oi ? 'pic-opts' : ''}" role="group" aria-label="Réponses">${it.o.map((o, i) => it.oi
+        ? `<button class="${mark(i)}" data-act="choose" data-i="${i}" aria-pressed="${cur.choice === i}" ${checked ? 'disabled' : ''}><img class="pic" src="${esc(it.oi[i])}" alt="${esc(it.oalt[i])}" width="512" height="512" data-w="">${checked ? `<span lang="en">${esc(o)}</span>` : ''}</button>`
+        : `<button class="${it.en ? mark(i) : ''}" data-act="choose" data-i="${i}" aria-pressed="${cur.choice === i}" ${checked ? 'disabled' : ''} ${it.en ? 'lang="en"' : ''}>${esc(o)}</button>`).join('')}</div>`;
   } else if (it.k === 'gap') {
     const right = E.answersOf(it.en)[0];
     const slot = checked ? `<span class="slot ${cur.ok ? 'good' : 'fixed'}">${esc(right)}</span>` : `<span class="slot ${cur.choice ? 'set' : ''}">${esc(cur.choice || ' ')}</span>`;
@@ -548,7 +552,7 @@ function exerciseBody(it) {
     h += `<section class="card ex-card"><p class="prompt">Écoute, puis écris la phrase en anglais.</p><div class="play">
       <button class="btn primary" data-act="say" data-restart="1" data-text="${esc(a)}">${icon('spk')} Écouter</button><button class="btn soft" data-act="say-slow" data-restart="1" data-text="${esc(a)}">Plus lentement</button></div></section>` + typeBox('Écris ce que tu entends…');
   } else {
-    h += `<section class="card ex-card"><div class="prompt-bi">${wantFr() || !AR[it.fr] ? `<p class="prompt" lang="fr">${esc(it.fr)}</p>` : ''}${wantAr() && AR[it.fr] ? `<p class="ar prompt-ar" lang="ar" dir="rtl">${arRich(AR[it.fr])}</p>` : ''}</div>`;
+    h += `<section class="card ex-card">${it.img ? `<img class="pic ex-pic" src="${esc(it.img)}" alt="${esc(it.alt || '')}" width="512" height="512" data-w="">` : ''}<div class="prompt-bi">${wantFr() || !AR[it.fr] ? `<p class="prompt" lang="fr">${esc(it.fr)}</p>` : ''}${wantAr() && AR[it.fr] ? `<p class="ar prompt-ar" lang="ar" dir="rtl">${arRich(AR[it.fr])}</p>` : ''}</div>`;
     if (it.k === 'fix') h += `<p class="sub">Cette phrase contient une erreur. Corrige-la :</p><p class="wrong-src" lang="en">${esc(it.w)}</p>${pronLine(it.w)}`;
     if (it.hint) h += `<p class="sub">${esc(it.hint)}</p>`;
     if (it.k === 'free') h += `<p class="sub">Écris une ou deux phrases en anglais. ${aiOn() ? 'Claude corrigera ta phrase, quelle qu’elle soit.' : 'Plusieurs réponses sont possibles.'}</p>`;
@@ -786,6 +790,7 @@ function viewPractice() {
     <div class="list">${row('go', 'data-v="path"', 'book', 'Grammaire', `${ALL_LESSONS.length} leçons en 5 étapes, de A0 à B1`, 'tint-sky')}
       ${row('go', 'data-v="verbs"', 'abc', 'Verbes et conjugaison', `${VB.VERBS.length} verbes, 10 temps, formes irrégulières`, 'tint-mint')}
       ${row('go', 'data-v="vocab"', 'word', 'Vocabulaire en contexte', `${LX.ENTRIES.length} mots et expressions du quotidien et du travail`, 'tint-peach')}
+      ${row('go', 'data-v="pics"', 'eye', 'Vocabulaire illustré', `${PICS.length} objets en image : le mot, le son, deux phrases`, 'tint-sun')}
       ${row('go', 'data-v="tenses"', 'time', 'Comprendre les temps', 'Quel temps choisir, dans quelle situation', 'tint-indigo')}
       ${row('go', 'data-v="scen"', 'chat', 'Conversations', `${SC.LIST.length} situations : travail, restaurant, gare`, 'tint-sky')}
       ${row('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter, ralentir, s’enregistrer, comparer', 'tint-indigo')}
@@ -922,7 +927,7 @@ const hash = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCo
 function cardItems(id, m = 'auto') {
   const cut = id.indexOf(':'), type = id.slice(0, cut), key = id.slice(cut + 1), c = CD.get(S, id), out = [];
   const add = o => { XI[o.id] = o; out.push(o.id); };
-  if (m === 'auto') m = type === 'lex' || type === 'word' ? (c && c.pn ? 'a' : 'p') : type === 'tense' ? 'a' : 'both';
+  if (m === 'auto') m = type === 'pic' ? (c && c.pn >= 2 ? 'a' : 'p') : type === 'lex' || type === 'word' ? (c && c.pn ? 'a' : 'p') : type === 'tense' ? 'a' : 'both';
   if (type === 'lex') {
     const s = LX.sense(key); if (!s) return out;
     AR[s.ex[1]] = AR[s.ex[1]] || s.ex[2];
@@ -948,6 +953,28 @@ function cardItems(id, m = 'auto') {
       const list = m === 'both' || !c ? T.make : [T.make[(c.an || 0) % T.make.length]];
       for (const k of m === 'a' && c && c.due ? list : T.make) { AR[k.fr] = AR[k.fr] || k.ar; add({ id: `x:${id}:${k.id}`, k: 'tr', fr: k.fr, en: k.en, spec: { ok2: k.ok2, ko: k.ko }, card: id, mode: 'a', label: lab, n: '' }); }
     }
+  } else if (type === 'pic') {
+    const p = PX.get(key); if (!p || !PX.shown(p)) return out;
+    const turn = c ? c.n : 0, rank = x => hash(x.id + ':' + key + ':' + turn), others = PICS.filter(x => x.id !== key).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+    const mix = () => { const o = others.slice(), at = hash(key + turn) % 4; o.splice(at, 0, p); return [o, at]; };
+    const lab = 'Vocabulaire illustré · ', base = { card: id, k: 'mcq', mode: 'p', n: `${p.en} = ${p.fr}` };
+    const rec = [
+      () => { const [o, a] = mix(); add(Object.assign({ id: `x:${id}:iw`, q: 'Quel est ce mot en anglais ?', img: p.img, alt: p.alt.fr, o: o.map(x => x.en), a, en: true, label: lab + 'image → mot' }, base)); },
+      () => { const [o, a] = mix(); add(Object.assign({ id: `x:${id}:wi`, q: `Quelle image montre « ${p.en} » ?`, o: o.map(x => x.en), oi: o.map(x => x.img), oalt: o.map(x => x.alt.fr), a, en: true, label: lab + 'mot → image' }, base)); }
+    ];
+    if (canAudio()) rec.push(() => { const [o, a] = mix(); add(Object.assign({ id: `x:${id}:li`, q: 'Écoute, puis choisis la bonne image.', say: p.en, o: o.map(x => x.en), oi: o.map(x => x.img), oalt: o.map(x => x.alt.fr), a, en: true, label: lab + 'écouter → image' }, base)); });
+    // Le mot dans une phrase, sans l'image : on choisit le mot qui complète l'exemple.
+    const wordRe = new RegExp('\\b' + p.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'), gapEx = p.ex.filter(x => wordRe.test(x.en))[turn % Math.max(1, p.ex.filter(x => wordRe.test(x.en)).length)];
+    if (gapEx) rec.push(() => { const [o, a] = mix(); add(Object.assign({ id: `x:${id}:ctx`, q: 'Quel mot complète cette phrase ?', ctx: gapEx.en.replace(wordRe, '___'), o: o.map(x => x.en), a, en: true, label: lab + 'le mot dans une phrase' }, base)); });
+    const e = p.ex[(c ? c.an : 0) % p.ex.length];
+    AR[e.fr] = AR[e.fr] || e.ar;
+    const prod = [
+      () => add({ id: `x:${id}:w`, k: 'tr', fr: `Écris le mot anglais : ${p.fr}`, img: p.img, alt: p.alt.fr, en: p.en === p.lemma ? p.en : p.en + '|' + p.lemma, spec: {}, card: id, mode: 'a', form: true, label: lab + 'écrire le mot', n: `${p.en} = ${p.fr}` }),
+      () => add({ id: `x:${id}:s`, k: 'tr', fr: e.fr, en: e.en, spec: {}, card: id, mode: 'a', label: lab + 'faire une phrase', n: p.note ? p.note[0] : '', hint: `Utilise « ${p.en} ».` })
+    ];
+    if (m === 'both') { rec.forEach(f => f()); prod.forEach(f => f()); }
+    else if (m === 'p') rec[(c ? c.pn : 0) % rec.length]();
+    else prod[(c ? c.an : 0) % prod.length]();
   } else if (type === 'word') {
     const B = DC.BASE[key], fr = (c && c.fr) || (B && B[0].fr); if (!fr) return out;
     const pos = (c && c.pos) || (B && B[0].pos), h = hash(key), frs = [...new Set(Object.keys(DC.BASE).filter(k => k !== key && DC.BASE[k][0].pos === pos).map(k => DC.BASE[k][0].fr))].filter(x => x !== fr);
@@ -971,6 +998,7 @@ function cardInfo(id) {
   if (type === 'lex') { const s = LX.sense(key); return s && { type: 'Vocabulaire', title: s.entry.senses.length > 1 ? s.ex[0] : s.entry.w, sub: s.fr, act: 'lex', v: s.entry.id, en: true }; }
   if (type === 'verb') { const v = VB.VERBS.find(x => x.base === key); return v && { type: 'Verbe', title: 'to ' + v.base, sub: `${v.past} · ${v.pp}`, act: 'verb', v: v.base, en: true }; }
   if (type === 'tense') { const T = TN.get(key); return T && { type: 'Temps', title: T.title, sub: T.sub, act: 'tense', v: T.id }; }
+  if (type === 'pic') { const p = PX.get(key); return p && PX.shown(p) ? { type: 'Image', title: p.en, sub: p.fr, act: 'pic', v: p.id, en: true } : null; }
   if (type === 'word') { const c = CD.get(S, id), B = DC.BASE[key], fr = (c && c.fr) || (B && B[0].fr); return fr ? { type: 'Mot', title: key, sub: fr, act: 'dword', v: id, en: true } : null; }
   if (type === 'phr') { const c = CD.get(S, id); return c && c.en ? { type: 'Expression', title: c.en, sub: c.fr || 'Sans traduction enregistrée : révision à l’écoute', act: 'dphr', v: id, en: true } : null; }
   if (type === 'rule') { return D.TAGS[key] && LS.LESSONS[key] ? { type: 'Règle', title: D.TAGS[key].name, sub: 'Leçon de grammaire', act: 'course', v: key } : null; }
@@ -1031,6 +1059,48 @@ function viewVocab() {
       <div class="chips" role="group" aria-label="Catégories">${[['all', 'Tout']].concat(Object.entries(LX.CATS), [['fav', 'Favoris']]).map(([k, n]) => `<button data-act="lcat" data-v="${k}" aria-pressed="${(V.lc || 'all') === k}">${n}</button>`).join('')}</div></div>
     <ul class="vlist" id="llist">${lexRows()}</ul>
     <p class="small mute foot">Contenu rédigé pour l’appli, pas encore relu par un enseignant. Les traductions arabes sont en arabe standard.</p></div>`;
+}
+// ---------- vocabulaire illustré ----------
+const PICS = PX.CARDS.filter(PX.shown), PIC_PAGE = 12;
+const picImg = (p, cls = '') => `<img class="pic ${cls}" src="${esc(p.img)}" alt="${esc(wantFr() ? p.alt.fr : p.alt.ar)}" width="512" height="512" loading="lazy" decoding="async" data-w="${esc(p.en)}">`;
+const PIC_FILTERS = [['all', 'Tout'], ['new', 'À découvrir'], ['review', 'À réviser'], ['known', 'Appris'], ['fav', 'Favoris']];
+function picList() {
+  const f = V.pf || 'all', today = E.day();
+  const only = f === 'all' ? null : id => { const k = 'pic:' + id, c = CD.get(S, k), st = CD.status(S, k); return f === 'fav' ? CD.isFav(S, k) : f === 'new' ? st === 'new' : f === 'known' ? st === 'known' || st === 'master' : !!(c && c.due && c.due <= today) || st === 'hard' || st === 'review'; };
+  return PX.search(PICS, { q: V.pq, theme: V.pt, only });
+}
+function picGrid() {
+  const list = picList(), n = V.pn || PIC_PAGE;
+  if (!list.length) return `<p class="empty mute">${(V.pf || 'all') === 'fav' ? 'Aucun favori ici : touche l’étoile d’une image.' : 'Aucune image ne correspond. Essaie en français, en anglais ou en arabe, ou change de filtre.'}</p>`;
+  return `<ul class="pgrid">${list.slice(0, n).map(p => `<li class="pcard"><button class="pmain" data-act="pic" data-v="${p.id}">${picImg(p)}<span class="ptxt"><b lang="en">${esc(p.en)}</b>${wantFr() ? `<small lang="fr">${esc(p.fr)}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(p.ar)}</small>` : ''}</span></button>
+      <span class="ptools">${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(p.en)}" aria-label="Écouter ${esc(p.en)}">${icon('spk')}</button>` : ''}${stBadge('pic:' + p.id)}${favBtn('pic:' + p.id, p.en)}</span></li>`).join('')}</ul>
+    ${list.length > n ? `<p class="center"><button class="btn soft" data-act="pic-more">Afficher ${Math.min(PIC_PAGE, list.length - n)} images de plus (${list.length - n} restantes)</button></p>` : ''}`;
+}
+function viewPics() {
+  const seen = PICS.filter(p => CD.status(S, 'pic:' + p.id) !== 'new').length, themes = Object.keys(PX.THEMES).filter(t => PICS.some(p => p.theme === t)), list = picList();
+  return `<div class="screen">${pageHead('Vocabulaire illustré', `${PICS.length} objets en image · ${seen} commencé${seen > 1 ? 's' : ''}`, 'practice')}
+    <div class="vtools"><input id="pq" type="search" placeholder="Chercher : apple, pomme, تفاحة…" value="${esc(V.pq || '')}" aria-label="Chercher une image" autocomplete="off">
+      <div class="chips" role="group" aria-label="Thèmes">${[['all', 'Tous les thèmes']].concat(themes.map(t => [t, PX.THEMES[t][0]])).map(([k, n]) => `<button data-act="pic-theme" data-v="${k}" aria-pressed="${(V.pt || 'all') === k}">${n}</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Où j’en suis">${PIC_FILTERS.map(([k, n]) => `<button data-act="pic-filter" data-v="${k}" aria-pressed="${(V.pf || 'all') === k}">${n}</button>`).join('')}</div></div>
+    <div id="pcount"><button class="btn primary" data-act="pics-go" ${list.length ? '' : 'disabled'}>${icon('play')} M’entraîner sur ${list.length > 10 ? '10 de ces images' : plural(list.length, 'image')}</button></div>
+    <div id="plist">${picGrid()}</div>
+    <p class="small mute foot">Images : illustrations générées, fournies avec le pack V4. Fiches relues une à une, mais par aucun locuteur natif ; les niveaux sont des propositions.</p></div>`;
+}
+function picModal() {
+  const p = PX.get(modal.id), id = 'pic:' + p.id, c = CD.get(S, id), inRev = !!(c && c.due), pr = Pron && Pron.pronounce(p.en);
+  return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet pic-sheet">
+    <header class="sheet-head"><div class="grow"><h2 id="mt" lang="en">${esc(p.en)}</h2><p class="tags">${badge(PX.POS[p.pos], 'primary')}${badge(PX.THEMES[p.theme][0])}${badge('Niveau proposé ' + p.level)}${stBadge(id)}</p></div>${favBtn(id, p.en)}<button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
+    <div class="pic-top">${picImg(p, 'big')}<div class="pic-info">
+      ${wantFr() ? `<p class="pic-fr" lang="fr">${esc(p.fr)}</p>` : ''}${wantAr() ? `<p class="ar pic-ar" lang="ar" dir="rtl">${esc(p.ar)}</p>` : ''}
+      ${p.plural ? `<p class="small"><span class="lbl">${/,/.test(p.plural) ? 'Singulier et pluriel' : 'Pluriel'}</span> <span lang="en">${esc(p.plural)}</span></p>` : ''}
+      <div class="say-tools">${spk(p.en, { noWords: true, noPron: true })}</div>
+      ${pr ? `<p class="small"><span class="lbl">Prononciation · approximation</span> ${wantFr() ? `<b>${esc(pr.fr)}</b>` : ''} ${wantAr() ? `<b class="ar-inline" lang="ar" dir="rtl">${esc(pr.ar)}</b>` : ''}</p>` : ''}</div></div>
+    <section><p class="lbl">Dans une phrase</p><ul class="say-list">${p.ex.map(e => `<li class="say-card"><p class="en-line" lang="en">${esc(e.en)}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(e.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(e.ar)}</p>` : ''}<div class="say-tools">${spk(e.en, { noPron: true })}</div></li>`).join('')}</ul>
+      <p class="small mute">Touche un mot d’une phrase pour sa traduction.</p></section>
+    ${p.note ? `<p class="note-box">${icon('bulb')}<span>${wantFr() ? esc(p.note[0]): ''}${wantAr() ? `<span class="ar" lang="ar" dir="rtl">${arRich(p.note[1])}</span>` : ''}</span></p>` : ''}
+    ${statusPick(id)}
+    <div class="row-btns"><button class="btn primary" data-act="card-train" data-k="${id}" data-m="both">${icon('edit')} S’entraîner</button><button class="btn soft" data-act="card-add" data-k="${id}" aria-pressed="${inRev}">${icon('refresh')} ${inRev ? 'Dans mes révisions' : 'À réviser'}</button></div>
+    <p class="small mute">Illustration générée (pack V4). Fiche relue pour l’appli, pas par un locuteur natif.</p></div></div>`;
 }
 function lexModal() {
   const e = LX.entry(modal.id);
@@ -1285,6 +1355,7 @@ function viewModal() {
       <div class="row-btns">${inSession ? '' : `<button class="btn primary" data-act="course" data-tag="${modal.tag}">Ouvrir la leçon</button><button class="btn soft" data-act="train" data-tag="${modal.tag}">S’entraîner</button>`}<button class="btn ghost" data-act="close">${inSession ? 'Revenir à l’exercice' : 'Fermer'}</button></div></div></div>`;
   }
   if (modal.type === 'lex') return lexModal();
+  if (modal.type === 'pic') return PX.get(modal.id) ? picModal() : '';
   if (modal.type === 'confirm') {
     return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet small-sheet"><h2 id="mt">${esc(modal.title)}</h2><p>${esc(modal.text)}</p>
       <div class="row-btns">${modal.safe ? `<button class="btn primary" data-act="${modal.act}">${esc(modal.yes)}</button><button class="btn ghost" data-act="close">${esc(modal.no)}</button>` : `<button class="btn primary" data-act="close">${esc(modal.no)}</button><button class="btn ghost danger" data-act="${modal.act}">${esc(modal.yes)}</button>`}</div></div></div>`;
@@ -1300,16 +1371,36 @@ function viewModal() {
 }
 
 // ---------- rendu principal, navigation ----------
-const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile, vocab: viewVocab, tenses: viewTenses, scen: viewScen, talk: viewTalk };
+const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile, vocab: viewVocab, pics: viewPics, tenses: viewTenses, scen: viewScen, talk: viewTalk };
 const NO_NAV = new Set(['intro', 'test', 'testres', 'lesson', 'done', 'talk']);
-const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon', vocab: 'vocabulaire', tenses: 'temps', scen: 'conversations' };
+const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon', vocab: 'vocabulaire', pics: 'images', tenses: 'temps', scen: 'conversations' };
 function applyMode() {
   const m = S.mode || 'light';
   const dark = m === 'dark' || (m === 'auto' && (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)));
   document.documentElement.dataset.app = dark ? 'dark' : 'light';
 }
 function isTyping() { return document.activeElement && document.activeElement.id === 'say'; }
+// Clavier et lecteurs d'écran : à l'ouverture d'une fiche, le focus entre dedans ; il y reste (Tab) ; à la fermeture,
+// il revient sur l'élément qui l'avait ouverte. Les redessins gardent le focus sur le même bouton.
+let modalOpener = '', modalWas = false;
+const focusSel = el => {
+  if (!el || el === document.body || !app.contains(el)) return '';
+  if (el.id) return '#' + CSS.escape(el.id);
+  const d = el.dataset || {}; if (!d.act) return '';
+  let q = `[data-act="${d.act}"]`;
+  for (const k of ['v', 'k', 'i', 'm', 'text']) if (d[k] != null) q += `[data-${k}="${CSS.escape(d[k])}"]`;
+  return q;
+};
+function modalFocus(fk) {
+  const dlg = app.querySelector('.modal [role="dialog"]');
+  const put = el => { if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* élément disparu */ } } return !!el; };
+  if (dlg) {
+    if (!modalWas) { modalOpener = fk; modalWas = true; put(dlg.querySelector('[data-act="close"]') || dlg.querySelector('button, input, [href]')); }
+    else if (!(fk && put(dlg.querySelector(fk))) && !dlg.contains(document.activeElement)) put(dlg.querySelector('[data-act="close"]'));
+  } else if (modalWas) { modalWas = false; if (modalOpener) put(app.querySelector(modalOpener)); modalOpener = ''; }
+}
 function render(top) {
+  const fk = focusSel(document.activeElement);
   const v = VIEWS[V.view] ? V.view : 'home';
   applyMode();
   const had = isTyping(), hadTalk = document.activeElement && document.activeElement.id === 'talk-in';
@@ -1323,6 +1414,7 @@ function render(top) {
   if (ti && (hadTalk || top) && !modal) { ti.focus({ preventScroll: true }); ti.setSelectionRange(ti.value.length, ti.value.length); }
   const ta = document.getElementById('say');
   if (ta && cur && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  modalFocus(fk);
   syncAudioUI();
   fillArabic();
   player.prefetch([...new Set([...document.querySelectorAll('[data-act="say"],[data-act="say-word"]')].map(b => b.dataset.text))], S.accent);
@@ -1457,6 +1549,7 @@ function dictWordHTML(d) {
   const form = r.formFr ? r.formFr.split(' (')[0] : '', lem = `<b lang="en">${r.pos === 'v' && !/ /.test(r.lemma) ? 'to ' : ''}${esc(r.lemma)}</b>`;
   const sub = `${esc(r.posName)}${form ? ' · ' + esc(form) : ''}${r.lemma !== r.key && r.form !== 'contr' ? ` de ${lem}` : ''}`;
   let h = `${back}<header class="dc-head"><div class="grow"><p class="dc-word" lang="en" id="dc-t">${esc(d.word)}</p><p class="dc-sub">${sub}</p></div>${favBtnD(id, d.word)}${close}</header>
+    ${r.pic ? `<button class="dc-pic" data-act="pic" data-v="${esc(r.pic)}" aria-label="Voir la fiche illustrée de ${esc(PX.get(r.pic).en)}">${picImg(PX.get(r.pic))}<span>Fiche illustrée ${icon('chev')}</span></button>` : ''}
     <div class="dc-tools">${dcAudio(d.word)}${wantAr() && r.formAr ? `<p class="ar small grow" lang="ar" dir="rtl">${arRich(r.formAr)}</p>` : ''}</div>`;
   if (r.wrong) h += `<p class="dc-warn">${icon('info')}Cette forme est une erreur (elle sert d’exemple). On dit : <b lang="en">${esc(r.wrong)}</b></p>`;
   if (r.senses.length === 1) h += dcTr('Traduction', r.senses[0].fr, r.senses[0].ar);
@@ -1553,7 +1646,7 @@ Si tu n'es pas sûr du sens, dis-le dans note plutôt que d'inventer.`));
   drawDict();
 }
 dictBox.addEventListener('click', e => {
-  const a = e.target.closest('[data-act]'); if (a && (a.dataset.act === 'verb' || a.dataset.act === 'lex')) { closeDict(true); return; }
+  const a = e.target.closest('[data-act]'); if (a && (a.dataset.act === 'verb' || a.dataset.act === 'lex' || a.dataset.act === 'pic')) { closeDict(true); return; }
   const b = e.target.closest('[data-dact]'); if (!b || !dict) return;
   const d = dict, id = dictId(d), act = b.dataset.dact;
   if (act === 'close') closeDict();
@@ -1635,6 +1728,15 @@ selChip.addEventListener('touchend', e => { e.preventDefault(); chipGo(); }, { p
 selChip.addEventListener('click', chipGo);
 addEventListener('resize', () => { if (dict) drawDict(); hideChip(); });
 
+// Image introuvable ou non chargée : un cadre neutre la remplace, la fiche et les exercices restent utilisables.
+document.addEventListener('error', e => {
+  const im = e.target; if (!im || im.tagName !== 'IMG' || !im.classList.contains('pic') || im.dataset.failed) return;
+  im.dataset.failed = '1';
+  const ph = document.createElement('span'); ph.className = im.className + ' pic-missing'; ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', im.alt || 'Image indisponible');
+  // Dans un exercice, le mot anglais serait la réponse : on affiche alors le sens (texte alternatif), l'exercice reste faisable.
+  ph.textContent = im.dataset.w || (im.alt || '').replace(/^[^:]*:\s*/, '') || 'Image indisponible'; if (im.dataset.w) ph.lang = 'en';
+  im.replaceWith(ph);
+}, true);
 // ---------- événements ----------
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
@@ -1684,6 +1786,11 @@ document.addEventListener('click', e => {
     case 'verb': modal = { type: 'verb', verb: b.dataset.v, tense: 'ps' }; render(); break;
     case 'vfilter': V.vf = b.dataset.v; render(); break;
     case 'lex': modal = { type: 'lex', id: b.dataset.v }; render(); break;
+    case 'pic': if (dict) closeDict(true); modal = { type: 'pic', id: b.dataset.v }; render(); break;
+    case 'pic-theme': V.pt = b.dataset.v; V.pn = PIC_PAGE; render(); break;
+    case 'pic-filter': V.pf = b.dataset.v; V.pn = PIC_PAGE; render(); break;
+    case 'pic-more': V.pn = (V.pn || PIC_PAGE) + PIC_PAGE; render(); break;
+    case 'pics-go': { const today = E.day(), w = p => { const c = CD.get(S, 'pic:' + p.id); return !c ? 1 : c.due && c.due <= today ? 0 : 2 + (c.n || 0); }; startCards(picList().slice().sort((a, b) => w(a) - w(b)).slice(0, 10).map(p => 'pic:' + p.id), 'auto'); break; }
     case 'dword': { const c = CD.get(S, b.dataset.v) || {}, w = b.dataset.v.slice(5); openWord(w, c.src || w, undefined, b.getBoundingClientRect(), { more: true }); break; }
     case 'dphr': { const c = CD.get(S, b.dataset.v); if (c && c.en) openPhrase(c.en, b.getBoundingClientRect(), c.src || c.en, { force: true }); break; }
     case 'dico': openPhrase(b.dataset.text, b.getBoundingClientRect(), b.dataset.text, { force: true }); break;
@@ -1726,6 +1833,7 @@ document.addEventListener('click', e => {
 // Garder le panneau des réglages ouvert quand la page est redessinée.
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('settings')) V.setOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
+  if (e.target.id === 'pq') { V.pq = e.target.value; V.pn = PIC_PAGE; const l = document.getElementById('plist'); if (l) l.innerHTML = picGrid(); const n = picList().length, b = document.querySelector('#pcount button'); if (b) { b.disabled = !n; b.lastChild.textContent = ` M’entraîner sur ${n > 10 ? '10 de ces images' : plural(n, 'image')}`; } return; }
   if (e.target.id === 'lq') { V.lq = e.target.value; const l = document.getElementById('llist'); if (l) l.innerHTML = lexRows(); return; }
   if (e.target.id === 'talk-in' && talk) { talk.typed = e.target.value; const c = document.getElementById('talk-send'); if (c) c.disabled = !talk.typed.trim(); return; }
   if (e.target.id === 'vq') { V.vq = e.target.value; const l = document.getElementById('vlist'); if (l) l.innerHTML = verbButtons(); return; }
@@ -1747,6 +1855,14 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && dict) { closeDict(); return; }
   if (e.key === 'Escape' && modal) { modal = null; render(); return; }
+  if (e.key === 'Tab' && modal && !dict) {
+    const dlg = app.querySelector('.modal [role="dialog"]'), list = dlg ? [...dlg.querySelectorAll('button, input, select, textarea, [href], summary')].filter(x => !x.disabled && x.offsetParent !== null) : [];
+    if (list.length) {
+      const i = list.indexOf(document.activeElement);
+      if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === list.length - 1)) { e.preventDefault(); list[e.shiftKey ? list.length - 1 : 0].focus(); }
+    }
+    return;
+  }
   if (e.key !== 'Enter' || e.shiftKey || modal || e.isComposing) return;
   if (V.view === 'talk' && talk && !talk.summary) { if (e.target.id === 'talk-in' && !talk.checked) { e.preventDefault(); talkCheck(false); } else if (talk.checked && !talk.busy && e.target.tagName !== 'BUTTON') { e.preventDefault(); talkNext(false); } return; }
   if (V.view !== 'lesson' && V.view !== 'test') return;

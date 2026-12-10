@@ -33,6 +33,11 @@ avec trois objectifs : voyager, travailler, comprendre.
 - **Dictionnaire contextuel** : toucher un mot anglais ouvre une fiche courte (mot de base, nature, forme,
   français, arabe, prononciation écrite, rôle dans la phrase, écoute) ; sélectionner plusieurs mots propose
   « Expliquer / Traduire ». Tout est local et fonctionne sans réseau. Détails : `docs/DICTIONNAIRE.md`.
+- **Vocabulaire illustré** : 16 objets en image, par thèmes, avec recherche en anglais, français ou arabe.
+  Chaque fiche donne le mot, son pluriel, la traduction française et arabe, la prononciation écrite dans les
+  deux alphabets, l'écoute normale et lente, et deux phrases. Exercices avec l'image : image → mot,
+  mot → image, écouter → image, le mot dans une phrase, écrire le mot, écrire la phrase. Détails et limites : `docs/V4.md`.
+- **100 verbes** (50 irréguliers, 50 réguliers) avec leurs trois formes, 10 temps conjugués et l'écoute.
 - **Favoris, statuts et révisions** communs aux mots, verbes, règles, temps et expressions enregistrées.
 - **S'enregistrer et se réécouter** : sans note de prononciation, rien n'est envoyé ni conservé.
 
@@ -72,12 +77,15 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `js/cards.js` : favoris, statuts, révisions espacées, conversion de l'ancienne sauvegarde, fusion entre appareils
 - `js/lexicon.js`, `js/tenses.js`, `js/scenarios.js` : vocabulaire, temps et conversations
 - `js/dict.js` : dictionnaire contextuel (glossaire, formes → mot de base, constructions, passages)
+- `js/pictures.js` : cartes illustrées (fiches, thèmes, validation, recherche) ; `img/vocab/` : les images
+- `js/verbs.js` : les 100 verbes et la conjugaison
 - `js/judge.js` : verdict d'une phrase libre ; `js/recorder.js` : enregistrement de la voix
 - `js/app.js` : l'interface
 - `audio/us`, `audio/uk` : les enregistrements MP3 sources ; `audio/us-*.mp3`, `audio/uk-*.mp3` : les paquets chargés par l'appli (`tools/pack_audio.py`) ; `audio/manifest.js` : leur contenu
 - `tools/` : serveur local (`serve.js`), contrôle des paquets audio (`check-audio.js`), archive de livraison (`bundle.js`), génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
 - `tests/` : moteur, audio, et test de bout en bout dans Chromium
 - `docs/V3.md` : état réel, tickets, recette Q01–Q35, procédure de test sur iPhone, limites
+- `docs/V4.md` : vocabulaire illustré et 100 verbes (écart avec le pack V4, recette T01–T25, limites) ; `docs/v4/` : listes candidates du pack et rapport d'import
 - `docs/AUDIT.md` : audit, architecture cible, feuille de route
 - `docs/DESIGN.md` : refonte de l'interface (audit des écrans, système de design, vérifications, limites) ; captures dans `docs/captures/`
 
@@ -85,8 +93,9 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 
 ```
 npm ci             # installe la version exacte de Playwright (package-lock.json)
-npm test           # moteur, audio, contenu, verbes, leçons, cartes, verdicts et dictionnaire (Node seul)
-npm run e2e        # audio, verbes, interface, fonctions V3 et dictionnaire dans Chromium (Playwright)
+npm test           # moteur, audio, contenu, verbes, leçons, cartes, dictionnaire, images et import (Node seul)
+npm run e2e        # audio, verbes, interface, fonctions V3, dictionnaire et galerie illustrée dans Chromium (Playwright)
+npm run import:check # contrôle des listes candidates du pack V4 (ne publie rien)
 npm run audio:check  # chaque paquet audio est présent et intact (empreintes SHA-256)
 npm run bundle     # dist/anglais-pas-a-pas.zip : archive complète, audio compris
 ```

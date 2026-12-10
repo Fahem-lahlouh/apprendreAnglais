@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 const need = (name, file) => (typeof module === 'object' && module.exports) ? require(file) : root[name];
-const VB = need('Verbs', './verbs.js'), LX = need('Lexicon', './lexicon.js'), PR = need('Pron', './pron.js');
+const VB = need('Verbs', './verbs.js'), LX = need('Lexicon', './lexicon.js'), PR = need('Pron', './pron.js'), PX = need('Pictures', './pictures.js');
 
 const POS = { n: 'Nom', v: 'Verbe', adj: 'Adjectif', adv: 'Adverbe', prep: 'Préposition', pron: 'Pronom', det: 'Déterminant', conj: 'Conjonction',
   num: 'Nombre', int: 'Formule', name: 'Nom propre', aux: 'Auxiliaire', part: 'Particule', pv: 'Verbe à particule', expr: 'Expression' };
@@ -74,6 +74,23 @@ into|prep|dans (avec mouvement)|إلى داخل
 near|prep|près de|قرب
 near|adj|proche|قريب
 study|v|étudier|يدرس
+ride|v|monter (à vélo, à cheval), rouler|يركب
+park|v|garer|يركن
+park|n|parc|حديقة عامة
+bike|n|vélo|دراجة
+small|adj|petit|صغير
+garden|n|jardin|حديقة
+desk|n|bureau (le meuble)|مكتب
+borrow|v|emprunter|يستعير
+interesting|adj|intéressant|ممتع
+heavy|adj|lourd|ثقيل
+put|v|mettre, poser|يضع
+comfortable|adj|confortable|مريح
+sit|v|s’asseoir, être assis|يجلس
+four|num|quatre|أربعة
+during|prep|pendant|أثناء
+watch|v|regarder (un film, la télé)|يشاهد
+key|n|clé|مفتاح
 stop|v|arrêter, s’arrêter|يتوقف
 under|prep|sous|تحت
 since|prep|depuis (un moment précis)|منذ
@@ -170,6 +187,137 @@ right|adj|juste, correct ; droit (côté)|صحيح ؛ يمين
 left|adj|gauche|يسار
 sure|adj|sûr, certain|متأكد
 tired|adj|fatigué|متعب
+commit|v|valider (un changement) ; s’engager|يسجّل تغييرًا ؛ يلتزم
+release|v|publier, livrer (une version) ; relâcher|يُصدر ؛ يُطلق
+delay|v|retarder|يؤخّر
+orange|adj|orange (couleur)|برتقالي
+face|v|faire face à|يواجه
+dress|v|s’habiller|يرتدي ملابسه
+document|v|documenter|يوثّق
+code|v|coder, programmer|يبرمج
+hand|v|donner, passer (de la main à la main)|يناول
+head|v|se diriger (vers)|يتّجه
+map|v|faire correspondre ; cartographier|يطابق ؛ يرسم خريطة
+calm|v|calmer|يهدّئ
+door|n|porte|باب
+window|n|fenêtre|نافذة
+pillow|n|oreiller|وسادة
+blanket|n|couverture|بطانية
+mirror|n|miroir|مرآة
+lamp|n|lampe|مصباح
+ceiling|n|plafond|سقف
+wall|n|mur|جدار
+bathroom|n|salle de bains|حمّام
+fridge|n|réfrigérateur|ثلاجة
+oven|n|four|فرن
+sink|n|évier|حوض
+towel|n|serviette|منشفة
+soap|n|savon|صابون
+stairs|n|escaliers|درج
+bread|n|pain|خبز
+rice|n|riz|أرز
+egg|n|œuf|بيضة
+cheese|n|fromage|جبن
+meat|n|viande|لحم
+potato|n|pomme de terre|بطاطا
+tomato|n|tomate|طماطم
+onion|n|oignon|بصل
+carrot|n|carotte|جزر
+banana|n|banane|موز
+orange|n|orange|برتقال
+strawberry|n|fraise|فراولة
+salt|n|sel|ملح
+sugar|n|sucre|سكر
+breakfast|n|petit-déjeuner|فطور
+car|n|voiture|سيارة
+road|n|route|طريق
+bridge|n|pont|جسر
+traffic|n|circulation|حركة المرور
+driver|n|conducteur|سائق
+passenger|n|passager|راكب
+seat|n|siège|مقعد
+delay|n|retard|تأخير
+departure|n|départ|مغادرة
+arrival|n|arrivée|وصول
+map|n|carte|خريطة
+manager|n|responsable|مدير
+customer|n|client|عميل
+team|n|équipe|فريق
+task|n|tâche|مهمة
+document|n|document|مستند
+contract|n|contrat|عقد
+priority|n|priorité|أولوية
+decision|n|décision|قرار
+solution|n|solution|حلّ
+approval|n|approbation|موافقة
+server|n|serveur|خادم
+folder|n|dossier|مجلد
+code|n|code|شفرة برمجية
+branch|n|branche Git|فرع
+commit|n|commit|تسجيل تغيير
+deployment|n|déploiement|نشر
+release|n|version livrée|إصدار
+environment|n|environnement|بيئة
+permission|n|autorisation|إذن
+password|n|mot de passe|كلمة مرور
+account|n|compte|حساب
+endpoint|n|point de terminaison API|نقطة نهاية
+response|n|réponse|استجابة
+friend|n|ami|صديق
+family|n|famille|عائلة
+neighbor|n|voisin|جار
+neighbour|n|voisin|جار
+doctor|n|médecin|طبيب
+hospital|n|hôpital|مستشفى
+price|n|prix|سعر
+money|n|argent|مال
+wallet|n|portefeuille|محفظة
+receipt|n|reçu|إيصال
+weather|n|météo|طقس
+sun|n|soleil|شمس
+head|n|tête|رأس
+eye|n|œil|عين
+ear|n|oreille|أذن
+nose|n|nez|أنف
+mouth|n|bouche|فم
+hand|n|main|يد
+arm|n|bras|ذراع
+leg|n|jambe|ساق
+foot|n|pied|قدم
+heart|n|cœur|قلب
+hair|n|cheveux|شعر
+face|n|visage|وجه
+back|adv|en retour ; de retour|رجوعًا ؛ عائدًا
+back|n|dos|ظهر
+shoulder|n|épaule|كتف
+finger|n|doigt|إصبع
+shirt|n|chemise|قميص
+trousers|n|pantalon|سروال
+jeans|n|jean|جينز
+jacket|n|veste|سترة
+coat|n|manteau|معطف
+dress|n|robe|فستان
+hat|n|chapeau|قبعة
+sock|n|chaussette|جورب
+glove|n|gant|قفاز
+scarf|n|écharpe|وشاح
+belt|n|ceinture|حزام
+mountain|n|montagne|جبل
+river|n|rivière|نهر
+village|n|village|قرية
+country|n|pays|بلد
+market|n|marché|سوق
+streetlight|n|réverbère|مصباح شارع
+happy|adj|heureux|سعيد
+sad|adj|triste|حزين
+angry|adj|en colère|غاضب
+surprised|adj|surpris|متفاجئ
+excited|adj|enthousiaste|متحمس
+calm|adj|calme|هادئ
+confused|adj|perdu / confus|مرتبك
+confident|adj|confiant|واثق
+proud|adj|fier|فخور
+afraid|adj|effrayé|خائف
 useful|adj|utile|مفيد
 daily|adj|quotidien|يومي
 english|adj|anglais|إنجليزي
@@ -240,7 +388,6 @@ hour|n|heure (durée)|ساعة
 information|n|information, renseignements (toujours au singulier)|معلومات
 job|n|travail, emploi|وظيفة
 july|n|juillet|يوليو
-key|n|clé|مفتاح
 kitchen|n|cuisine|مطبخ
 laptop|n|ordinateur portable|حاسوب محمول
 login|n|connexion, identifiant|تسجيل الدخول
@@ -321,7 +468,6 @@ vacation|n|vacances (américain)|عطلة
 version|n|version|نسخة، إصدار
 visit|v|visiter, rendre visite|يزور
 visit|n|visite|زيارة
-watch|v|regarder (un film, la télé)|يشاهد
 watch|n|montre|ساعة يد
 water|n|eau|ماء
 week|n|semaine|أسبوع
@@ -401,6 +547,15 @@ for (const e of LX.ENTRIES) {
   const lexed = BASE[key].filter(x => x.lex).sort((x, y) => e.senses.findIndex(z => z.id === x.lex) - e.senses.findIndex(z => z.id === y.lex));
   BASE[key] = lexed.concat(BASE[key].filter(x => !x.lex));
 }
+// Vocabulaire illustré : le nom montré en image porte sa fiche (watch = la montre ; le verbe « regarder » reste à part).
+for (const p of PX.CARDS) {
+  if (!PX.shown(p)) continue;
+  const list = BASE[p.lemma] = BASE[p.lemma] || [];
+  let n = list.find(x => x.pos === 'n' && !x.lex);
+  if (!n) { n = { pos: 'n', fr: p.fr, ar: p.ar }; list.unshift(n); }
+  if (p.lemma === p.en) { n.fr = p.fr; n.ar = p.ar; }
+  n.pic = p.id;
+}
 // Les sens venus du vocabulaire (plus précis) passent devant un sens identique du glossaire.
 const isVerb = l => (BASE[l] || []).some(s => s.pos === 'v');
 const isNoun = l => (BASE[l] || []).some(s => s.pos === 'n');
@@ -423,11 +578,11 @@ for (const v of VB.VERBS) {
   for (const p of pps) if (!pasts.includes(p)) irr(p, v.base, 'pp');
 }
 [['am', 'be', 'pres'], ['is', 'be', 'pres'], ['are', 'be', 'pres'], ['has', 'have', 's3'], ['does', 'do', 's3'], ['goes', 'go', 's3'],
-  ['children', 'child', 'pl'], ['people', 'people', 'base'], ['flew', 'fly', 'past'], ['flown', 'fly', 'pp'], ['rang', 'ring', 'past'], ['rung', 'ring', 'pp'],
+  ['children', 'child', 'pl'], ['feet', 'foot', 'pl'], ['committed', 'commit', 'pastpp'], ['committing', 'commit', 'ing'], ['mapped', 'map', 'pastpp'], ['mapping', 'map', 'ing'], ['people', 'people', 'base'], ['flew', 'fly', 'past'], ['flown', 'fly', 'pp'], ['rang', 'ring', 'past'], ['rung', 'ring', 'pp'],
   ['kept', 'keep', 'pastpp'], ['heard', 'hear', 'pastpp'], ['caught', 'catch', 'pastpp'], ['drove', 'drive', 'past'], ['driven', 'drive', 'pp'],
   ['chose', 'choose', 'past'], ['chosen', 'choose', 'pp'], ['lost', 'lose', 'pastpp'], ['cost', 'cost', 'pastpp'], ['gotten', 'get', 'pp'],
   ['better', 'good', 'comp'], ['better', 'well', 'comp'], ['best', 'good', 'sup'], ['bigger', 'big', 'comp'], ['cheaper', 'cheap', 'comp'], ['faster', 'fast', 'comp'],
-  ['nearest', 'near', 'sup'], ['bigs', 'big', 'wrong'], ['buyed', 'buy', 'wrong'], ['wives', 'wife', 'pl'], ['travelling', 'travel', 'ing'], ['traveling', 'travel', 'ing']
+  ['nearest', 'near', 'sup'], ['travelled', 'travel', 'pastpp'], ['cancelled', 'cancel', 'pastpp'], ['cancelling', 'cancel', 'ing'], ['canceling', 'cancel', 'ing'], ['winning', 'win', 'ing'], ['planning', 'plan', 'ing'], ['stopping', 'stop', 'ing'], ['cutting', 'cut', 'ing'], ['forgetting', 'forget', 'ing'], ['rode', 'ride', 'past'], ['ridden', 'ride', 'pp'], ['sat', 'sit', 'pastpp'], ['sitting', 'sit', 'ing'], ['putting', 'put', 'ing'], ['bigs', 'big', 'wrong'], ['buyed', 'buy', 'wrong'], ['wives', 'wife', 'pl'], ['travelling', 'travel', 'ing'], ['traveling', 'travel', 'ing']
 ].forEach(x => irr(x[0], x[1], x[2]));
 const RIGHT = { bigs: 'big (un adjectif ne prend jamais de s)', buyed: 'bought (verbe irrégulier)' };
 
@@ -584,7 +739,8 @@ function lookup(word, sentence, index) {
     ipa: entry && entry.ipa && w === entry.w.toLowerCase() ? entry.ipa : null, note: NOTE[lemma] || null, wrong: tag === 'wrong' ? RIGHT[w] : null,
     readings: an.length > 1 && !sure ? an.map(a => ({ lemma: a.lemma, form: FORM[a.tag][0] })) : null });
   // identifiant de carte : une fiche existante (sens de vocabulaire, verbe) plutôt qu'un doublon
-  res.card = res.lexSense ? 'lex:' + res.lexSense : v ? 'verb:' + v.base : 'word:' + lemma;
+  res.pic = senses.length === 1 && senses[0].pic ? senses[0].pic : null;
+  res.card = res.lexSense ? 'lex:' + res.lexSense : res.pic ? 'pic:' + res.pic : v ? 'verb:' + v.base : 'word:' + lemma;
   return res;
 }
 

@@ -467,3 +467,30 @@ mark.mk-a,.badge.mk-a{background:var(--primary-soft);color:var(--primary)}mark.m
 .dict-tip{display:flex;align-items:center;gap:10px;background:var(--sun-soft);border-radius:var(--r-m);padding:10px 14px}
 .dict-tip p{flex:1}
 .dc-tr .ar:only-child{margin-inline-start:auto}
+
+/* ---------- vocabulaire illustré ---------- */
+.link-card .ico.tint-sun{background:var(--sun-soft)}
+.pic{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:var(--r-m);background:var(--soft)}
+.pic-missing{display:grid;place-items:center;padding:8px;text-align:center;font:700 16px var(--f1);color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--line)}
+.screen .vtools.pics,.vtools:has(#pq){grid-template-columns:1fr}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3)}
+.pcard{background:var(--card);border-radius:var(--r-l);box-shadow:var(--shadow);display:grid;overflow:hidden}
+.pmain{display:grid;gap:8px;padding:10px 10px 4px;border:0;background:none;color:var(--ink);text-align:start;font:inherit}
+.ptxt{display:grid;gap:1px;min-width:0}
+.ptxt b{font:800 18px var(--f1);overflow-wrap:anywhere}
+.ptxt small{color:var(--mute);font-size:14px}
+.ptxt .ar-inline{font-family:var(--fa);font-size:15px}
+.ptools{display:flex;align-items:center;gap:4px;padding:0 6px 6px 10px}
+.ptools .spk{width:40px;height:40px}.ptools .badge{margin-inline-start:auto;font-size:12px;padding:2px 8px}.ptools .star{margin-inline-start:auto}.ptools .badge+.star{margin-inline-start:0}
+#pcount{display:flex}
+.pic-top{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:var(--s3);align-items:start}
+.pic-info{display:grid;gap:8px;min-width:0}
+.pic-fr{font:800 22px var(--f1)}.pic-ar{font-family:var(--fa);font-size:22px}
+.pic-info .lbl{display:inline;margin:0}
+@media (max-width:420px){.pic-top{grid-template-columns:1fr}.pic-top .pic{max-width:220px;margin:0 auto}}
+.ex-pic{max-width:220px;margin:0 auto}
+.opts.pic-opts{grid-template-columns:repeat(2,1fr)}
+.opts.pic-opts button{flex-direction:column;padding:8px;min-height:0}
+.opts.pic-opts .pic{max-width:170px}
+.dc-pic{display:flex;align-items:center;gap:10px;border:0;background:var(--soft);border-radius:var(--r-m);padding:6px 10px 6px 6px;color:var(--primary);font:700 14px var(--f1);text-align:start}
+.dc-pic .pic{width:56px;border-radius:var(--r-s)}.dc-pic span{display:inline-flex;align-items:center;gap:4px}.dc-pic .icon{width:16px;height:16px}
