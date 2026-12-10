@@ -30,7 +30,10 @@ avec trois objectifs : voyager, travailler, comprendre.
   contrastes et phrases à écrire.
 - **Conversations guidées** : 4 situations de 5 répliques à écrire soi-même, avec un verdict
   (juste, juste mais moins naturel, registre, grammaire, sens, ou « impossible à évaluer »).
-- **Favoris, statuts et révisions** communs aux mots, verbes, règles et temps.
+- **Dictionnaire contextuel** : toucher un mot anglais ouvre une fiche courte (mot de base, nature, forme,
+  français, arabe, prononciation écrite, rôle dans la phrase, écoute) ; sélectionner plusieurs mots propose
+  « Expliquer / Traduire ». Tout est local et fonctionne sans réseau. Détails : `docs/DICTIONNAIRE.md`.
+- **Favoris, statuts et révisions** communs aux mots, verbes, règles, temps et expressions enregistrées.
 - **S'enregistrer et se réécouter** : sans note de prononciation, rien n'est envoyé ni conservé.
 
 L'audit de l'existant, l'architecture cible et la feuille de route vers la plateforme
@@ -68,6 +71,7 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `js/audio.js` : la lecture audio (enregistrements → voix Claude → voix du navigateur)
 - `js/cards.js` : favoris, statuts, révisions espacées, conversion de l'ancienne sauvegarde, fusion entre appareils
 - `js/lexicon.js`, `js/tenses.js`, `js/scenarios.js` : vocabulaire, temps et conversations
+- `js/dict.js` : dictionnaire contextuel (glossaire, formes → mot de base, constructions, passages)
 - `js/judge.js` : verdict d'une phrase libre ; `js/recorder.js` : enregistrement de la voix
 - `js/app.js` : l'interface
 - `audio/us`, `audio/uk` : les enregistrements MP3 sources ; `audio/us-*.mp3`, `audio/uk-*.mp3` : les paquets chargés par l'appli (`tools/pack_audio.py`) ; `audio/manifest.js` : leur contenu
@@ -81,8 +85,8 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 
 ```
 npm ci             # installe la version exacte de Playwright (package-lock.json)
-npm test           # moteur, audio, contenu, verbes, leçons, cartes et verdicts (Node seul)
-npm run e2e        # audio, verbes, interface et fonctions V3 dans Chromium (Playwright)
+npm test           # moteur, audio, contenu, verbes, leçons, cartes, verdicts et dictionnaire (Node seul)
+npm run e2e        # audio, verbes, interface, fonctions V3 et dictionnaire dans Chromium (Playwright)
 npm run audio:check  # chaque paquet audio est présent et intact (empreintes SHA-256)
 npm run bundle     # dist/anglais-pas-a-pas.zip : archive complète, audio compris
 ```

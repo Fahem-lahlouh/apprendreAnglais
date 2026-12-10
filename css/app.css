@@ -413,3 +413,57 @@ mark.mk-a,.badge.mk-a{background:var(--primary-soft);color:var(--primary)}mark.m
 .as-link{border:0;background:none;text-align:start;padding:0;min-height:44px;font:inherit;color:inherit}
 .star-t{color:var(--sun)}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+/* ---------- dictionnaire contextuel ---------- */
+::highlight(dict-word){background:var(--sun);color:var(--sun-ink)}
+@media (hover:none){.main [lang="en"]:not(button),.modal [lang="en"]:not(button){cursor:pointer;-webkit-tap-highlight-color:transparent}}
+#dict{z-index:35;color:var(--ink)}
+#dict[hidden],#dict-chip[hidden]{display:none}
+.dc-pop{position:absolute;width:min(360px,calc(100vw - 16px))}
+.dc-pop.dc-phrase{width:min(440px,calc(100vw - 16px))}
+.dc-sheet{position:fixed;left:0;right:0;bottom:0}
+.dc-card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-l);box-shadow:0 18px 44px -18px rgba(20,16,70,.45),var(--shadow);padding:14px 16px 16px;display:grid;gap:8px;font-size:15px;line-height:1.45;max-height:min(74vh,620px);overflow:auto;overscroll-behavior:contain;outline:0}
+.dc-sheet .dc-card{border-radius:var(--r-l) var(--r-l) 0 0;border-bottom:0;max-height:56vh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 40px -18px rgba(20,16,70,.5)}
+.dc-card:focus-visible{box-shadow:0 0 0 3px var(--primary)}
+.dc-head{display:flex;align-items:flex-start;gap:6px}
+.dc-head .grow{flex:1;min-width:0;display:grid;gap:2px}
+.dc-head .icon-btn{width:40px;height:40px}
+.dc-card .dc-word{font:800 24px/1.2 var(--f1);overflow-wrap:anywhere}
+.dc-card .dc-phrase{font:700 18px/1.4 var(--f1);overflow-wrap:anywhere}
+.dc-card .dc-sub{color:var(--mute);font-size:14px}
+.dc-head .ar{text-align:start;direction:rtl;unicode-bidi:plaintext}
+.dc-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-tools .aud{display:inline-flex;gap:8px}
+.dc-row{display:grid;gap:2px}.dc-row .lbl{margin-bottom:0}
+.dc-tr{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+.dc-card p{font-size:inherit}.dc-card .small{font-size:13.5px}
+.dc-row .lbl,.dc-ctx .lbl,.dc-card section>.lbl{font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.dc-card .dc-fr{font-weight:700;font-size:17px}
+.dc-card .ar{font-family:var(--fa);font-size:17px;line-height:1.7}
+.dc-card .ar.small{font-size:15px}
+.dc-card .dc-pron{font-weight:600;font-size:16px}
+.dc-ctx{background:var(--primary-soft);border-radius:var(--r-m);padding:10px 12px;display:grid;gap:4px}
+.dc-warn{background:var(--warn-soft);color:var(--warn);border-radius:var(--r-m);padding:8px 12px;font-weight:600}
+.dc-warn .icon,.dc-state .icon,.dc-noaudio .icon,.dc-more .small .icon{width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px}
+.dc-senses,.dc-gram{list-style:none;display:grid;gap:6px;padding:0;margin:0}
+.dc-senses li{display:grid;gap:2px;padding:6px 10px;background:var(--soft);border-radius:var(--r-s)}
+.dc-gram li{display:grid;gap:3px;padding:8px 12px;background:var(--primary-soft);border-radius:var(--r-m)}
+.dc-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dc-acts .btn{min-height:44px;padding:8px 14px;font-size:15px;flex:1 1 auto}
+.dc-more{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:10px}
+.dc-forms{font-weight:700}
+.dc-src{font-weight:600}
+.dc-card section{display:grid;gap:6px;border-top:1.5px solid var(--line);padding-top:10px}
+.dc-card h3{font:800 15px var(--f1);color:var(--primary)}
+.dc-words{display:flex;flex-wrap:wrap;gap:6px}
+.dc-words button{display:grid;justify-items:center;gap:1px;min-height:44px;padding:5px 10px;border:0;border-radius:var(--r-s);background:var(--soft);font-weight:700;color:var(--ink)}
+.dc-words small{font-weight:500;font-size:12px;color:var(--mute);max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-back{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0}
+.dc-back .icon{width:16px;height:16px}
+.dc-state{display:flex;align-items:center;font-weight:600}
+#dict-chip{position:absolute;z-index:34;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:0;border-radius:var(--r-pill);background:var(--ink);color:var(--card);font:700 15px var(--f1);box-shadow:0 10px 24px -10px rgba(20,16,70,.6);white-space:nowrap}
+#dict-chip .icon{width:18px;height:18px}
+.spk.txt .icon{width:18px;height:18px}
+.dict-tip{display:flex;align-items:center;gap:10px;background:var(--sun-soft);border-radius:var(--r-m);padding:10px 14px}
+.dict-tip p{flex:1}
+.dc-tr .ar:only-child{margin-inline-start:auto}

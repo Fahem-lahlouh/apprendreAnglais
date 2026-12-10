@@ -1,12 +1,12 @@
 {
   "name": "anglais-pas-a-pas",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "description": "Application pour apprendre l'anglais en construisant de vraies phrases, avec correction expliquée et progression.",
   "scripts": {
     "start": "node tools/serve.js",
-    "test": "node tests/engine.test.js && node tests/audio.test.js && node tests/content.test.js && node tests/verbs.test.js && node tests/lessons.test.js && node tests/cards.test.js",
-    "e2e": "node tests/e2e-audio.js && node tests/e2e-verbs.js && node tests/e2e-ui.js && node tests/e2e-v3.js",
+    "test": "node tests/engine.test.js && node tests/audio.test.js && node tests/content.test.js && node tests/verbs.test.js && node tests/lessons.test.js && node tests/cards.test.js && node tests/dict.test.js",
+    "e2e": "node tests/e2e-audio.js && node tests/e2e-verbs.js && node tests/e2e-ui.js && node tests/e2e-v3.js && node tests/e2e-dict.js",
     "audio:list": "node tools/audio-texts.js",
     "audio:check": "node tools/check-audio.js",
     "bundle": "node tools/bundle.js"
