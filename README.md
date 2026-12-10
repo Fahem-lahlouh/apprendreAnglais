@@ -43,7 +43,9 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 
 ## Structure
 
-- `index.html` : la page et les styles
+- `index.html` : la page et les pictogrammes
+- `css/app.css` : le système de design (couleurs, composants, écrans)
+- `js/lessons.js` : le parcours A0 → C1 et les leçons en 5 étapes
 - `js/data.js` : le contenu (exercices, fiches, mini-test)
 - `js/engine.js` : le moteur (normalisation, correction expliquée, adaptation, série)
 - `js/audio.js` : la lecture audio (enregistrements → voix Claude → voix du navigateur)
@@ -52,12 +54,13 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `tools/` : génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
 - `tests/` : moteur, audio, et test de bout en bout dans Chromium
 - `docs/AUDIT.md` : audit, architecture cible, feuille de route
+- `docs/DESIGN.md` : refonte de l'interface (audit des écrans, système de design, vérifications, limites) ; captures dans `docs/captures/`
 
 ## Tests
 
 ```
-npm test       # moteur de correction + audio + contenu + verbes (Node seul)
-npm run e2e    # lecture audio réelle et rubrique Verbes dans Chromium (Playwright)
+npm test       # moteur de correction + audio + contenu + verbes + leçons (Node seul)
+npm run e2e    # audio, verbes et parcours complet de l'interface dans Chromium (Playwright)
 ```
 
 ## Audio

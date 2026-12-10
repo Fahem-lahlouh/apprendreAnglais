@@ -8,7 +8,7 @@ const ok = (c, n) => { if (c) { pass++; console.log(' ✓ ' + n); } else { fail+
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
   if (!fs.existsSync(p)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'Content-Type': p.endsWith('.html') ? 'text/html; charset=utf-8' : p.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'audio/mpeg' });
+  res.writeHead(200, { 'Content-Type': p.endsWith('.html') ? 'text/html; charset=utf-8' : p.endsWith('.js') ? 'text/javascript; charset=utf-8' : p.endsWith('.css') ? 'text/css; charset=utf-8' : 'audio/mpeg' });
   fs.createReadStream(p).pipe(res);
 });
 (async () => {
@@ -19,10 +19,11 @@ const server = http.createServer((req, res) => {
     page.on('pageerror', e => errs.push(String(e)));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.click('[data-act="skip-test"]');
-    const n = await page.locator('#vlist button').count();
+    await page.click('.shorts [data-v="verbs"]');
+    const n = await page.locator('#vlist .vmain').count();
     ok(n === 50, `${w}px : 50 verbes listés (${n})`);
     await page.fill('#vq', 'boire');
-    ok(await page.locator('#vlist button').count() === 1 && (await page.textContent('#vlist')).includes('drink'), `${w}px : recherche en français « boire » → drink`);
+    ok(await page.locator('#vlist .vmain').count() === 1 && (await page.textContent('#vlist')).includes('drink'), `${w}px : recherche en français « boire » → drink`);
     ok(await page.evaluate(() => document.activeElement.id === 'vq'), `${w}px : le champ de recherche garde le focus`);
     await page.fill('#vq', 'went');
     ok((await page.textContent('#vlist')).includes('go'), `${w}px : recherche par prétérit « went » → go`);
@@ -30,11 +31,11 @@ const server = http.createServer((req, res) => {
     ok((await page.textContent('#vlist')).includes('Aucun verbe'), `${w}px : message si aucun résultat`);
     await page.fill('#vq', '');
     await page.click('[data-act="vfilter"][data-v="reg"]');
-    const reg = await page.locator('#vlist button').allTextContents();
-    ok(reg.length > 5 && reg.some(t => t.startsWith('work')) && !reg.some(t => t.startsWith('drink')), `${w}px : filtre « Réguliers » (${reg.length})`);
+    const reg = await page.locator('#vlist .vmain').allTextContents();
+    ok(reg.length > 5 && reg.some(t => t.trim().startsWith('work')) && !reg.some(t => t.trim().startsWith('drink')), `${w}px : filtre « Réguliers » (${reg.length})`);
     await page.click('[data-act="vfilter"][data-v="all"]');
-    if (OUT) await page.locator('#verbes').screenshot({ path: `${OUT}/verbes-liste-${w}.png` });
-    await page.click('#vlist button[data-v="drink"]');
+    if (OUT) await page.screenshot({ path: `${OUT}/verbes-liste-${w}.png` });
+    await page.click('#vlist .vmain[data-v="drink"]');
     const t1 = await page.textContent('.vmodal');
     ok(t1.includes('drank') && t1.includes('drunk') && t1.includes('irrégulier') && t1.includes('boire') && /[؀-ۿ]/.test(t1), `${w}px : fiche drink (3 formes, français, arabe)`);
     ok(t1.includes('he / she / it drinks') && t1.includes("I don't drink") && t1.includes('Does he / she / it drink?'), `${w}px : présent simple affiché`);
@@ -56,7 +57,7 @@ const server = http.createServer((req, res) => {
     const toast = await page.waitForSelector('.toast', { timeout: 15000 }).then(() => true, () => false);
     ok(toast, `${w}px : forme conjuguée sans voix disponible → message « pas de son » visible`);
     await page.click('.toast [data-act="toast-close"]').catch(() => {});
-    await page.click('[data-act="close"]');
+    await page.click('.sheet-head [data-act="close"]');
     ok(await page.locator('.vmodal').count() === 0, `${w}px : fermeture de la fiche`);
     await page.close();
   }

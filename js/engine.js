@@ -638,6 +638,10 @@ function buildSession(S, D, opts = {}) {
     fresh(tagPool).sort((x, y) => x.l - y.l).slice(0, n - 1).forEach(it => take(it, 'focus'));
     take(fresh(pool.filter(it => it.t === opts.tag && it.k === 'free'))[0], 'focus');
     fresh(pool.filter(it => it.t === opts.tag)).forEach(it => take(it, 'focus'));
+  } else if (opts.mode === 'review') {
+    // uniquement les phrases dont la révision est due (répétition espacée), les plus fragiles d'abord
+    D.ITEMS.filter(it => st(it) && st(it).box < 5 && st(it).due <= today && (opts.audio || it.k !== 'listen'))
+      .sort((x, y) => st(x).box - st(y).box || (st(x).due < st(y).due ? -1 : 1)).forEach(it => take(it, 'review'));
   } else if (opts.mode === 'mistakes') {
     const ids = [...new Set(S.mistakes.map(m => m.id))];
     ids.map(id => D.ITEMS.find(i => i.id === id)).filter(Boolean).forEach(it => take(it, 'review'));

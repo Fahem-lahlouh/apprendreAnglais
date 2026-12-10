@@ -9,6 +9,13 @@
    - le panneau de diagnostic donne le vrai résultat de chaque moteur ;
    - aucune erreur JavaScript. */
 'use strict';
+// Ouvre la leçon « be » (niveau A0) à l'étape « Observer » : trois phrases avec leurs boutons d'écoute.
+const openEx = async page => {
+  await page.click('.nav [data-v="path"]');
+  await page.click('.lv-tabs [data-v="0"]');
+  await page.click('[data-act="course"][data-tag="be"]');
+  await page.click('.stepper [data-i="1"]');
+};
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -89,57 +96,60 @@ const FAKE_SYNTH = `(() => {
     ok(dec.n === window_count(), `décodage : ${dec.n} fichiers décodés`);
     ok(dec.bad.length === 0, `décodage : ${dec.bad.length} fichier(s) vide(s) ou illisible(s) ${dec.bad.slice(0, 3).join(', ')}`);
 
-    // ---------- 2. lecture réelle depuis une fiche ----------
+    // ---------- 2. lecture réelle depuis une leçon ----------
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches [data-act="fiche"]');
-    const first = page.locator('.modal [data-act="say"]').first();
+    await openEx(page);
+    const first = page.locator('.course [data-act="say"]').first();
     const text = await first.getAttribute('data-text');
     await first.click();
-    await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'fiche : la lecture n’a pas été confirmée'));
+    await page.waitForSelector('.course [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'fiche : la lecture n’a pas été confirmée'));
     const t1 = await page.evaluate(() => { const e = window.__els[0]; return { t: e.currentTime, paused: e.paused, src: e.src, rate: e.playbackRate }; });
     ok(t1.src.startsWith('blob:'), 'fiche : lecture depuis l’enregistrement en mémoire');
-    await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { state: 'detached', timeout: 10000 }).catch(() => {});
-    await page.waitForFunction(() => !document.querySelector('.modal [data-act="say"][aria-pressed="true"]'), null, { timeout: 10000 }).then(() => ok(true, ''), () => ok(false, 'fiche : l’état « en lecture » ne se termine pas'));
+    await page.waitForSelector('.course [data-act="say"][aria-pressed="true"]', { state: 'detached', timeout: 10000 }).catch(() => {});
+    await page.waitForFunction(() => !document.querySelector('.course [data-act="say"][aria-pressed="true"]'), null, { timeout: 10000 }).then(() => ok(true, ''), () => ok(false, 'fiche : l’état « en lecture » ne se termine pas'));
     const t2 = await page.evaluate(() => { const e = window.__els[0]; return { t: e.currentTime, ended: e.ended, d: e.duration }; });
     ok(t2.ended && t2.t > 0.3, `fiche : le média a été lu jusqu’au bout (${t2.t.toFixed(2)} s sur ${t2.d.toFixed(2)} s)`);
 
     // deux clics rapides sur deux phrases : la seconde doit être confirmée vite, sans repli ni erreur
     const t0 = Date.now();
-    await page.evaluate(() => { const b = document.querySelectorAll('.modal [data-act="say"]'); b[0].click(); b[1].click(); });
-    await page.waitForFunction(() => document.querySelectorAll('.modal [data-act="say"]')[1].getAttribute('aria-pressed') === 'true', null, { timeout: 4000 })
+    await page.evaluate(() => { const b = document.querySelectorAll('.course [data-act="say"]'); b[0].click(); b[1].click(); });
+    await page.waitForFunction(() => document.querySelectorAll('.course [data-act="say"]')[1].getAttribute('aria-pressed') === 'true', null, { timeout: 4000 })
       .then(() => ok(Date.now() - t0 < 3000, 'deux clics rapides : seconde phrase confirmée en moins de 3 s'), () => ok(false, 'deux clics rapides : la seconde phrase n’est pas confirmée'));
     ok(!(await page.$('#audio-toast')), 'deux clics rapides : pas de message d’erreur');
     await page.waitForFunction(() => !document.querySelector('.modal [aria-pressed="true"]'), null, { timeout: 10000 }).catch(() => {});
 
     // lent
-    await page.locator('.modal [data-act="say-slow"]').first().click();
-    await page.waitForSelector('.modal [data-act="say-slow"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'lent : lecture non confirmée'));
+    await page.locator('.course [data-act="say-slow"]').first().click();
+    await page.waitForSelector('.course [data-act="say-slow"][aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'lent : lecture non confirmée'));
     ok(await page.evaluate(() => window.__els[0].playbackRate) === 0.7, 'lent : vitesse 0,7');
     // réappui = arrêt
-    await page.locator('.modal [data-act="say-slow"]').first().click();
+    await page.locator('.course [data-act="say-slow"]').first().click();
     await page.waitForTimeout(150);
     ok(await page.evaluate(() => window.__els[0].paused), 'réappui : la lecture s’arrête');
 
     // mot par mot
-    await page.locator('.modal [data-act="words"]').first().click();
-    const chips = page.locator('.modal .words button');
+    await page.locator('.course [data-act="words"]').first().click();
+    const chips = page.locator('.course .words button');
     ok(await chips.count() >= 2, 'mots : boutons affichés');
     await chips.nth(2).click(); // « tired » (un mot dont l’enregistrement est livré)
-    await page.waitForSelector('.modal .words button[aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'mot : lecture non confirmée'));
-    await page.click('.modal [data-act="close"]');
+    await page.waitForSelector('.course .words button[aria-pressed="true"]', { timeout: 6000 }).then(() => ok(true, ''), () => ok(false, 'mot : lecture non confirmée'));
+    if (await page.$('.modal')) await page.click('.modal .row-btns [data-act="close"]');
 
     // accent UK
+    await page.click('.nav [data-v="profile"]');
     await page.click('details.settings summary');
     await page.selectOption('#accent', 'uk');
-    await page.click('.fiches [data-act="fiche"]');
-    await page.locator('.modal [data-act="say"]').first().click();
-    await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).catch(() => {});
+    await openEx(page);
+    await page.locator('.course [data-act="say"]').first().click();
+    await page.waitForSelector('.course [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).catch(() => {});
     ok(page.__packs.some(u => u.includes('/audio/uk-')), 'accent UK : enregistrement UK');
-    await page.click('.modal [data-act="close"]');
+    if (await page.$('.modal')) await page.click('.modal .row-btns [data-act="close"]');
     ok(await page.evaluate(() => JSON.parse(localStorage.getItem('anglais-pas-a-pas.v1')).accent) === 'uk', 'accent UK : réglage enregistré');
 
     // ---------- 3. diagnostic ----------
-    await page.click('[data-act="audio-diag"]');
+    await page.click('.nav [data-v="profile"]');
+    await page.click('details.settings summary');
+    await page.click('.settings [data-act="audio-diag"]');
     await page.click('[data-act="audio-test"][data-eng="file"]');
     await page.waitForSelector('.diag .ok-t', { timeout: 8000 }).then(() => ok(true, ''), () => ok(false, 'diagnostic : enregistrements non confirmés'));
     await page.click('[data-act="audio-test"][data-eng="browser"]');
@@ -148,24 +158,24 @@ const FAKE_SYNTH = `(() => {
     ok(/voix anglaise|a échoué|n'a pas démarré|n’a pas démarré/.test(diagTxt), 'diagnostic : cause lisible');
     await page.click('[data-act="heard"][data-eng="file"][data-v="1"]');
     ok(await page.evaluate(() => JSON.parse(localStorage.getItem('anglais-pas-a-pas.v1')).heard.file) === true, 'diagnostic : réponse « entendu » enregistrée');
-    await page.click('.modal [data-act="close"]');
+    if (await page.$('.modal')) await page.click('.modal .row-btns [data-act="close"]');
 
     // ---------- 4. aucun moteur ne marche → message visible ----------
     await page.close();
     page = await newPage(); // page neuve : rien n'est encore en mémoire
     await page.route('**/*.mp3', r => r.abort());
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches [data-act="fiche"]');
-    await page.locator('.modal [data-act="say"]').first().click();
+    await openEx(page);
+    await page.locator('.course [data-act="say"]').first().click();
     await page.waitForSelector('#audio-toast', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'échec total : aucun message affiché'));
     const toast = (await page.textContent('#audio-toast').catch(() => '')) || '';
     ok(/Pas de son/.test(toast), 'échec total : message « Pas de son »');
     ok(/enregistrement/i.test(toast) && /voix anglaise/.test(toast), 'échec total : le message cite la cause de chaque moteur essayé');
     await page.click('#audio-toast [data-act="toast-close"]');
-    await page.click('.modal [data-act="close"]');
+    if (await page.$('.modal')) await page.click('.modal .row-btns [data-act="close"]');
     ok(!(await page.$('#audio-toast')), 'échec total : le message fermé ne revient pas au rafraîchissement de l’écran');
-    await page.click('.fiches [data-act="fiche"]');
-    await page.locator('.modal [data-act="say"]').first().click();
+    await openEx(page);
+    await page.locator('.course [data-act="say"]').first().click();
     await page.waitForSelector('#audio-toast', { timeout: 12000 }).catch(() => {});
     await page.click('#audio-toast [data-act="audio-diag"]');
     ok(await page.isVisible('.diag'), 'échec total : le message mène au diagnostic');
@@ -175,9 +185,9 @@ const FAKE_SYNTH = `(() => {
     page = await newPage(FAKE_SYNTH);
     await page.route('**/*.mp3', r => r.abort());
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches [data-act="fiche"]');
-    await page.locator('.modal [data-act="say"]').first().click();
-    await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'repli navigateur : lecture non confirmée'));
+    await openEx(page);
+    await page.locator('.course [data-act="say"]').first().click();
+    await page.waitForSelector('.course [data-act="say"][aria-pressed="true"]', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'repli navigateur : lecture non confirmée'));
     const sp = await page.evaluate(() => window.__spoken[window.__spoken.length - 1]);
     ok(sp && sp.voice === 'Fake US' && sp.lang === 'en-US', 'repli navigateur : voix US choisie');
     ok(!(await page.$('#audio-toast')), 'repli navigateur : pas de message d’erreur');
@@ -187,8 +197,9 @@ const FAKE_SYNTH = `(() => {
     page = await newPage();
     await page.click('[data-act="skip-test"]');
     // Entraînement sur « be » : il contient toujours l'exercice d'écoute b7 (la leçon du jour est tirée au sort).
-    await page.click('.fiches [data-act="fiche"]');
-    await page.click('.modal [data-act="train"]');
+    await openEx(page);
+    await page.click('.stepper [data-i="3"]');
+    await page.click('.course [data-act="train"]');
     let seenListen = false;
     for (let i = 0; i < 16 && !seenListen; i++) {
       if (await page.$('.play [data-act="say"]')) {

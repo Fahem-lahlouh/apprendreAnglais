@@ -1,11 +1,11 @@
 {
   "name": "anglais-pas-a-pas",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Application pour apprendre l'anglais en construisant de vraies phrases, avec correction expliquée et progression.",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/audio.test.js && node tests/content.test.js && node tests/verbs.test.js",
-    "e2e": "node tests/e2e-audio.js && node tests/e2e-verbs.js",
+    "test": "node tests/engine.test.js && node tests/audio.test.js && node tests/content.test.js && node tests/verbs.test.js && node tests/lessons.test.js",
+    "e2e": "node tests/e2e-audio.js && node tests/e2e-verbs.js && node tests/e2e-ui.js",
     "audio:list": "node tools/audio-texts.js"
   }
 }
