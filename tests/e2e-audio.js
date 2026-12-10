@@ -91,7 +91,7 @@ const FAKE_SYNTH = `(() => {
 
     // ---------- 2. lecture réelle depuis une fiche ----------
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     const first = page.locator('.modal [data-act="say"]').first();
     const text = await first.getAttribute('data-text');
     await first.click();
@@ -131,7 +131,7 @@ const FAKE_SYNTH = `(() => {
     // accent UK
     await page.click('details.settings summary');
     await page.selectOption('#accent', 'uk');
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).catch(() => {});
     ok(page.__packs.some(u => u.includes('/audio/uk-')), 'accent UK : enregistrement UK');
@@ -155,7 +155,7 @@ const FAKE_SYNTH = `(() => {
     page = await newPage(); // page neuve : rien n'est encore en mémoire
     await page.route('**/*.mp3', r => r.abort());
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('#audio-toast', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'échec total : aucun message affiché'));
     const toast = (await page.textContent('#audio-toast').catch(() => '')) || '';
@@ -164,7 +164,7 @@ const FAKE_SYNTH = `(() => {
     await page.click('#audio-toast [data-act="toast-close"]');
     await page.click('.modal [data-act="close"]');
     ok(!(await page.$('#audio-toast')), 'échec total : le message fermé ne revient pas au rafraîchissement de l’écran');
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('#audio-toast', { timeout: 12000 }).catch(() => {});
     await page.click('#audio-toast [data-act="audio-diag"]');
@@ -175,7 +175,7 @@ const FAKE_SYNTH = `(() => {
     page = await newPage(FAKE_SYNTH);
     await page.route('**/*.mp3', r => r.abort());
     await page.click('[data-act="skip-test"]');
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     await page.locator('.modal [data-act="say"]').first().click();
     await page.waitForSelector('.modal [data-act="say"][aria-pressed="true"]', { timeout: 12000 }).then(() => ok(true, ''), () => ok(false, 'repli navigateur : lecture non confirmée'));
     const sp = await page.evaluate(() => window.__spoken[window.__spoken.length - 1]);
@@ -187,7 +187,7 @@ const FAKE_SYNTH = `(() => {
     page = await newPage();
     await page.click('[data-act="skip-test"]');
     // Entraînement sur « be » : il contient toujours l'exercice d'écoute b7 (la leçon du jour est tirée au sort).
-    await page.click('.fiches button');
+    await page.click('.fiches [data-act="fiche"]');
     await page.click('.modal [data-act="train"]');
     let seenListen = false;
     for (let i = 0; i < 16 && !seenListen; i++) {

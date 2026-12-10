@@ -6,6 +6,7 @@ const path = require('path');
 const D = require(path.join(__dirname, '../js/data.js'));
 const E = require(path.join(__dirname, '../js/engine.js'));
 const A = require(path.join(__dirname, '../js/audio.js'));
+const V = require(path.join(__dirname, '../js/verbs.js'));
 
 // Phrase du test audio (js/app.js, TEST_PHRASE).
 const UI_PHRASES = ['Hello! Can you hear me?'];
@@ -26,14 +27,16 @@ function collect() {
   for (const s of sent) words.push(...A.wordsOf(s));
   for (const it of D.ITEMS) if (it.d) words.push(...A.wordsOf(it.d));
   const out = [], seen = new Set();
-  const add = (text, kind) => {
+  const add = (text, kind, src) => {
     const id = A.audioId(text);
     if (seen.has(id)) return;
     seen.add(id);
-    out.push({ id, text: text.trim(), kind });
+    out.push(src ? { id, text: text.trim(), kind, src } : { id, text: text.trim(), kind });
   };
   sent.forEach(s => add(s, 's'));
   words.forEach(w => add(w === 'i' ? 'I' : w, 'w'));
+  // Formes des verbes (base, prétérit, participe passé) de la rubrique Verbes.
+  for (const v of V.VERBS) for (const f of [v.base, v.past, v.pp]) f.split(' / ').forEach(w => add(w, 'w', 'verb'));
   return out;
 }
 if (require.main === module) process.stdout.write(JSON.stringify(collect(), null, 0));

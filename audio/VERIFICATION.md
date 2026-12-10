@@ -5,9 +5,9 @@ Chaque fichier a été retranscrit par Whisper (faster-whisper, modèle `small.e
 | | Contrôlés | Retranscription identique | Écarts restants |
 |---|---|---|---|
 | Phrases (US + UK) | 488 | 488 (100.0 %) | 0 |
-| Mots isolés (US + UK) | 670 | 590 (88.1 %) | 80 |
+| Mots isolés (US + UK) | 822 | 729 (88.7 %) | 93 |
 
-Fichiers corrigés par régénération : 213.
+Fichiers corrigés par régénération : 274.
 
 Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe aussi, surtout sur les phrases très courtes, les noms propres et les mots isolés (le contrôle des mots est donc indicatif). Les écarts sont listés ci-dessous pour une écoute humaine.
 
@@ -16,12 +16,14 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | Fichier | Texte attendu | Retranscription | WER |
 |---|---|---|---|
 | uk/4b45564f | TV | I'll survive | 4.00 |
+| uk/280f9474 | update | on it | 2.00 |
 | uk/2db6483e | Could | questions ... | 2.00 |
 | uk/50ae46ec | bed | Fire suit. | 2.00 |
 | uk/5fc7021f | o'clock | A clock. | 2.00 |
 | uk/c5c23c2a | should | Sure. | 2.00 |
 | uk/d762953e | Did | so | 2.00 |
 | us/0c5bcd9d | moment | Mob plans | 2.00 |
+| us/b13fb8c0 | written | Risses in | 2.00 |
 | uk/00f0e6aa | your | Eww | 1.00 |
 | uk/01c3ac8d | How | Hell! | 1.00 |
 | uk/09784e5b | goes | Blues | 1.00 |
@@ -39,12 +41,15 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | uk/506f6903 | We've | Weave | 1.00 |
 | uk/53cacdb9 | big | Bape! | 1.00 |
 | uk/540ca757 | get | DATES | 1.00 |
+| uk/54f0dbc0 | called | Colt | 1.00 |
 | uk/57251588 | at | Atsou | 1.00 |
+| uk/5a45cc6a | seen | Scene. | 1.00 |
 | uk/5fd56df9 | bus | Boss. | 1.00 |
 | uk/66895c93 | Paul | pull | 1.00 |
 | uk/6ef6e45e | bought | What? | 1.00 |
 | uk/7ac4d962 | would | Whittle. | 1.00 |
 | uk/8827595f | card | CA- | 1.00 |
+| uk/883db73a | begun | BECON | 1.00 |
 | uk/93f5d17b | croissant | Quasar | 1.00 |
 | uk/9ad1bb62 | weekend | WICKEND | 1.00 |
 | uk/a4761c07 | I'd | I'm into... | 1.00 |
@@ -57,11 +62,14 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | uk/b401e629 | tea | T | 1.00 |
 | uk/b40eb21c | the | So... | 1.00 |
 | uk/b6032c0f | hour | Aww. | 1.00 |
+| uk/c7eb512c | were | wha | 1.00 |
+| uk/d3ad6a29 | met | Matt | 1.00 |
 | uk/dd1c9ddc | Sam | Some | 1.00 |
 | uk/ddd42fdc | job | Joel | 1.00 |
 | uk/e0aa7e6f | Lyon | Lion | 1.00 |
 | uk/e5185c1a | than | Then... | 1.00 |
 | uk/e5671e2a | buyed | Blainty! | 1.00 |
+| uk/e90b99b6 | wrote | RIFLET | 1.00 |
 | uk/f4b2c848 | beach | Please. | 1.00 |
 | uk/f4b48d8c | her | Huh? | 1.00 |
 | uk/f4c5f285 | piece | Peace. | 1.00 |
@@ -79,6 +87,7 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | us/69343c68 | of | oi | 1.00 |
 | us/6ef6e45e | bought | But... | 1.00 |
 | us/82eef0ad | bigger | Vega | 1.00 |
+| us/883db73a | begun | BEGONE | 1.00 |
 | us/89a3b5d3 | rain | PAIN! | 1.00 |
 | us/934449e6 | 1990 | 1998-90 | 1.00 |
 | us/93f5d17b | croissant | Qa'Tha | 1.00 |
@@ -87,11 +96,15 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | us/aa8eba31 | office | Ossoffs | 1.00 |
 | us/ae7f4d1c | year | YEAH | 1.00 |
 | us/b241f4fe | bigs | BAKES | 1.00 |
+| us/b39bd973 | built | Boats | 1.00 |
 | us/b401e629 | tea | T | 1.00 |
 | us/c487c2fe | born | button | 1.00 |
+| us/c7eb512c | were | Where? | 1.00 |
+| us/d71c946a | saw | Soil. | 1.00 |
 | us/e0aa7e6f | Lyon | LION | 1.00 |
 | us/e5185c1a | than | FEN | 1.00 |
 | us/e5671e2a | buyed | bite | 1.00 |
+| us/ecf057dc | gotten | Gostin | 1.00 |
 | us/ed786bd6 | can't | Khant! | 1.00 |
 | us/f4c5f285 | piece | Peace. | 1.00 |
 | uk/69b0596d | don't | Don't hold. | 0.50 |

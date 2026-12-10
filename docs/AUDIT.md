@@ -283,3 +283,14 @@ Commandes : `npm test` (unitaires + audio), `npm run e2e` (navigateur).
 | Non-régression | `tests/audio.test.js` (52 vérifications), `tests/e2e-audio.js` (32 vérifications), moteur (841 vérifications) | Tous au vert | ✔ | Le test E2E utilise Chromium ; Safari/iOS et Firefox restent à vérifier sur un vrai appareil |
 
 **Non vérifiable ici** : ton appareil précis. La voix Claude n'existe que dans l'artefact, et les vraies voix du navigateur ne sont pas installées dans ce conteneur (leur comportement est vérifié avec une voix simulée). Si le son reste absent chez toi, Réglages → « Tester le son » indique exactement quel moteur échoue et pourquoi.
+
+---
+
+## 11. Ajout : rubrique « Verbes et conjugaison »
+
+| Fonctionnalité | Modifications réalisées | Tests effectués | Résultat | Limites restantes |
+|---|---|---|---|---|
+| Liste des verbes | `js/verbs.js` : 50 verbes courants (quotidien, travail, informatique) avec traduction française et arabe, marqueur régulier / irrégulier ; recherche (anglais, prétérit, français, arabe) et filtre | `tests/verbs.test.js` (données bien formées, pas de doublon) ; Chromium : 50 verbes, recherche « boire » et « went », filtre, message si aucun résultat | ✔ | 50 verbes seulement ; pas encore de fréquence, de constructions ni de prépositions (phase 3) |
+| Fiche d'un verbe | Base, prétérit, participe passé avec prononciation écrite en lettres françaises et arabes, bouton d'écoute | Chromium à 1280 et 390 px : contenu, pas de défilement horizontal, 0 erreur JavaScript | ✔ | Prononciations approximatives et arabe non relus par un locuteur natif |
+| Conjugaison | 10 temps (present simple, present continuous, past simple, past continuous, present perfect, present perfect continuous, will, going to, used to, would) ; affirmation, négation, question pour 5 personnes ; « quand l'utiliser » ; note sur l'imparfait | 2 307 vérifications : orthographe -ing et -s, `be`, `have`, `do`, toutes les combinaisons verbe × temps sans trou | ✔ | Pas de passif, de past perfect ni de futur continu |
+| Audio des verbes | 76 formes verbales ajoutées aux enregistrements (655 textes × 2 voix), contrôlées par retranscription | Whisper sur les 152 nouveaux fichiers, 61 corrigés par régénération ; Chromium : « drink » réellement lu | Partiel | 11 formes (US) et 13 (UK) non reconnues par le contrôle ne sont pas livrées ; les phrases conjuguées n'ont pas d'enregistrement : elles sont lues par la voix Claude ou celle du navigateur, et un message s'affiche si aucune voix n'est disponible |

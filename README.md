@@ -56,8 +56,8 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 ## Tests
 
 ```
-npm test       # moteur de correction + audio (Node seul)
-npm run e2e    # lecture audio réelle dans Chromium (Playwright)
+npm test       # moteur de correction + audio + contenu + verbes (Node seul)
+npm run e2e    # lecture audio réelle et rubrique Verbes dans Chromium (Playwright)
 ```
 
 ## Audio

@@ -605,6 +605,7 @@ function viewHome() {
   <section class="band" style="padding-top:0"><div class="wrap grid2">${streakPanel(false)}${goalPanel()}</div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Tes points à travailler</h2><p class="mute" style="margin-top:6px">Les plus fragiles d’abord. Ils reviennent automatiquement dans tes leçons.</p>${skillsBlock()}</div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Carnet d’erreurs</h2><div style="margin-top:12px">${mistakesBlock()}</div></div></section>
+  ${verbsSection()}
   <section class="band" style="padding-top:0"><div class="wrap"><h2>Fiches de grammaire</h2><div class="fiches" style="margin-top:12px">${Object.keys(D.TAGS).map(t => `<button data-act="fiche" data-tag="${t}">${esc(D.TAGS[t].name)}</button>`).join('')}</div></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><details class="settings" ${V.setOpen ? 'open' : ''}><summary>Réglages et sauvegarde</summary><div class="set-grid">
     <div><label for="goal">Objectif quotidien</label><select id="goal">${[20, 40, 80, 150].map(g => `<option value="${g}" ${S.goal === g ? 'selected' : ''}>${g} XP${g === 40 ? ' (conseillé)' : ''}</option>`).join('')}</select></div>
@@ -681,8 +682,48 @@ function audioModal() {
     ${logRows ? `<details><summary>Journal des dernières lectures</summary><ul class="tips small">${logRows}</ul></details>` : ''}
     <div class="row-btns"><button class="btn ghost" data-act="close">Fermer</button></div></div></div>`;
 }
+// ---------- verbes et conjugaison ----------
+const VB = window.Verbs;
+function verbList() {
+  const q = (V.vq || '').trim().toLowerCase(), f = V.vf || 'all';
+  return VB.VERBS.filter(v => (f === 'all' || (f === 'irr') === v.irregular) && (!q || v.base.includes(q) || v.past.includes(q) || v.pp.includes(q) || v.fr.toLowerCase().includes(q) || v.ar.includes(q)));
+}
+function verbButtons() {
+  const l = verbList();
+  return l.length ? l.map(v => `<button data-act="verb" data-v="${v.base}"><b lang="en">${v.base}</b> <span class="small mute">${esc(v.fr.split(/[,;(]/)[0].trim())}</span></button>`).join('') : '<p class="mute">Aucun verbe ne correspond.</p>';
+}
+function verbsSection() {
+  return `<section class="band" style="padding-top:0" id="verbes"><div class="wrap"><h2>Verbes et conjugaison</h2>
+    <p class="mute" style="margin-top:6px">${VB.VERBS.length} verbes courants (vie quotidienne, travail, informatique). Touche un verbe pour voir ses formes et sa conjugaison à tous les temps.</p>
+    <div class="vtools"><input id="vq" type="search" placeholder="Chercher : drink, boire, يشرب…" value="${esc(V.vq || '')}" aria-label="Chercher un verbe" autocomplete="off">
+      <div class="seg" role="group">${[['all', 'Tous'], ['irr', 'Irréguliers'], ['reg', 'Réguliers']].map(([k, n]) => `<button data-act="vfilter" data-v="${k}" aria-pressed="${(V.vf || 'all') === k}">${n}</button>`).join('')}</div></div>
+    <div class="fiches" id="vlist">${verbButtons()}</div></div></section>`;
+}
+const sayable = t => t.replace('he / she / it', 'he');
+function verbModal() {
+  const v = VB.VERBS.find(x => x.base === modal.verb), tid = modal.tense || 'ps';
+  const T = VB.TENSES.find(t => t.id === tid), C = VB.conjugate(v, tid);
+  const forms = [['Base', v.base], ['Prétérit', v.past], ['Participe passé', v.pp]];
+  const row = t => `<li><span lang="en">${esc(t)}</span>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(sayable(t))}" aria-label="Écouter" title="Écouter">${icon('spk')}</button>` : ''}</li>`;
+  return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="vmodal">
+    <h2 id="mt"><span lang="en">to ${esc(v.base)}</span> <span class="chip ${v.irregular ? 'y' : ''}">${v.irregular ? 'irrégulier' : 'régulier'}</span></h2>
+    <p>${wantFr() ? esc(v.fr) : ''}${wantAr() ? arSpan(v.ar) : ''}</p>
+    <table class="forms"><thead><tr><th></th><th>Anglais</th>${wantFr() ? '<th>Se prononce</th>' : ''}${wantAr() ? '<th>النطق</th>' : ''}<th></th></tr></thead><tbody>
+      ${forms.map(([n, f], i) => `<tr><th>${n}</th><td lang="en"><b>${esc(f)}</b></td>${wantFr() ? `<td>${esc(v.pf[i] || '')}</td>` : ''}${wantAr() ? `<td lang="ar" dir="rtl" class="pa">${esc(v.pa[i] || '')}</td>` : ''}<td>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter ${esc(f)}">${icon('spk')}</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>
+    <label for="vtense" class="lbl">Temps</label>
+    <select id="vtense">${VB.TENSES.map(t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${t.name} : ${t.fr}</option>`).join('')}</select>
+    <div class="key"><p class="lbl">Quand l’utiliser</p><p>${ex(T.use)}</p>
+      ${tid === 'pastc' || tid === 'used' || tid === 'past' ? `<p class="small" style="margin-top:8px">${ex("L'imparfait français n'a pas un seul équivalent en anglais : action en cours dans le passé = past continuous (I was working) ; habitude passée = used to (I used to work) ; état ou description = past simple (I was tired, it was cold).")}</p>` : ''}</div>
+    <div class="conj"><div><p class="lbl">Affirmation</p><ul>${C.aff.map(row).join('')}</ul></div>
+      <div><p class="lbl">Négation</p><ul>${C.neg.map(row).join('')}</ul></div>
+      <div><p class="lbl">Question</p><ul>${C.q.map(row).join('')}</ul></div></div>
+    <p class="small mute">Les formes conjuguées n’ont pas d’enregistrement intégré : elles sont lues par la voix Claude ou celle du navigateur.</p>
+    <div class="row-btns"><button class="btn ghost" data-act="close">Fermer</button></div></div></div>`;
+}
 function viewModal() {
   if (!modal) return '';
+  if (modal.type === 'verb') return verbModal();
   if (modal.type === 'audio') return audioModal();
   if (modal.type === 'fiche') {
     const T = D.TAGS[modal.tag];
@@ -753,6 +794,8 @@ document.addEventListener('click', e => {
     case 'audio-test': testEngine(b.dataset.eng); break;
     case 'heard': { S.heard = Object.assign({}, S.heard, { [b.dataset.eng]: b.dataset.v === '1' }); if (b.dataset.v === '1') delete player.broken[b.dataset.eng]; save(); render(); break; }
     case 'fiche': modal = { type: 'fiche', tag: b.dataset.tag }; render(); break;
+    case 'verb': modal = { type: 'verb', verb: b.dataset.v, tense: 'ps' }; render(); break;
+    case 'vfilter': V.vf = b.dataset.v; render(); break;
     case 'close': case 'close-bg': modal = null; render(); break;
     case 'ask-quit': modal = { type: 'confirm', title: 'Quitter la leçon ?', text: 'Les réponses déjà données sont gardées. La série du jour compte quand une leçon est terminée.', yes: 'Quitter', no: 'Continuer la leçon', act: 'quit' }; render(); break;
     case 'quit': quit(); break;
@@ -777,6 +820,7 @@ document.addEventListener('click', e => {
 // Garder le panneau des réglages ouvert quand la page est redessinée.
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('settings')) V.setOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
+  if (e.target.id === 'vq') { V.vq = e.target.value; const l = document.getElementById('vlist'); if (l) l.innerHTML = verbButtons(); return; }
   if (e.target.id === 'say' && cur) {
     cur.typed = e.target.value;
     const c = document.getElementById('check'); if (c) c.disabled = !cur.typed.trim();
@@ -785,6 +829,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); render(); }
   if (e.target.id === 'rate') { S.rate = +e.target.value; save(); }
+  if (e.target.id === 'vtense' && modal && modal.type === 'verb') { modal.tense = e.target.value; render(); }
   if (e.target.id === 'lang') { S.lang = e.target.value; arFailed = false; save(); render(); }
   if (e.target.id === 'accent') { S.accent = e.target.value === 'uk' ? 'uk' : 'us'; save(); }
   if (e.target.id === 'engine') { S.engine = e.target.value; player.reset(); save(); }
