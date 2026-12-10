@@ -2,23 +2,34 @@
    Design system : css/app.css. Contenu des leçons : js/lessons.js. */
 {
 'use strict';
-const E = window.Engine, D = window.DATA;
+const E = window.Engine, D = window.DATA, CD = window.Cards, LX = window.Lexicon, TN = window.Tenses, SC = window.Scenarios, JG = window.Judge;
 const app = document.getElementById('app');
 const KEY = 'anglais-pas-a-pas.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const byId = id => D.ITEMS.find(i => i.id === id) || D.TEST.find(i => i.id === id);
+// Exercices fabriqués à partir des cartes (vocabulaire, verbes, temps) : voir cardItems().
+const XI = {};
+const byId = id => XI[id] || D.ITEMS.find(i => i.id === id) || D.TEST.find(i => i.id === id);
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 const KIND = { build: 'Construis la phrase', tr: 'Traduis en anglais', gap: 'Complète la phrase', fix: 'Corrige l’erreur', listen: 'Écoute et écris', free: 'Situation : à toi de jouer', mcq: 'Choisis la bonne réponse' };
-const WHY = { review: 'Révision', weak: 'Point faible', new: 'Nouveau', free: 'Phrase libre', remed: 'Rattrapage', focus: 'Entraînement ciblé' };
+const WHY = { card: 'Carte', review: 'Révision', weak: 'Point faible', new: 'Nouveau', free: 'Phrase libre', remed: 'Rattrapage', focus: 'Entraînement ciblé' };
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const lvl = n => D.LEVELS[Math.max(0, Math.min(3, n || 0))];
 const PROPER = /\b(i|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mondays|tuesdays|fridays|saturdays|sundays|july|english|french|german|spanish|london|paris|edinburgh|scotland|new york|smith|mrs|ms|anna|paul|martin|lyon|tv)\b/g;
 const cap = s => String(s).replace(PROPER, w => w === 'tv' ? 'TV' : w.replace(/(^|\s)\w/g, c => c.toUpperCase()));
 
 // ---------- état ----------
+const BACKUP = 'anglais-pas-a-pas.backup-v1';
+// Sauvegarde : version 2 (cartes unifiées, js/cards.js). Une sauvegarde v1 est copiée telle quelle sous BACKUP avant d'être convertie.
+function adopt(x) { return CD.migrate(Object.assign(E.blank(), { lessons: {}, cards: {}, scen: {} }, x)); }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(E.blank(), { lessons: {}, rev: {}, fav: {}, vst: {} }, s); } catch (e) { /* stockage indisponible */ }
-  return E.blank();
+  try {
+    const raw = localStorage.getItem(KEY), s = JSON.parse(raw);
+    if (s && (s.v === 1 || s.v === 2) && !CD.validate(s)) {
+      if (s.v === 1) { try { if (!localStorage.getItem(BACKUP)) localStorage.setItem(BACKUP, raw); } catch (e) { /* stockage plein */ } }
+      return adopt(s);
+    }
+  } catch (e) { /* stockage indisponible */ }
+  return adopt({});
 }
 let S = load();
 let V = { view: S.level === null ? 'intro' : 'home' };
@@ -48,13 +59,6 @@ function push() {
     if (again) { again = false; push(); }
   }, 1200);
 }
-function merge(R, L) {
-  const M = Object.assign(E.blank(), JSON.parse(JSON.stringify(R)));
-  for (const [d, x] of Object.entries(L.days || {})) M.days[d] = Math.max(M.days[d] || 0, x);
-  M.sd = Object.assign({}, L.sd || {}, M.sd || {});
-  M.best = Math.max(M.best || 0, L.best || 0);
-  return M;
-}
 async function initSync() {
   if (!window.claude || !window.claude.use) return;
   try {
@@ -66,9 +70,11 @@ async function initSync() {
     const snap = await Promise.race([ref().get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
     if (snap.exists) {
       const R = snap.data();
-      if (R && (R.updated || 0) > (S.updated || 0) && V.view !== 'lesson' && V.view !== 'test') { S = merge(R, S); saveLocal(); planned = null; if (V.view === 'intro' && S.level !== null) V.view = 'home'; render(); }
+      // Deux appareils : on fusionne (js/cards.js, merge) au lieu de remplacer, pour ne rien perdre d'un côté ni de l'autre.
+      const valid = R && !CD.validate(R), busy = V.view === 'lesson' || V.view === 'test' || V.view === 'talk';
+      if (valid && (R.updated || 0) !== (S.updated || 0) && !busy) { S = adopt(CD.merge(R, S)); saveLocal(); planned = null; if (V.view === 'intro' && S.level !== null) V.view = 'home'; render(); }
       remoteReady = true; synced = true;
-      if ((S.updated || 0) > ((R && R.updated) || 0)) push();
+      if (!valid || (R.updated || 0) !== (S.updated || 0) || R.v !== S.v) push();
     } else if (!(snap.metadata && snap.metadata.fromCache)) {
       remoteReady = true;
       if (S.level !== null) push();
@@ -267,13 +273,18 @@ async function doCheck(skip) {
       try { res = await aiCorrect(it, user); } catch (e) { res = E.checkFree(it, user); res.aiFail = e && e.code === 'rate_limited' ? 'Claude est très sollicité : correction simplifiée pour cette fois.' : 'Correction par Claude indisponible : correction simplifiée.'; }
       cur.busy = false;
     } else res = E.checkFree(it, user);
+  } else if (it.spec && it.k === 'tr') {
+    const spec = Object.assign({}, it.spec, { answers: answersFor(it) });
+    if (it.form || !aiOn()) res = specResult(JG.evaluate(spec, user, E), it);
+    else { cur.busy = true; render(); res = specResult(await judgeFree(spec, { task: 'traduire en anglais : ' + it.fr, models: spec.answers, user }), it); cur.busy = false; }
+    if (it.form && res.verdict === 'unknown') { res.verdict = 'grammar'; res.vtitle = 'Ce n’est pas la bonne forme'; }
   } else {
     res = E.check(answersFor(it), it.k === 'gap' ? it.s.replace('___', user) : user, { tag: it.t });
     if (it.k === 'fix' && E.normText(user) === E.normText(it.w)) { res.ok = false; res.unchanged = true; res.errors = [{ tag: it.t, wrong: '', right: '', generic: true, why: 'Tu as laissé la phrase telle quelle : elle contient au moins une erreur. Cherche-la avec le point clé.' }].concat(res.errors.slice(0, 2)); }
   }
   cur.res = res; cur.ok = res.ok; cur.checked = true;
   if (V.view === 'test') { test.ans.push({ id: it.id, l: it.l, t: it.t, ok: res.ok, user, res }); nextTest(); return; }
-  if (!res.ok && sess.remed < 2 && sess.mode !== 'mistakes' && it.k !== 'free') {
+  if (!res.ok && sess.remed < 2 && sess.mode !== 'mistakes' && it.k !== 'free' && !it.card) {
     const sim = E.similar(S, D, it, new Set(sess.list.map(x => x.id)), canAudio());
     if (sim) {
       const lastFree = byId(sess.list[sess.list.length - 1].id).k === 'free' ? 1 : 0;
@@ -292,8 +303,13 @@ function commit() {
   cur.committed = true;
   const it = byId(cur.id), r = cur.res;
   const errTags = (r.errors || []).map(e => e.tag);
-  sess.xp += E.record(S, it, cur.ok, errTags);
-  if (!cur.ok) E.addMistake(S, it, cur.user || '—', cap(r.best || ''), r.errors || []);
+  if (it.card) {
+    // Exercice d'une carte : il fait avancer la carte, pas les statistiques de grammaire. Une phrase non vérifiable ne compte pas.
+    if (r.verdict !== 'unknown' || cur.ok) { CD.record(S, it.card, cur.ok, it.mode); const g = cur.ok ? 5 : 1; S.xp += g; S.days[E.day()] = (S.days[E.day()] || 0) + g; sess.xp += g; }
+  } else {
+    sess.xp += E.record(S, it, cur.ok, errTags);
+    if (!cur.ok) E.addMistake(S, it, cur.user || '—', cap(r.best || ''), r.errors || []);
+  }
   sess.results.push({ id: it.id, ok: cur.ok, errors: (r.errors || []).slice(0, 2) });
   save();
 }
@@ -312,6 +328,7 @@ function finish() {
   const stamped = E.touchStreak(S);
   // Leçon validée à partir de 60 % de bonnes réponses à ses exercices.
   if (sess.course) { const r = lessonRec(sess.course, true), okN = sess.results.filter(x => x.ok).length; r.ex = E.day(); r.score = Math.round(okN / Math.max(1, sess.results.length) * 100); if (r.score >= 60) r.done = r.done || E.day(); r.step = Math.max(r.step || 0, 3); }
+  if (sess.mode === 'tag' && sess.tag && CD.get(S, 'rule:' + sess.tag) && sess.results.length) CD.record(S, 'rule:' + sess.tag, sess.results.filter(x => x.ok).length / sess.results.length >= 0.6, 'a');
   const prog = E.levelProgress(S, D.ITEMS);
   save();
   V = { view: 'done', stamped, levelUp: prog.ready };
@@ -319,9 +336,9 @@ function finish() {
 }
 function quit() {
   if (cur && cur.checked) commit();
-  const back = sess && sess.back, tag = sess && (sess.course || sess.backTag);
+  const back = sess && sess.back, tag = sess && (sess.course || sess.backTag), backV = sess && sess.backV;
   sess = null; cur = null; modal = null; planned = null;
-  V = back === 'course' && tag ? { view: 'course', tag, step: 3 } : { view: back && VIEWS[back] && !NO_NAV.has(back) ? back : 'home' };
+  V = backV && VIEWS[backV.view] ? backV : back === 'course' && tag ? { view: 'course', tag, step: 3 } : { view: back && VIEWS[back] && !NO_NAV.has(back) ? back : 'home' };
   render(true);
 }
 function override() {
@@ -331,7 +348,7 @@ function override() {
     S.extra = S.extra || {};
     S.extra[it.id] = (S.extra[it.id] || []).concat(cur.user).slice(-5);
   }
-  cur.ok = true; cur.res = Object.assign({}, cur.res, { ok: true, errors: [], overridden: true });
+  cur.ok = true; cur.res = Object.assign({}, cur.res, { ok: true, errors: [], overridden: true, verdict: null });
   if (cur.remedQueued) { const k = sess.list.findIndex((x, i) => i > sess.i && x.why === 'remed'); if (k > 0) { sess.list.splice(k, 1); sess.remed--; } cur.remedQueued = false; }
   render();
 }
@@ -431,11 +448,11 @@ function sayCard(en, fr, o = {}) {
   const ar = AR[fr];
   return `<li class="say-card"><p class="en-line" lang="en">${esc(en)}</p>
     ${wantFr() || !ar ? `<p class="tr-fr" lang="fr">${esc(fr)}</p>` : ''}${wantAr() && ar ? `<p class="ar" lang="ar" dir="rtl">${arRich(ar)}</p>` : ''}
-    <div class="say-tools">${spk(en, { noPron: !o.pron })}</div></li>`;
+    <div class="say-tools">${spk(en, { noPron: !o.pron })}</div>${o.rec ? recBox(en) : ''}</li>`;
 }
 function tabBar() {
-  const tab = { verbs: 'practice', pron: 'practice', course: 'path' }[V.view] || V.view;
-  const due = dueIds().length;
+  const tab = { verbs: 'practice', pron: 'practice', vocab: 'practice', tenses: 'practice', scen: 'practice', course: 'path' }[V.view] || V.view;
+  const due = dueIds().length + dueCards().length;
   const items = [['home', 'home', 'Accueil'], ['path', 'path', 'Parcours'], ['practice', 'play', 'Pratiquer'], ['review', 'refresh', 'Réviser'], ['profile', 'user', 'Profil']];
   return `<nav class="nav" aria-label="Navigation principale"><div class="nav-brand"><span class="logo" aria-hidden="true">${icon('cap')}</span><b>Anglais pas à pas</b></div>
     ${items.map(([v, ic, n]) => `<button data-act="go" data-v="${v}" ${tab === v ? 'aria-current="page"' : ''}>${icon(ic)}<span>${n}</span>${v === 'review' && due ? `<i class="dotn" aria-label="${due} à réviser">${due}</i>` : ''}</button>`).join('')}</nav>`;
@@ -510,9 +527,9 @@ function viewTestRes() {
 // ---------- écrans : exercice ----------
 function exerciseBody(it) {
   const checked = cur.checked, res = cur.res;
-  let h = `<div class="ex-meta">${badge(KIND[it.k], 'primary')}${V.view === 'lesson' && cur.why && WHY[cur.why] ? badge(WHY[cur.why], cur.why === 'weak' || cur.why === 'remed' ? 'sun' : '') : ''}${V.view === 'lesson' ? badge(esc(D.TAGS[it.t].name)) : ''}</div>`;
+  let h = `<div class="ex-meta">${badge(KIND[it.k], 'primary')}${V.view === 'lesson' && cur.why && WHY[cur.why] ? badge(WHY[cur.why], cur.why === 'weak' || cur.why === 'remed' ? 'sun' : '') : ''}${V.view === 'lesson' ? badge(esc(it.label || D.TAGS[it.t].name)) : ''}</div>`;
   if (it.k === 'mcq') {
-    h += `<section class="card ex-card"><p class="prompt">${esc(it.q)}</p></section>
+    h += `<section class="card ex-card"><p class="prompt">${esc(it.q)}</p>${it.ctx ? `<p class="gapline" lang="en">${esc(it.ctx)}</p>` : ''}</section>
       <div class="opts" role="group" aria-label="Réponses">${it.o.map((o, i) => `<button data-act="choose" data-i="${i}" aria-pressed="${cur.choice === i}" ${checked ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
   } else if (it.k === 'gap') {
     const right = E.answersOf(it.en)[0];
@@ -531,6 +548,7 @@ function exerciseBody(it) {
   } else {
     h += `<section class="card ex-card"><div class="prompt-bi">${wantFr() || !AR[it.fr] ? `<p class="prompt" lang="fr">${esc(it.fr)}</p>` : ''}${wantAr() && AR[it.fr] ? `<p class="ar prompt-ar" lang="ar" dir="rtl">${arRich(AR[it.fr])}</p>` : ''}</div>`;
     if (it.k === 'fix') h += `<p class="sub">Cette phrase contient une erreur. Corrige-la :</p><p class="wrong-src" lang="en">${esc(it.w)}</p>${pronLine(it.w)}`;
+    if (it.hint) h += `<p class="sub">${esc(it.hint)}</p>`;
     if (it.k === 'free') h += `<p class="sub">Écris une ou deux phrases en anglais. ${aiOn() ? 'Claude corrigera ta phrase, quelle qu’elle soit.' : 'Plusieurs réponses sont possibles.'}</p>`;
     h += '</section>';
     if (it.k === 'build' && !cur.typing) {
@@ -566,7 +584,9 @@ function marked(T, ops, side) {
 function feedback(it) {
   const r = cur.res, ok = cur.ok;
   const title = r.overridden ? 'Réponse acceptée' : ok ? (r.typo ? 'Presque parfait !' : ['Bravo !', 'Exact !', 'Parfait !', 'Bien joué !'][sess.i % 4]) : r.skipped ? 'Voici la réponse' : 'Pas tout à fait';
-  let h = `<section class="fb ${ok ? 'ok' : 'ko'}" role="status"><h2>${icon(ok ? 'check' : 'info')}${title}</h2>`;
+  const vd = r.verdict && r.verdict !== 'correct' && !r.overridden ? r.verdict : '';
+  let h = `<section class="fb ${vd === 'unknown' ? 'unk' : vd === 'register' ? 'warn' : ok ? 'ok' : 'ko'}" role="status"><h2>${icon(ok ? 'check' : 'info')}${vd ? esc(r.vtitle) : title}</h2>`;
+  if (vd === 'unknown') h += `<p>Ta phrase ne ressemble à aucune des réponses que je connais. Elle est peut-être juste : compare-la avec le modèle${aiOn() ? '' : ', puis dis-moi si elle voulait dire la même chose'}.</p>`;
   if (r.aiFail) h += `<p class="small mute">${esc(r.aiFail)}</p>`;
   const ans = r.best || '';
   const line = (label, html, text) => `<div class="fb-line"><p class="lbl">${label}</p><p class="sent" lang="en">${html}</p>${text ? `<div class="say-tools">${spk(text)}</div>` : ''}</div>`;
@@ -578,26 +598,26 @@ function feedback(it) {
   } else if (it.k === 'gap') {
     if (!ok && !r.skipped && cur.user) h += `<p class="pairline" lang="en"><s>${esc(cur.user)}</s> → <em>${esc(E.answersOf(it.en)[0])}</em></p>`;
   } else if (ok) {
-    h += line(it.k === 'listen' ? 'La phrase' : r.ai ? 'Ta phrase' : 'Réponse', esc(r.ai ? cur.user : ans), r.ai ? cur.user : ans);
+    h += line(it.k === 'listen' ? 'La phrase' : r.ai ? 'Ta phrase' : vd === 'alt' || vd === 'register' ? 'Plus naturel' : 'Réponse', esc(r.ai && !vd ? cur.user : ans), r.ai && !vd ? cur.user : ans);
     if (r.better) h += line('Encore plus naturel', esc(r.better), r.better);
   } else {
     h += line('Correction', r.skipped || it.k === 'mcq' ? esc(ans) : marked(r.A, r.ops, 'a') || esc(ans), ans);
     if (r.better) h += line('Encore plus naturel', esc(r.better), r.better);
   }
-  if (it.fr && it.k !== 'free' && it.k !== 'mcq' && it.k !== 'gap') h += `<div class="fb-line"><p class="lbl">Traduction</p><div class="tr-block">${wantFr() || !AR[it.fr] ? `<p class="tr-fr" lang="fr">${esc(it.fr)}</p>` : ''}${wantAr() && AR[it.fr] ? `<p class="ar" lang="ar" dir="rtl">${arRich(AR[it.fr])}</p>` : ''}</div></div>`;
+  if (it.fr && it.k !== 'free' && it.k !== 'mcq' && it.k !== 'gap' && !it.form) h += `<div class="fb-line"><p class="lbl">Traduction</p><div class="tr-block">${wantFr() || !AR[it.fr] ? `<p class="tr-fr" lang="fr">${esc(it.fr)}</p>` : ''}${wantAr() && AR[it.fr] ? `<p class="ar" lang="ar" dir="rtl">${arRich(AR[it.fr])}</p>` : ''}</div></div>`;
   if (r.errors && r.errors.length) {
     h += `<div class="fb-line"><p class="lbl">Pourquoi ?</p><ul class="why">${r.errors.map(e => `<li>${e.wrong || e.right ? `<span class="pair" lang="en">${e.wrong ? `<s>${esc(cap(e.wrong))}</s>` : ''}${e.wrong && e.right ? ' → ' : ''}${e.right ? `<em>${esc(cap(e.right))}</em>` : ''}</span>` : ''}${ex(cap(e.why))}</li>`).join('')}</ul></div>`;
   }
   if (r.minor && r.minor.length) h += r.minor.map(m => `<p class="small">${esc(m)}</p>`).join('');
   if (r.tip) h += `<p>${esc(r.tip)}</p>`;
-  if (it.n) h += `<div class="key"><p class="lbl">${icon('bulb')}${ok ? 'Pourquoi c’est juste' : 'Le point clé'}</p>${ex(it.n)}${LS.LESSONS[it.t] ? `<button class="link" data-act="fiche" data-tag="${it.t}">Revoir la règle : ${esc(D.TAGS[it.t].name)}</button>` : ''}</div>`;
+  if (it.n) h += `<div class="key"><p class="lbl">${icon('bulb')}${ok ? 'Pourquoi c’est juste' : 'Le point clé'}</p>${ex(it.n)}${LS.LESSONS[it.t] && !it.card ? `<button class="link" data-act="fiche" data-tag="${it.t}">Revoir la règle : ${esc(D.TAGS[it.t].name)}</button>` : ''}</div>`;
   if (cur.remedQueued && !ok) h += `<p class="small"><b>On refait un exercice sur ce point juste après.</b></p>`;
   if (cur.more) h += `<div class="ai-box">${esc(cur.more)}</div>`;
   if (cur.busy) h += `<div class="busy"><i></i>Claude réfléchit…</div>`;
   const extra = [];
   if (!ok && !r.skipped && cur.user && it.k !== 'gap' && it.k !== 'mcq') {
     if (aiOn() && it.k !== 'free') extra.push(`<button class="link" data-act="ai-valid">Ma réponse est-elle valable ?</button>`);
-    else if (!aiOn()) extra.push(`<button class="link" data-act="override">Ma réponse était juste</button>`);
+    else if (!aiOn() && !['meaning', 'register'].includes(r.verdict) && !it.form) extra.push(`<button class="link" data-act="override">Ma réponse était juste</button>`);
   }
   if (!ok && aiOn() && !cur.more) extra.push(`<button class="link" data-act="ai-explain">Explique-moi autrement</button>`);
   if (extra.length) h += `<div class="fb-acts">${extra.join('')}</div>`;
@@ -626,16 +646,16 @@ function viewDone() {
   const course = sess.course;
   return `<div class="screen narrow done">
     <section class="card hero-card center"><div class="medal ${ok === n ? 'gold' : ''}" aria-hidden="true">${icon(ok === n ? 'star' : 'check')}</div>
-      <p class="eyebrow">${course ? 'Exercices de la leçon terminés' : 'Séance terminée'}</p>
+      <p class="eyebrow">${course ? 'Exercices de la leçon terminés' : sess.mode === 'cards' ? 'Entraînement terminé' : 'Séance terminée'}</p>
       <h1>${ok === n ? 'Sans faute, bravo !' : ok >= n * 0.7 ? 'Belle séance !' : 'Terminé. C’est comme ça qu’on progresse.'}</h1>
       <div class="stats4"><div class="stat"><b>${ok} / ${n}</b><small>réponses justes</small></div><div class="stat"><b>+${sess.xp}</b><small>XP</small></div><div class="stat"><b>${st}</b><small>jour${st > 1 ? 's' : ''} de suite</small></div><div class="stat"><b>${Math.round(P.value * 100)} %</b><small>vers ${L < 3 ? lvl(L + 1).code : 'B1+'}</small></div></div>
       ${weekStrip(V.stamped)}</section>
     ${V.levelUp ? `<section class="card tint-sun"><h2>Tu es prêt(e) pour le niveau ${lvl(L + 1).code} !</h2><p>Plus de 80 % de réussite sur tes derniers exercices de niveau ${lvl(L).code}.</p><div class="row-btns"><button class="btn cta" data-act="level-up">Passer en ${lvl(L + 1).code}</button><button class="btn ghost" data-act="dismiss-up">Rester encore en ${lvl(L).code}</button></div></section>` : ''}
-    <section class="card"><h2>À retenir</h2>${keep.length ? `<ul class="why">${keep.map(t => `<li><b>${esc(D.TAGS[t].name)}</b>${ex(cap(byTag[t][0].why))}<button class="link" data-act="fiche" data-tag="${t}">Revoir la règle</button></li>`).join('')}</ul>` : '<p class="mute">Aucune erreur sur cette séance.</p>'}</section>
+    <section class="card"><h2>À retenir</h2>${keep.length ? `<ul class="why">${keep.map(t => `<li><b>${esc(D.TAGS[t].name)}</b>${ex(cap(byTag[t][0].why))}<button class="link" data-act="fiche" data-tag="${t}">Revoir la règle</button></li>`).join('')}</ul>` : (() => { const g = [...new Set(sess.results.filter(r => !r.ok).flatMap(r => r.errors).filter(e => e.generic && e.why).map(e => e.why))].slice(0, 3); return g.length ? `<ul class="why">${g.map(w => `<li>${ex(cap(w))}</li>`).join('')}</ul>` : ok === n ? '<p class="mute">Aucune erreur sur cette séance.</p>' : '<p class="mute">Les phrases ratées reviendront dans tes révisions.</p>'; })()}</section>
     <section class="card tint-indigo"><p class="eyebrow">Et maintenant ?</p>
       ${course ? `<h2>${lessonState(course).status === 'done' ? 'Leçon validée. Termine par la synthèse' : 'Leçon pas encore validée'}</h2>${lessonState(course).status === 'done' ? '' : '<p>Il faut au moins 60 % de bonnes réponses pour valider la leçon. Relis la synthèse, puis refais les exercices.</p>'}<p class="mute">${esc(D.TAGS[course].name)} : ce qu’il faut retenir, en trois lignes.</p><div class="stack-s"><button class="btn cta big block" data-act="course" data-tag="${course}" data-step="4">Voir la synthèse ${icon('next')}</button><button class="btn ghost block" data-act="go" data-v="home">Retour à l’accueil</button></div>`
       : `${nx ? `<h2>Prochaine leçon : ${esc(D.TAGS[nx.tag].name)}</h2><p class="mute">${rich(LS.LESSONS[nx.tag].goal[0])}</p>` : '<h2>Toutes les leçons sont terminées</h2>'}
-        <div class="stack-s">${nx ? `<button class="btn cta big block" data-act="course" data-tag="${nx.tag}">${lessonState(nx.tag).status === 'new' ? 'Commencer cette leçon' : 'Continuer cette leçon'} ${icon('next')}</button>` : ''}<button class="btn soft block" data-act="lesson-again">Encore une séance</button><button class="btn ghost block" data-act="go" data-v="home">Retour à l’accueil</button></div>`}</section></div>`;
+        <div class="stack-s">${nx ? `<button class="btn cta big block" data-act="course" data-tag="${nx.tag}">${lessonState(nx.tag).status === 'new' ? 'Commencer cette leçon' : 'Continuer cette leçon'} ${icon('next')}</button>` : ''}${sess.mode === 'cards' ? `<button class="btn primary block" data-act="quit">Retour</button>` : '<button class="btn soft block" data-act="lesson-again">Encore une séance</button>'}<button class="btn ghost block" data-act="go" data-v="home">Retour à l’accueil</button></div>`}</section></div>`;
 }
 
 // ---------- écrans : accueil ----------
@@ -661,7 +681,7 @@ function todayCard() {
 }
 function viewHome() {
   const L = S.level || 0, P = E.levelProgress(S, D.ITEMS), [h1, sub] = greeting();
-  const st = E.streakNow(S), today = S.days[E.day()] || 0, g = S.goal || 40, due = dueIds().length, weak = E.weakTags(S, D.TAGS, L, 3);
+  const st = E.streakNow(S), today = S.days[E.day()] || 0, g = S.goal || 40, due = dueIds().length, dc = dueCards().length, weak = E.weakTags(S, D.TAGS, L, 3);
   const lv = ALL_LESSONS.filter(x => x.level === L), lvDone = lv.filter(x => lessonState(x.tag).status === 'done').length;
   const sc = (act, attrs, ic, name, hint, tint) => `<button class="short ${tint}" data-act="${act}" ${attrs}><span class="ico">${icon(ic)}</span><b>${name}</b><small>${hint}</small></button>`;
   return `<div class="screen home">
@@ -672,13 +692,13 @@ function viewHome() {
       <span class="grow"><b>Mon parcours : ${lvl(L).code} ${L < 3 ? '→ ' + lvl(L + 1).code : ''}</b>${bar(P.value * 100, 'ok', 'Progression vers le niveau suivant')}<small class="mute">${lvDone} leçon${lvDone > 1 ? 's' : ''} terminée${lvDone > 1 ? 's' : ''} sur ${lv.length} à ce niveau</small></span>
       ${badge(Math.round(P.value * 100) + ' %', 'ok')}</button>
     <div class="shorts">
-      ${sc('go', 'data-v="path"', 'book', 'Grammaire', `${ALL_LESSONS.length} leçons`, 'tint-sky')}
+      ${sc('go', 'data-v="vocab"', 'word', 'Vocabulaire', `${LX.ENTRIES.length} mots en situation`, 'tint-peach')}
       ${sc('go', 'data-v="verbs"', 'abc', 'Verbes', `${VB.VERBS.length} verbes`, 'tint-mint')}
-      ${sc('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter et répéter', 'tint-indigo')}
-      ${sc('lesson', '', 'bolt', 'Séance libre', 'Adaptée à tes erreurs', 'tint-peach')}
+      ${sc('go', 'data-v="scen"', 'chat', 'Conversations', 'Travail, restaurant, gare', 'tint-sky')}
+      ${sc('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter et s’enregistrer', 'tint-indigo')}
     </div>
     <button class="card review-mini" data-act="go" data-v="review"><span class="ico">${icon('refresh')}</span>
-      <span class="grow"><small class="mute">À réviser aujourd’hui</small><b>${due ? plural(due, 'phrase') : 'Rien à réviser pour l’instant'}</b>${weak.length ? `<small class="mute">Point fragile : ${esc(D.TAGS[weak[0]].name)}</small>` : ''}</span>${icon('chev')}</button>
+      <span class="grow"><small class="mute">À réviser aujourd’hui</small><b>${due || dc ? [due ? plural(due, 'phrase') : '', dc ? plural(dc, 'carte') : ''].filter(Boolean).join(' et ') : 'Rien à réviser pour l’instant'}</b>${weak.length ? `<small class="mute">Point fragile : ${esc(D.TAGS[weak[0]].name)}</small>` : ''}</span>${icon('chev')}</button>
     <section class="card motiv"><div class="motiv-top"><div><b>Cette semaine</b><p class="small mute">${S.lastDay === E.day() ? 'Série validée aujourd’hui.' : st ? 'Une séance aujourd’hui garde ta série.' : 'Termine une séance pour lancer ta série.'}</p></div><span class="xp">${icon('star')}<b>${today}</b> / ${g} XP</span></div>
       ${weekStrip(false)}${bar(Math.min(100, today / g * 100), 'sun', 'Objectif du jour')}</section>
   </div>`;
@@ -730,7 +750,7 @@ function viewCourse() {
   } else if (step === 2) {
     body = `<p class="hint">Écoute, puis répète à voix haute. Les lettres françaises et arabes donnent une idée du son : l’écoute reste la référence.</p>
       <ul class="say-list">${T.ex.map(([en, fr]) => sayCard(en, fr, { pron: true })).join('')}</ul>
-      <p class="note-box">${icon('mic')}<span>Le micro n’est pas accessible dans cette page : aucune note de prononciation n’est donc affichée. Répète après la voix, puis réécoute en vitesse lente pour comparer.</span></p>`;
+      <p class="note-box">${icon('mic')}<span>Répète après la voix, puis réécoute en vitesse lente pour comparer. Pour t’enregistrer et te réécouter : Pratiquer → Prononciation. L’appli n’affiche aucune note de prononciation.</span></p>`;
   } else if (step === 3) {
     const n = lessonSize(tag), ts = S.tags[tag], [lab, kind] = tagStatus(ts && ts.n ? ts.s : null);
     body = `<section class="card center train"><span class="ico big">${icon('edit')}</span><h2>${plural(n, 'exercice')} sur ce point</h2><p class="mute">Du plus simple au plus libre, environ ${Math.round(n * 0.8)} minutes. Chaque erreur est expliquée.</p>
@@ -738,7 +758,7 @@ function viewCourse() {
         <button class="btn cta big" data-act="train" data-tag="${tag}" data-course="1">${icon('play')} ${rec.ex ? 'Refaire les exercices' : 'Commencer les exercices'}</button>
         ${rec.ex ? `<p class="small ${st.status === 'done' ? 'ok-t' : 'mute'}">${st.status === 'done' ? icon('check') : ''}Exercices faits le ${rec.ex.split('-').reverse().join('/')}${rec.score != null ? ` : ${rec.score} % de bonnes réponses` : ''}${st.status === 'done' ? '' : ' (60 % pour valider)'}</p>` : ''}</section>`;
   } else {
-    const inRev = S.rev && S.rev[tag];
+    const rc = CD.get(S, 'rule:' + tag), inRev = !!(rc && rc.due);
     body = `<section class="card keep"><p class="eyebrow">${icon('star')}À retenir</p>${biBlock(Lz.keep[0], Lz.keep[1], 'keep-text')}</section>
       <section class="card"><ul class="mini-list">${Lz.rules.slice(0, 3).map(r => `<li lang="fr">${rich(r[0])}</li>`).join('')}</ul></section>
       <div class="stack-s"><button class="btn ${inRev ? 'soft' : 'primary'} block" data-act="rev-toggle" data-tag="${tag}" aria-pressed="${!!inRev}">${icon('refresh')} ${inRev ? 'Dans tes révisions (retirer)' : 'Ajouter à mes révisions'}</button>
@@ -763,7 +783,10 @@ function viewPractice() {
       <button class="btn primary big" data-act="lesson">${icon('play')} ${S.ll === E.day() ? 'Encore une séance' : 'Commencer la séance'}</button></section>
     <div class="list">${row('go', 'data-v="path"', 'book', 'Grammaire', `${ALL_LESSONS.length} leçons en 5 étapes, de A0 à B1`, 'tint-sky')}
       ${row('go', 'data-v="verbs"', 'abc', 'Verbes et conjugaison', `${VB.VERBS.length} verbes, 10 temps, formes irrégulières`, 'tint-mint')}
-      ${row('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter, ralentir, répéter mot par mot', 'tint-indigo')}
+      ${row('go', 'data-v="vocab"', 'word', 'Vocabulaire en contexte', `${LX.ENTRIES.length} mots et expressions du quotidien et du travail`, 'tint-peach')}
+      ${row('go', 'data-v="tenses"', 'time', 'Comprendre les temps', 'Quel temps choisir, dans quelle situation', 'tint-indigo')}
+      ${row('go', 'data-v="scen"', 'chat', 'Conversations', `${SC.LIST.length} situations : travail, restaurant, gare`, 'tint-sky')}
+      ${row('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter, ralentir, s’enregistrer, comparer', 'tint-indigo')}
       ${S.mistakes.length ? row('mistakes', '', 'refresh', 'Refaire mes erreurs', `${plural(new Set(S.mistakes.map(m => m.id)).size, 'phrase')} dans ton carnet`, 'tint-peach') : ''}</div>
     <p class="small mute foot">${D.ITEMS.length} exercices · ${aiOn() ? 'Phrases libres corrigées par Claude.' : 'Phrases libres vérifiées de façon simplifiée (Claude indisponible ici).'} ${canAudio() ? '' : 'Aucune voix disponible : les exercices d’écoute sont désactivés.'}</p></div>`;
 }
@@ -772,14 +795,13 @@ function viewPron() {
   return `<div class="screen narrow">${pageHead('Prononciation', 'Écoute, ralentis, répète.', 'practice')}
     <div class="field"><label class="lbl" for="ptag">Phrases de la leçon</label><select id="ptag">${ALL_LESSONS.map(x => `<option value="${x.tag}" ${x.tag === tag ? 'selected' : ''}>${lvl(x.level).code} · ${esc(D.TAGS[x.tag].name)}</option>`).join('')}</select></div>
     ${canAudio() ? '' : `<p class="note-box ko">${icon('info')}<span>Aucune voix n’est disponible ici. Ouvre Profil → Réglages → « Tester le son ».</span></p>`}
-    <ul class="say-list">${T.ex.map(([en, fr]) => sayCard(en, fr, { pron: true })).join('')}</ul>
-    <p class="note-box">${icon('mic')}<span><b>Répéter à voix haute.</b> Le micro n’est pas accessible dans cette page, donc l’appli n’affiche aucune note de prononciation : elle ne peut pas t’évaluer honnêtement. Touche « mots » pour entendre chaque mot séparément.</span></p>
+    <ul class="say-list">${T.ex.map(([en, fr]) => sayCard(en, fr, { pron: true, rec: true })).join('')}</ul>
+    <p class="note-box">${icon('mic')}<span><b>Écoute, enregistre-toi, compare.</b> ${REC.support() ? esc(window.Recorder.MSG[REC.support()]) + ' Répète à voix haute après le modèle.' : 'Ton enregistrement reste sur cet appareil et n’est envoyé nulle part.'} L’appli n’affiche aucune note de prononciation : elle ne sait pas l’évaluer honnêtement.</span></p>
     <button class="btn soft block" data-act="audio-diag">${icon('spk')} Tester le son</button></div>`;
 }
 const VB = window.Verbs;
-const VST = { '': 'À apprendre', doing: 'En cours', known: 'Appris' };
-const isFav = b => !!(S.fav && S.fav['v:' + b]);
-const vstat = b => (S.vst && S.vst[b]) || '';
+const isFav = b => CD.isFav(S, 'verb:' + b);
+const vstat = b => CD.status(S, 'verb:' + b);
 function verbList() {
   const q = (V.vq || '').trim().toLowerCase(), f = V.vf || 'all';
   return VB.VERBS.filter(v => (f === 'all' || (f === 'fav' ? isFav(v.base) : (f === 'irr') === v.irregular)) && (!q || v.base.includes(q) || v.past.includes(q) || v.pp.includes(q) || v.fr.toLowerCase().includes(q) || v.ar.includes(q)));
@@ -788,12 +810,11 @@ function verbButtons() {
   const l = verbList();
   return l.length ? l.map(v => `<li class="vrow"><button class="vmain" data-act="verb" data-v="${v.base}"><span class="grow"><b lang="en">${v.base}</b><small lang="en">${esc(v.past)} · ${esc(v.pp)}</small></span>
       <span class="vtr">${wantFr() ? `<small lang="fr">${esc(v.fr.split(/[,;(]/)[0].trim())}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(v.ar.split(/[،,]/)[0].trim())}</small>` : ''}</span>
-      ${vstat(v.base) ? badge(VST[vstat(v.base)], vstat(v.base) === 'known' ? 'ok' : 'info') : ''}</button>
-      <button class="icon-btn star ${isFav(v.base) ? 'on' : ''}" data-act="fav" data-k="v:${v.base}" aria-pressed="${isFav(v.base)}" aria-label="${isFav(v.base) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${v.base}">${icon('star')}</button></li>`).join('')
+      ${stBadge('verb:' + v.base)}</button>${favBtn('verb:' + v.base, v.base)}</li>`).join('')
     : `<li class="empty mute">${V.vf === 'fav' ? 'Aucun favori pour l’instant : touche l’étoile d’un verbe.' : 'Aucun verbe ne correspond.'}</li>`;
 }
 function viewVerbs() {
-  const known = VB.VERBS.filter(v => vstat(v.base) === 'known').length;
+  const known = VB.VERBS.filter(v => ['known', 'master'].includes(vstat(v.base))).length;
   return `<div class="screen narrow">${pageHead('Verbes', `${VB.VERBS.length} verbes courants · ${known} marqué${known > 1 ? 's' : ''} « appris »`, 'practice')}
     <div class="vtools"><input id="vq" type="search" placeholder="Chercher : drink, boire, يشرب…" value="${esc(V.vq || '')}" aria-label="Chercher un verbe" autocomplete="off">
       <div class="seg" role="group">${[['all', 'Tous'], ['irr', 'Irréguliers'], ['reg', 'Réguliers'], ['fav', 'Favoris']].map(([k, n]) => `<button data-act="vfilter" data-v="${k}" aria-pressed="${(V.vf || 'all') === k}">${n}</button>`).join('')}</div></div>
@@ -807,12 +828,12 @@ function verbModal() {
   const row = t => `<li><span lang="en">${esc(t)}</span>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(sayable(t))}" aria-label="Écouter" title="Écouter">${icon('spk')}</button>` : ''}</li>`;
   return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="vmodal sheet">
     <header class="sheet-head"><div class="grow"><h2 id="mt"><span lang="en">to ${esc(v.base)}</span></h2><p>${badge(v.irregular ? 'irrégulier' : 'régulier', v.irregular ? 'sun' : '')}</p></div>
-      <button class="icon-btn star ${isFav(v.base) ? 'on' : ''}" data-act="fav" data-k="v:${v.base}" aria-pressed="${isFav(v.base)}" aria-label="Favori">${icon('star')}</button><button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
+      ${favBtn('verb:' + v.base, v.base)}<button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
     <div class="tr-block">${wantFr() ? `<p class="tr-fr" lang="fr">${esc(v.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${esc(v.ar)}</p>` : ''}</div>
     <table class="forms"><thead><tr><th></th><th>Anglais</th>${wantFr() ? '<th>Se prononce</th>' : ''}${wantAr() ? '<th>النطق</th>' : ''}<th></th></tr></thead><tbody>
       ${forms.map(([n, f], i) => `<tr><th>${n}</th><td lang="en"><b>${esc(f)}</b></td>${wantFr() ? `<td>${esc(v.pf[i] || '')}</td>` : ''}${wantAr() ? `<td lang="ar" dir="rtl" class="pa">${esc(v.pa[i] || '')}</td>` : ''}<td>${canAudio() ? `<span class="aud"><button class="spk" data-act="say" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter ${esc(f)}">${icon('spk')}</button><button class="spk txt" data-act="say-slow" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter lentement ${esc(f)}">lent</button></span>` : ''}</td></tr>`).join('')}
     </tbody></table>
-    <div><p class="lbl">Où j’en suis avec ce verbe</p><div class="seg" role="group">${Object.entries(VST).map(([k, n]) => `<button data-act="vstat" data-v="${k}" data-b="${v.base}" aria-pressed="${vstat(v.base) === k}">${n}</button>`).join('')}</div></div>
+    ${statusPick('verb:' + v.base, 'Où j’en suis avec ce verbe')}${verbUses(v)}
     <div class="field"><label for="vtense" class="lbl">Temps</label><select id="vtense">${VB.TENSES.map(t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${t.name} : ${t.fr}</option>`).join('')}</select></div>
     <div class="key"><p class="lbl">${icon('bulb')}Quand l’utiliser</p>${ex(T.use)}
       ${tid === 'pastc' || tid === 'used' || tid === 'past' ? `<div class="small">${ex("L'imparfait français n'a pas un seul équivalent en anglais : action en cours dans le passé = past continuous (I was working) ; habitude passée = used to (I used to work) ; état ou description = past simple (I was tired, it was cold).")}</div>` : ''}</div>
@@ -824,17 +845,21 @@ function verbModal() {
 
 // ---------- écrans : réviser ----------
 function viewReview() {
-  const due = dueIds().length, L = S.level || 0, weak = E.weakTags(S, D.TAGS, L, 6), rev = Object.keys(S.rev || {}).filter(t => D.TAGS[t]);
-  const favs = VB.VERBS.filter(v => isFav(v.base));
+  const due = dueIds().length, L = S.level || 0, weak = E.weakTags(S, D.TAGS, L, 6), dc = dueCards();
+  const favs = CD.favs(S).map(id => [id, cardInfo(id)]).filter(x => x[1]);
+  const all = Object.keys(S.cards || {}).filter(id => cardInfo(id)), count = st => all.filter(id => CD.status(S, id) === st).length;
+  const cardRow = id => { const i = cardInfo(id), c = CD.get(S, id); return `<li class="card rowcard"><button class="grow as-link" data-act="${i.act}" data-v="${esc(i.v)}" data-tag="${esc(i.v)}"><small class="mute">${i.type}${c.fav ? ' · favori' : ''}</small><b ${i.en ? 'lang="en"' : ''}>${esc(i.title)}</b><small class="mute">${esc(i.sub)}</small></button>${stBadge(id)}
+    <div class="row-btns"><button class="btn ghost" data-act="card-snooze" data-k="${esc(id)}" data-d="3">Dans 3 jours</button><button class="btn primary" data-act="card-train" data-k="${esc(id)}" data-m="auto">Réviser</button></div></li>`; };
   const mist = new Set(S.mistakes.map(m => m.id)).size;
   return `<div class="screen">${pageHead('Réviser', 'Ce que tu as appris, et ce qui doit revenir aujourd’hui.')}
-    <div class="stats3"><div class="stat tint-peach"><b>${due}</b><small>à réviser aujourd’hui</small></div><div class="stat tint-ko"><b>${weak.length}</b><small>notion${weak.length > 1 ? 's' : ''} fragile${weak.length > 1 ? 's' : ''}</small></div><div class="stat tint-mint"><b>${masteredCount()}</b><small>phrases maîtrisées</small></div></div>
+    <div class="stats3"><div class="stat tint-peach"><b>${due + dc.length}</b><small>à réviser aujourd’hui</small></div><div class="stat tint-ko"><b>${weak.length}</b><small>notion${weak.length > 1 ? 's' : ''} fragile${weak.length > 1 ? 's' : ''}</small></div><div class="stat tint-mint"><b>${masteredCount()}</b><small>phrases maîtrisées</small></div></div>
     <section class="card tint-indigo"><p class="eyebrow">${icon('refresh')}Répétition espacée</p><h2>${due ? `${plural(due, 'phrase')} à revoir aujourd’hui` : 'Aucune phrase à revoir aujourd’hui'}</h2>
       <p class="mute">${due ? 'Chaque phrase revient au bon moment : 1, 2, 4, 8 puis 16 jours après une bonne réponse.' : Object.keys(S.items).length ? 'Les prochaines révisions arriveront dans les jours qui viennent.' : 'Les phrases que tu travailles viendront ici quand il sera temps de les revoir.'}</p>
       ${due ? `<button class="btn primary big" data-act="review-go">${icon('play')} Lancer la révision</button>` : ''}</section>
     <section><h2>Notions à retravailler</h2>${weak.length ? `<ul class="list">${weak.map(t => { const ts = S.tags[t], [lab, kind] = tagStatus(ts.s); return `<li class="card rowcard"><span class="grow"><b>${esc(D.TAGS[t].name)}</b><small class="mute">${plural(ts.ko, 'erreur')} sur ${plural(ts.n, 'réponse')}</small>${bar(Math.max(6, ts.s * 100), kind)}</span>${badge(lab, kind)}<div class="row-btns"><button class="btn soft" data-act="fiche" data-tag="${t}">Règle</button><button class="btn primary" data-act="train" data-tag="${t}">S’entraîner</button></div></li>`; }).join('')}</ul>` : `<p class="mute">Aucune notion fragile repérée pour l’instant. Elles apparaissent ici dès que tu te trompes plusieurs fois sur le même point.</p>`}</section>
-    ${rev.length ? `<section><h2>Leçons que tu veux revoir</h2><div class="chips-wrap">${rev.map(t => `<button class="chip-btn" data-act="course" data-tag="${t}">${esc(D.TAGS[t].name)}</button>`).join('')}</div></section>` : ''}
-    ${favs.length ? `<section><h2>Verbes favoris</h2><div class="chips-wrap">${favs.map(v => `<button class="chip-btn" data-act="verb" data-v="${v.base}" lang="en">${v.base}</button>`).join('')}</div></section>` : ''}
+    <section><h2>Mots, verbes et règles à revoir</h2>${dc.length ? `<ul class="list" id="due-cards">${dc.slice(0, 8).map(cardRow).join('')}</ul>${dc.length > 1 ? `<button class="btn primary" data-act="cards-go">${icon('play')} Tout réviser (${Math.min(10, dc.length)})</button>` : ''}` : `<p class="mute">Rien à revoir ici pour l’instant. Ajoute un mot, un verbe, une règle ou un point de grammaire avec « À réviser » : il reviendra aujourd’hui, puis 1, 2, 4, 8 et 16 jours après chaque bonne réponse.</p>`}
+      ${all.length ? `<p class="small mute">${plural(all.length, 'carte')} suivie${all.length > 1 ? 's' : ''} : ${['doing', 'hard', 'known', 'master'].map(k => `${count(k)} ${CD.STATUS[k].toLowerCase()}`).join(' · ')}</p>` : ''}</section>
+    <section><h2>${icon('star', 'icon star-t')} Mes favoris</h2>${favs.length ? `<div class="chips-wrap" id="favs">${favs.map(([id, i]) => `<button class="chip-btn" data-act="${i.act}" data-v="${esc(i.v)}" data-tag="${esc(i.v)}" ${i.en ? 'lang="en"' : ''}>${esc(i.title)}</button>`).join('')}</div><p class="small mute">Un favori n’est pas forcément su : son statut d’apprentissage reste à part.</p>` : `<p class="mute">Touche l’étoile d’un mot, d’un verbe ou d’un point de grammaire pour le retrouver ici.</p>`}</section>
     <section><h2>Carnet d’erreurs</h2>${S.mistakes.length ? `<div class="notes">${S.mistakes.slice(0, 6).map(m => `<div class="note"><span class="small mute">${esc((D.TAGS[m.tag] || {}).name || '')}</span><div lang="en"><s>${esc(m.user)}</s></div><div class="r" lang="en">${esc(m.right)}</div><p class="small">${esc(m.why)}</p></div>`).join('')}</div>
       <button class="btn soft" data-act="mistakes">${icon('refresh')} Refaire mes ${mist > 1 ? mist + ' ' : ''}erreurs</button>` : `<p class="mute">Rien pour l’instant. Chaque erreur viendra s’écrire ici, avec sa correction et son explication.</p>`}</section></div>`;
 }
@@ -843,7 +868,7 @@ function viewReview() {
 function viewProfile() {
   const L = S.level || 0, P = E.levelProgress(S, D.ITEMS), st = E.streakNow(S), acc = recentAcc(), active = Object.keys(S.sd || {}).length;
   const doneL = ALL_LESSONS.filter(x => lessonState(x.tag).status === 'done').length, today = S.days[E.day()] || 0, g = S.goal || 40;
-  const okN = Object.values(S.items).reduce((a, x) => a + x.ok, 0), knownV = VB.VERBS.filter(v => vstat(v.base) === 'known').length;
+  const okN = Object.values(S.items).reduce((a, x) => a + x.ok, 0), knownV = VB.VERBS.filter(v => ['known', 'master'].includes(vstat(v.base))).length;
   const seen = Object.keys(D.TAGS).filter(t => S.tags[t] && S.tags[t].n >= 2);
   const strong = seen.filter(t => S.tags[t].s >= 0.7).sort((a, b) => S.tags[b].s - S.tags[a].s).slice(0, 4);
   const weak = seen.filter(t => S.tags[t].s < 0.62).sort((a, b) => S.tags[a].s - S.tags[b].s).slice(0, 4);
@@ -856,6 +881,10 @@ function viewProfile() {
     <section class="card"><div class="motiv-top"><div><h2>${icon('flame', 'icon flame')} ${plural(st, 'jour')} de suite</h2><p class="small mute">Record : ${plural(S.best, 'jour')} · ${plural(active, 'jour')} d’entraînement au total · ${okN} réponse${okN > 1 ? 's' : ''} juste${okN > 1 ? 's' : ''}</p></div><span class="xp">${icon('star')}<b>${today}</b> / ${g} XP</span></div>
       ${weekStrip(false)}${bar(Math.min(100, today / g * 100), 'sun', 'Objectif du jour')}
       <details class="more"><summary>Voir les 5 dernières semaines</summary>${calendar()}</details></section>
+    ${(() => { const [act, attrs, t, why] = nextBest(); return `<section class="card tint-mint next-best"><p class="eyebrow">${icon('target')}Ta prochaine action utile</p><h2>${esc(t)}</h2><p class="mute">${esc(why)}</p><button class="btn primary" data-act="${act}" ${attrs}>${icon('play')} C’est parti</button></section>`; })()}
+    <section class="card"><h2>Ce que tu pratiques</h2><ul class="skills">${skills().map(([n, p, d]) => `<li><div class="row"><span class="grow">${n}</span><b>${p == null ? '–' : p + ' %'}</b></div>${p == null ? '' : bar(p, p >= 70 ? 'ok' : p >= 45 ? '' : 'ko')}<small class="mute">${p == null ? 'Pas encore de réponse' : d}</small></li>`).join('')}
+      <li><div class="row"><span class="grow">Prononciation</span><b>–</b></div><small class="mute">Non mesurée : l’appli ne sait pas noter ta voix. Tu peux t’enregistrer et te comparer au modèle.</small></li></ul>
+      <p class="small mute">Niveau ${lvl(L).code} : niveau indicatif du parcours, pas une certification.</p></section>
     <div class="grid-2"><section class="card"><h2>Points forts</h2>${strong.length ? `<ul class="skill-list ok">${strong.map(skill).join('')}</ul>` : '<p class="mute small">Ils apparaîtront après quelques séances.</p>'}</section>
       <section class="card"><h2>À travailler</h2>${weak.length ? `<ul class="skill-list ko">${weak.map(skill).join('')}</ul><button class="link" data-act="go" data-v="review">Ouvrir mes révisions</button>` : '<p class="mute small">Rien de fragile pour l’instant.</p>'}</section></div>
     <p class="small mute">Les pourcentages par notion sont une moyenne glissante de tes réponses : chaque bonne réponse la fait monter, chaque erreur la fait baisser.</p>
@@ -872,6 +901,317 @@ function viewProfile() {
       <div class="field wide"><p class="lbl">Sauvegarde</p><p class="small mute">${db ? (synced ? 'Ta progression est enregistrée dans ce navigateur et synchronisée avec ton compte.' : 'Ta progression est enregistrée dans ce navigateur ; synchronisation avec ton compte en cours.') : 'Ta progression est enregistrée dans ce navigateur. Copie-la pour la transférer sur un autre appareil.'}</p>
         <div class="row-btns"><button class="btn soft" data-act="export">Copier ma progression</button><button class="btn soft" data-act="import">Importer</button><button class="btn ghost danger" data-act="ask-reset">Tout effacer</button></div></div>
     </div></details></div>`;
+}
+
+// ---------- cartes : favori, statut, exercices ----------
+const ST_KIND = { new: '', doing: 'info', hard: 'ko', known: 'ok', review: 'sun', master: 'ok' };
+const stBadge = id => { const st = CD.status(S, id); return st === 'new' ? '' : badge(CD.STATUS[st], ST_KIND[st]); };
+const favBtn = (id, name) => { const on = CD.isFav(S, id); return `<button class="icon-btn star ${on ? 'on' : ''}" data-act="fav" data-k="${esc(id)}" aria-pressed="${on}" aria-label="${on ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(name || '')}">${icon('star')}</button>`; };
+// Statut choisi à la main. Le favori est à part : il ne change jamais le statut, et inversement.
+function statusPick(id, label) {
+  const c = CD.get(S, id), st = CD.status(S, id), manual = (c && c.st) || '';
+  const opts = [['doing', 'En cours'], ['hard', 'Difficile'], ['known', 'Appris'], ['review', 'À réviser']];
+  return `<div class="st-pick"><p class="lbl">${esc(label || 'Où j’en suis')} : <b>${CD.STATUS[st]}</b>${c && c.n ? ` <span class="mute">· ${c.ok} juste${c.ok > 1 ? 's' : ''} sur ${c.n}</span>` : ''}</p>
+    <div class="seg" role="group">${opts.map(([k, n]) => `<button data-act="cstat" data-k="${esc(id)}" data-v="${manual === k ? '' : k}" aria-pressed="${manual === k}">${n}</button>`).join('')}</div>
+    ${st === 'master' ? '<p class="small mute">« Maîtrisé » vient de tes réponses : cinq révisions réussies de suite.</p>' : ''}</div>`;
+}
+const hash = t => { let h = 7; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// Fabrique les exercices d'une carte. m : 'p' reconnaître, 'a' produire, 'both' les deux, 'auto' selon l'avancement.
+function cardItems(id, m = 'auto') {
+  const cut = id.indexOf(':'), type = id.slice(0, cut), key = id.slice(cut + 1), c = CD.get(S, id), out = [];
+  const add = o => { XI[o.id] = o; out.push(o.id); };
+  if (m === 'auto') m = type === 'lex' ? (c && c.pn ? 'a' : 'p') : type === 'tense' ? 'a' : 'both';
+  if (type === 'lex') {
+    const s = LX.sense(key); if (!s) return out;
+    AR[s.ex[1]] = AR[s.ex[1]] || s.ex[2];
+    if (m !== 'a') {
+      const others = LX.SENSES.filter(x => x.entry !== s.entry), h = hash(key);
+      const wrong = [s.fa || others[h % others.length].fr, others[(h >>> 5) % others.length].fr].filter((x, i, a) => x !== s.fr && a.indexOf(x) === i);
+      while (wrong.length < 2) wrong.push(others[(h + wrong.length * 7 + 3) % others.length].fr);
+      const o = wrong.slice(0, 2), at = h % 3; o.splice(at, 0, s.fr);
+      add({ id: `x:${id}:p`, k: 'mcq', q: `Que veut dire « ${s.entry.w} » dans cette phrase ?`, ctx: s.ex[0], o, a: at, card: id, mode: 'p', label: 'Vocabulaire · reconnaître', n: s.trap || '' });
+    }
+    if (m !== 'p') add({ id: `x:${id}:a`, k: 'tr', fr: s.ex[1], en: [s.ex[0]].concat(s.also ? [s.also] : []).join('|'), spec: { ok2: s.ok2, ko: s.ko }, card: id, mode: 'a', label: 'Vocabulaire · utiliser',
+      n: s.trap || (s.build ? 'Construction : ' + s.build : ''), hint: `Utilise « ${s.entry.w} ».` });
+  } else if (type === 'verb') {
+    const v = VB.VERBS.find(x => x.base === key); if (!v) return out;
+    const fr = v.fr.split(/[,;(]/)[0].trim();
+    add({ id: `x:${id}:past`, k: 'tr', fr: `Écris le prétérit (passé) de « to ${v.base} » (${fr}).`, en: v.past.split(' / ').join('|'), spec: {}, card: id, mode: 'a', label: 'Verbes', form: true, n: `${v.base} · ${v.past} · ${v.pp}` });
+    add({ id: `x:${id}:pp`, k: 'tr', fr: `Écris le participe passé de « to ${v.base} » (${fr}).`, en: v.pp.split(' / ').join('|'), spec: {}, card: id, mode: 'a', label: 'Verbes', form: true, n: `${v.base} · ${v.past} · ${v.pp}` });
+  } else if (type === 'tense') {
+    const T = TN.get(key); if (!T) return out;
+    const lab = `${T.a[0]} / ${T.b[0]}`;
+    if (m !== 'a') T.quiz.forEach((q, i) => add({ id: `x:${id}:q${i}`, k: 'gap', s: q.s, o: q.o.join('/'), en: q.o[q.a], fr: q.fr, n: q.why, card: id, mode: 'p', label: lab }));
+    if (m !== 'p') {
+      const list = m === 'both' || !c ? T.make : [T.make[(c.an || 0) % T.make.length]];
+      for (const k of m === 'a' && c && c.due ? list : T.make) { AR[k.fr] = AR[k.fr] || k.ar; add({ id: `x:${id}:${k.id}`, k: 'tr', fr: k.fr, en: k.en, spec: { ok2: k.ok2, ko: k.ko }, card: id, mode: 'a', label: lab, n: '' }); }
+    }
+  } else if (type === 'rule') {
+    const pool = D.ITEMS.filter(i => i.t === key && i.k !== 'free' && (i.k !== 'listen' || canAudio())), n = c ? c.n : 0;
+    for (let i = 0; i < Math.min(2, pool.length); i++) { const it = pool[(n * 2 + i) % pool.length]; add(Object.assign({}, it, { id: `x:${id}:${it.id}`, card: id, mode: 'a', label: D.TAGS[key].name })); }
+  }
+  return out;
+}
+function cardInfo(id) {
+  const cut = id.indexOf(':'), type = id.slice(0, cut), key = id.slice(cut + 1);
+  if (type === 'lex') { const s = LX.sense(key); return s && { type: 'Vocabulaire', title: s.entry.senses.length > 1 ? s.ex[0] : s.entry.w, sub: s.fr, act: 'lex', v: s.entry.id, en: true }; }
+  if (type === 'verb') { const v = VB.VERBS.find(x => x.base === key); return v && { type: 'Verbe', title: 'to ' + v.base, sub: `${v.past} · ${v.pp}`, act: 'verb', v: v.base, en: true }; }
+  if (type === 'tense') { const T = TN.get(key); return T && { type: 'Temps', title: T.title, sub: T.sub, act: 'tense', v: T.id }; }
+  if (type === 'rule') { return D.TAGS[key] && LS.LESSONS[key] ? { type: 'Règle', title: D.TAGS[key].name, sub: 'Leçon de grammaire', act: 'course', v: key } : null; }
+  return null;
+}
+const dueCards = () => CD.dueList(S, E.day(), id => !!cardInfo(id));
+function startCards(ids, m = 'auto') {
+  const list = ids.flatMap(id => cardItems(id, m)).slice(0, 12).map(id => ({ id, why: 'card' }));
+  if (!list.length) return;
+  planned = null;
+  sess = { mode: 'cards', list, i: 0, results: [], xp: 0, remed: 0, course: null, back: NO_NAV.has(V.view) ? 'review' : V.view, backV: NO_NAV.has(V.view) ? null : Object.assign({}, V) };
+  cur = newCur(list[0]);
+  V = { view: 'lesson' };
+  render(true);
+}
+// Verdict → résultat affichable par feedback().
+function specResult(j, it) {
+  const errs = j.verdict === 'grammar' && j.res && j.res.errors && j.res.errors.length ? j.res.errors : j.note ? [{ tag: null, wrong: '', right: '', generic: true, why: j.note }] : [];
+  return { ok: j.pass === true, verdict: j.verdict, vtitle: j.title || JG.TITLE[j.verdict], best: j.best || E.answersOf(it.en)[0], U: j.res && j.res.U, A: j.res && j.res.A, ops: j.res && j.res.ops,
+    errors: errs, minor: (j.res && j.res.minor) || [], typo: j.typo, better: j.better || '', ai: !!j.ai, aiFail: j.aiFail || '' };
+}
+// Claude juge une phrase libre dans son contexte. Sa réponse est traitée comme une donnée non fiable : verdict filtré, texte échappé à l'affichage.
+async function aiJudge(o) {
+  const j = parseJSON(await askAI(`Tu es un professeur d'anglais bienveillant et précis. Ton élève est francophone, niveau ${lvl(S.level).code}.
+${o.context ? 'Situation : ' + o.context + '\n' : ''}${o.said ? 'Son interlocuteur vient de dire : "' + o.said + '"\n' : ''}Ce que l'élève doit dire : ${o.task}
+Exemples de bonnes réponses : ${o.models.slice(0, 4).join(' / ')}
+Réponse de l'élève : """${o.user}"""
+Juge cette réponse. Ne la pénalise pas parce qu'elle diffère des exemples : seuls comptent la grammaire, le sens et le ton. Ignore la ponctuation et les majuscules.
+Réponds uniquement avec un objet JSON de cette forme :
+{"verdict": "correct | alt | register | grammar | meaning", "corrected": "sa phrase corrigée en changeant le moins de mots possible (ou identique)", "why": "explication courte en français, pour un débutant", "natural": "une tournure plus naturelle si utile, sinon chaîne vide"}
+correct = juste et naturel ; alt = juste mais une autre tournure est plus naturelle ; register = compris mais trop familier ou trop sec ici ; grammar = erreur de construction ; meaning = le sens ne correspond pas à ce qu'il fallait dire.`));
+  const verdict = ['correct', 'alt', 'register', 'grammar', 'meaning'].includes(String(j.verdict || '').trim()) ? String(j.verdict).trim() : 'unknown';
+  const corrected = String(j.corrected || '').slice(0, 300), marks = corrected ? E.check([corrected], o.user) : null;
+  return { verdict, title: JG.TITLE[verdict], pass: JG.PASS[verdict], best: verdict === 'correct' ? o.user : corrected || o.models[0], note: String(j.why || '').slice(0, 500), better: String(j.natural || '').slice(0, 300), res: verdict === 'grammar' && marks ? { U: marks.U, A: marks.A, ops: marks.ops, errors: [], minor: [] } : null, ai: true };
+}
+async function judgeFree(spec, o) {
+  let j = JG.evaluate(spec, o.user, E);
+  if (j.verdict === 'unknown' && aiOn()) {
+    try { j = await aiJudge(o); } catch (e) { j.aiFail = e && e.code === 'rate_limited' ? 'Claude est très sollicité : vérification simplifiée pour cette fois.' : 'Vérification par Claude indisponible pour l’instant.'; }
+  }
+  return j;
+}
+
+// ---------- écran : vocabulaire en contexte ----------
+function lexRows() {
+  const list = V.lc === 'fav' ? LX.search(V.lq || '', 'all').filter(e => e.senses.some(s => CD.isFav(S, 'lex:' + s.id))) : LX.search(V.lq || '', V.lc || 'all');
+  return list.length ? list.map(e => {
+    const s = e.senses[0], one = e.senses.length === 1;
+    return `<li class="vrow"><button class="vmain" data-act="lex" data-v="${e.id}"><span class="grow"><b lang="en">${esc(e.w)}</b><small lang="fr">${esc(one ? s.fr : e.senses.map(x => x.fr.split(/[,(;]/)[0].trim()).join(' · '))}</small></span>
+      ${wantAr() ? `<span class="vtr"><small class="ar-inline" lang="ar" dir="rtl">${esc(s.ar.split('/')[0].trim())}</small></span>` : ''}${one ? stBadge('lex:' + s.id) : badge(e.senses.length + ' sens', 'info')}</button>
+      ${one ? favBtn('lex:' + s.id, e.w) : `<span class="icon-btn star ${e.senses.some(x => CD.isFav(S, 'lex:' + x.id)) ? 'on' : ''}" aria-hidden="true">${icon('star')}</span>`}</li>`;
+  }).join('') : `<li class="empty mute">${V.lc === 'fav' ? 'Aucun favori pour l’instant : touche l’étoile d’un mot.' : 'Aucun mot ne correspond. Essaie en français, en anglais ou en arabe.'}</li>`;
+}
+function viewVocab() {
+  const seen = LX.SENSES.filter(s => CD.status(S, 'lex:' + s.id) !== 'new').length;
+  return `<div class="screen narrow">${pageHead('Vocabulaire', `${LX.ENTRIES.length} mots et expressions en situation · ${seen} commencé${seen > 1 ? 's' : ''}`, 'practice')}
+    <div class="vtools"><input id="lq" type="search" placeholder="Chercher : follow up, relancer, يتابع…" value="${esc(V.lq || '')}" aria-label="Chercher un mot" autocomplete="off">
+      <div class="chips" role="group" aria-label="Catégories">${[['all', 'Tout']].concat(Object.entries(LX.CATS), [['fav', 'Favoris']]).map(([k, n]) => `<button data-act="lcat" data-v="${k}" aria-pressed="${(V.lc || 'all') === k}">${n}</button>`).join('')}</div></div>
+    <ul class="vlist" id="llist">${lexRows()}</ul>
+    <p class="small mute foot">Contenu rédigé pour l’appli, pas encore relu par un enseignant. Les traductions arabes sont en arabe standard.</p></div>`;
+}
+function lexModal() {
+  const e = LX.entry(modal.id);
+  const sense = s => {
+    const id = 'lex:' + s.id, c = CD.get(S, id), inRev = !!(c && c.due);
+    return `<section class="sense"><header><div class="grow">${wantFr() ? `<h3 lang="fr">${esc(s.fr)}</h3>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${esc(s.ar)}</p>` : ''}</div>${favBtn(id, e.w)}</header>
+      <p class="tags">${badge(LX.REG[s.reg], s.reg === 'f' ? 'sun' : s.reg === 'p' ? 'info' : '')}${stBadge(id)}</p>
+      ${s.build ? `<p class="build"><span class="lbl">Construction</span> <bdi lang="en" dir="ltr">${esc(s.build)}</bdi></p>` : ''}
+      <ul class="say-list"><li class="say-card"><p class="en-line" lang="en">${esc(s.ex[0])}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(s.ex[1])}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(s.ex[2])}</p>` : ''}<div class="say-tools">${spk(s.ex[0], { noPron: true })}</div></li></ul>
+      ${s.trap ? `<p class="note-box warn">${icon('info')}<span>${esc(s.trap)}</span></p>` : ''}
+      ${s.col ? `<div><p class="lbl">On dit aussi</p><ul class="cols">${s.col.map(([en, fr]) => `<li><span lang="en">${esc(en)}</span><small lang="fr">${esc(fr)}</small>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(en)}" aria-label="Écouter ${esc(en)}">${icon('spk')}</button>` : ''}</li>`).join('')}</ul></div>` : ''}
+      ${statusPick(id)}
+      <div class="row-btns"><button class="btn primary" data-act="card-train" data-k="${id}" data-m="both">${icon('edit')} S’entraîner</button><button class="btn soft" data-act="card-add" data-k="${id}" aria-pressed="${inRev}">${icon('refresh')} ${inRev ? 'Dans mes révisions' : 'À réviser'}</button></div></section>`;
+  };
+  return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet lex-sheet">
+    <header class="sheet-head"><div class="grow"><h2 id="mt" lang="en">${esc(e.w)}</h2><p class="tags">${badge(LX.TYPES[e.type], 'primary')}${e.cats.map(c => badge(LX.CATS[c])).join('')}</p></div><button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
+    <div class="say-tools">${spk(e.w, { noWords: true })}</div>
+    ${e.ipa ? `<p class="ipa"><span class="lbl">Phonétique</span> <span>US <bdi dir="ltr">/${esc(e.ipa[0])}/</bdi></span>${e.ipa[1] !== e.ipa[0] ? ` <span>UK <bdi dir="ltr">/${esc(e.ipa[1])}/</bdi></span>` : ''}</p>` : ''}
+    <p class="small mute">Les lettres françaises et arabes donnent une idée approximative du son${e.ipa ? ' ; la phonétique vient des dictionnaires courants' : ''}. L’écoute reste la référence.</p>
+    ${e.senses.length > 1 ? `<p class="lbl">${e.senses.length} sens, selon la situation</p>` : ''}${e.senses.map(sense).join('')}
+    ${e.verb ? `<button class="btn soft block" data-act="verb" data-v="${e.verb}">${icon('abc')} Conjugaison de to ${esc(e.verb)}</button>` : ''}</div></div>`;
+}
+// Dans la fiche d'un verbe : ses emplois réels, tirés du vocabulaire.
+function verbUses(v) {
+  const uses = LX.SENSES.filter(s => s.entry.verb === v.base);
+  if (!uses.length) return '';
+  return `<div class="uses"><p class="lbl">Comment on l’utilise vraiment</p><ul class="cols">${uses.map(s => `<li><span lang="en">${esc(s.ex[0])}</span><small lang="fr">${esc(s.ex[1])}</small>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(s.ex[0])}" aria-label="Écouter">${icon('spk')}</button>` : ''}</li>`).join('')}</ul>
+    <button class="link" data-act="lex" data-v="${uses[0].entry.id}">Voir dans le vocabulaire</button></div>`;
+}
+
+// ---------- écran : comprendre les temps ----------
+function timeline(T) {
+  const A = 'var(--primary)', B = 'var(--sun)', txt = (x, y, t, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="var(--mute)">${esc(t)}</text>`;
+  const axis = `<path d="M10 34h296" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><path d="M300 28l8 6-8 6" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const now = x => `<path d="M${x} 16v36" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 4"/>${txt(x, 66, 'maintenant')}`;
+  let g = '';
+  if (T.shape === 'during') g = `<path d="M40 34h170" stroke="${A}" stroke-width="10" stroke-linecap="round"/><circle cx="150" cy="34" r="9" fill="${B}" stroke="var(--card)" stroke-width="3"/>${txt(86, 20, T.a[0])}${txt(150, 60, T.b[0])}${now(268)}`;
+  else if (T.shape === 'habit') g = [40, 80, 120, 160, 200].map(x => `<circle cx="${x}" cy="34" r="6" fill="${A}"/>`).join('') + `<path d="M236 34h30" stroke="${B}" stroke-width="10" stroke-linecap="round"/>${txt(120, 20, T.a[0])}${txt(250, 20, T.b[0])}${now(250)}`;
+  else if (T.shape === 'result') g = `<circle cx="90" cy="34" r="9" fill="${B}" stroke="var(--card)" stroke-width="3"/><path d="M104 34h150" stroke="${A}" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="262" cy="34" r="7" fill="${A}"/>${txt(90, 60, T.b[0])}${txt(182, 20, T.a[0])}${now(262)}`;
+  else g = `${now(70)}<circle cx="70" cy="34" r="8" fill="${B}" stroke="var(--card)" stroke-width="3"/><path d="M40 34h180" stroke="${A}" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="228" cy="34" r="9" fill="${A}"/>${txt(70, 12, T.b[0])}${txt(228, 20, T.a[0])}`;
+  return `<svg class="tl" viewBox="0 0 316 72" role="img" aria-label="Frise : ${esc(T.a[0])} et ${esc(T.b[0])}">${axis}${g}</svg>`;
+}
+function markStory(en, marks) {
+  let out = '', i = 0;
+  for (const [frag, k] of marks) { const at = en.indexOf(frag, i); if (at < 0) continue; out += esc(en.slice(i, at)) + `<mark class="mk-${k}">${esc(frag)}</mark>`; i = at + frag.length; }
+  return out + esc(en.slice(i));
+}
+function viewTenses() {
+  const T = V.tc && TN.get(V.tc);
+  if (!T) {
+    return `<div class="screen narrow">${pageHead('Comprendre les temps', 'Quel temps choisir, dans quelle situation.', 'practice')}
+      <div class="list">${TN.LIST.map(c => `<button class="card link-card" data-act="tense" data-v="${c.id}"><span class="ico tint-indigo">${icon('time')}</span><span class="grow"><b>${esc(c.title)}</b><small class="mute">${esc(c.sub)}</small></span>${stBadge('tense:' + c.id)}${icon('chev')}</button>`).join('')}</div>
+      <button class="card link-card" data-act="go" data-v="verbs"><span class="ico tint-mint">${icon('abc')}</span><span class="grow"><b>Toutes les formes</b><small class="mute">${VB.VERBS.length} verbes conjugués à 10 temps</small></span>${icon('chev')}</button>
+      <p class="small mute foot">Contenu rédigé pour l’appli, pas encore relu par un enseignant.</p></div>`;
+  }
+  const id = 'tense:' + T.id, c = CD.get(S, id), inRev = !!(c && c.due);
+  const part = (k, x) => `<li class="part ${k}"><i aria-hidden="true"></i><div><b lang="en">${esc(x[0])}</b>${wantFr() ? `<p lang="fr">${esc(x[1])}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${esc(x[2])}</p>` : ''}</div></li>`;
+  return `<div class="screen narrow tense"><header class="page-head"><button class="icon-btn" data-act="tense" data-v="" aria-label="Retour">${icon('back')}</button><div><p class="eyebrow">Comprendre les temps</p><h1>${esc(T.title)}</h1><p class="mute">${esc(T.sub)}</p></div>${favBtn(id, T.title)}</header>
+    <section class="card story"><div class="tags">${badge(esc(T.a[0]), 'mk-a')}${badge(esc(T.b[0]), 'mk-b')}</div>${timeline(T)}
+      <p class="en-line big" lang="en">${markStory(T.story.en, T.story.marks)}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(T.story.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(T.story.ar)}</p>` : ''}
+      <div class="say-tools">${spk(T.story.en.replace(' — ', ' '), { noPron: true })}</div></section>
+    <ul class="parts">${part('a', T.a)}${part('b', T.b)}</ul>
+    ${T.contrast.map(x => `<section class="card tint-soft"><p class="eyebrow">${icon('eye')}À ne pas confondre</p><p class="en-line" lang="en">${esc(x.en)}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(x.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(x.ar)}</p>` : ''}${ex(x.why)}</section>`).join('')}
+    <div class="note-box warn">${icon('info')}${biBlock(T.warn[0], T.warn[1])}</div>
+    <section><h2>D’autres exemples</h2><ul class="say-list">${T.more.map(([en, fr, k]) => `<li class="say-card"><p class="tags">${[...k].map(x => badge(esc(T[x][0]), 'mk-' + x)).join('')}</p><p class="en-line" lang="en">${esc(en)}</p><p class="tr-fr" lang="fr">${esc(fr)}</p><div class="say-tools">${spk(en, { noPron: true, noWords: true })}</div></li>`).join('')}</ul></section>
+    ${statusPick(id, 'Où j’en suis avec ce point')}
+    <div class="stack-s"><button class="btn cta big block" data-act="card-train" data-k="${id}" data-m="p">${icon('check')} Choisir le bon temps (${T.quiz.length} questions)</button>
+      <button class="btn primary big block" data-act="card-train" data-k="${id}" data-m="a">${icon('edit')} Écrire mes phrases (${T.make.length})</button>
+      <button class="btn soft block" data-act="card-add" data-k="${id}" aria-pressed="${inRev}">${icon('refresh')} ${inRev ? 'Dans mes révisions (retirer)' : 'Ajouter à mes révisions'}</button></div></div>`;
+}
+
+// ---------- écrans : conversations guidées ----------
+let talk = null;
+const scenRec = id => (S.scen && S.scen[id]) || null;
+function viewScen() {
+  return `<div class="screen narrow">${pageHead('Conversations', 'Une situation, cinq répliques à écrire toi-même.', 'practice')}
+    <div class="list">${SC.LIST.map(s => { const r = scenRec(s.id), n = r ? r.log.length : 0;
+      return `<button class="card link-card" data-act="talk" data-v="${s.id}"><span class="ico ${s.cat === 'it' ? 'tint-indigo' : s.cat === 'voyage' ? 'tint-sky' : 'tint-peach'}">${icon('chat')}</span><span class="grow"><b>${esc(s.title)}</b><small class="mute">${SC.CATS[s.cat]} · ${esc(s.level)}</small></span>${r && r.done ? badge('Terminée', 'ok') : n ? badge(`${n} / 5`, 'info') : ''}${icon('chev')}</button>`; }).join('')}</div>
+    <p class="note-box">${icon('info')}<span>${aiOn() ? 'Tu écris librement : Claude juge ta phrase dans son contexte, même si elle diffère des modèles.' : 'Tu écris librement. Sans Claude, l’appli compare ta phrase à des réponses connues ; si elle n’en reconnaît aucune, elle te le dit et te montre un modèle, sans inventer de note.'}</span></p>
+    <p class="small mute foot">Situations inventées : n’écris jamais de vraie information de ton travail (nom de client, adresse, mot de passe).</p></div>`;
+}
+function startTalk(id, again) {
+  const s = SC.get(id); if (!s) return;
+  const r = scenRec(id), log = !again && r && !r.done ? r.log.slice() : [];
+  talk = { id, i: log.length, log, typed: '', checked: false, res: null, busy: false, back: NO_NAV.has(V.view) ? 'scen' : V.view, summary: !again && r && r.done ? r : null };
+  modal = null; V = { view: 'talk' }; render(true);
+}
+function saveTalk(done) { S.scen = S.scen || {}; S.scen[talk.id] = { log: talk.log, done: done ? E.day() : (S.scen[talk.id] && S.scen[talk.id].done && !talk.log.length ? S.scen[talk.id].done : null), t: Date.now() }; save(); }
+async function talkCheck(skip) {
+  if (!talk || talk.checked || talk.busy) return;
+  const s = SC.get(talk.id), t = s.turns[talk.i], user = (talk.typed || '').trim();
+  if (!skip && !user) return;
+  let j;
+  if (skip) j = { verdict: 'skipped', title: 'Voici une réponse possible', pass: false, best: t.models.split('|')[0], note: '' };
+  else { talk.busy = true; render(); j = await judgeFree({ answers: t.models.split('|'), ok2: t.ok2, ko: t.ko }, { context: s.ctx[0], said: t.en, task: t.task[0], models: t.models.split('|'), user }); talk.busy = false; }
+  if (!talk) return;
+  talk.res = j; talk.checked = true; render();
+  const fb = document.querySelector('.fb'); if (fb) fb.scrollIntoView({ block: 'nearest' });
+  const c = document.getElementById('talk-next'); if (c) c.focus({ preventScroll: true });
+}
+function talkNext(self) {
+  if (!talk || !talk.checked) return;
+  const j = talk.res, v = self && j.verdict === 'unknown' ? 'self' : j.verdict;
+  talk.log.push({ u: (talk.typed || '').trim(), v, best: j.best });
+  if (v !== 'unknown' && v !== 'skipped') { const g = JG.PASS[v] || v === 'self' ? 5 : 1; S.xp += g; S.days[E.day()] = (S.days[E.day()] || 0) + g; }
+  talk.i++; talk.typed = ''; talk.checked = false; talk.res = null;
+  const done = talk.i >= 5;
+  if (done) { S.sessions++; E.touchStreak(S); }
+  saveTalk(done);
+  if (done) talk.summary = S.scen[talk.id];
+  render(true);
+}
+const V_OK = new Set(['correct', 'alt', 'register', 'self']);
+function viewTalk() {
+  const s = SC.get(talk.id);
+  const top = `<header class="ex-top"><button class="icon-btn" data-act="talk-quit" aria-label="Quitter la conversation">${icon('back')}</button><div class="segs" aria-hidden="true">${s.turns.map((x, k) => `<span class="${k < talk.log.length ? (V_OK.has(talk.log[k].v) ? 'ok' : talk.log[k].v === 'unknown' || talk.log[k].v === 'skipped' ? 'unk' : 'ko') : k === talk.i ? 'cur' : ''}"></span>`).join('')}</div><span class="count">${Math.min(5, talk.i + 1)} / 5</span></header>`;
+  if (talk.summary) {
+    const log = talk.summary.log, okN = log.filter(x => V_OK.has(x.v)).length, unk = log.filter(x => x.v === 'unknown' || x.v === 'skipped').length, ko = log.length - okN - unk;
+    return `<div class="screen narrow done"><section class="card hero-card center"><div class="medal ${okN === 5 ? 'gold' : ''}" aria-hidden="true">${icon(okN === 5 ? 'star' : 'check')}</div><p class="eyebrow">Conversation terminée</p><h1>${esc(s.title)}</h1>
+        <div class="stats3"><div class="stat"><b>${okN}</b><small>réplique${okN > 1 ? 's' : ''} juste${okN > 1 ? 's' : ''}</small></div><div class="stat"><b>${ko}</b><small>à revoir</small></div><div class="stat"><b>${unk}</b><small>non vérifiée${unk > 1 ? 's' : ''}</small></div></div></section>
+      <section class="card"><h2>Tes répliques</h2><ol class="turns">${log.map((x, k) => `<li><p class="small mute" lang="en">${esc(s.turns[k].en)}</p>${x.u ? `<p lang="en" class="${V_OK.has(x.v) ? 'ok-t' : ''}">${esc(x.u)}</p>` : '<p class="mute small">Pas de réponse</p>'}${x.v === 'correct' ? '' : `<p class="small"><span class="lbl">${x.v === 'self' ? 'Jugée juste par toi' : esc(JG.TITLE[x.v] || 'Réponse possible')}</span> <span lang="en">${esc(x.best)}</span></p>`}</li>`).join('')}</ol></section>
+      ${s.lex.length ? `<section class="card"><h2>Les expressions de cette situation</h2><div class="chips-wrap">${s.lex.map(id => { const x = LX.sense(id); return x ? `<button class="chip-btn" data-act="lex" data-v="${x.entry.id}" lang="en">${esc(x.entry.w)}</button>` : ''; }).join('')}</div>
+        <button class="btn soft" data-act="scen-rev" data-v="${s.id}">${icon('refresh')} Les ajouter à mes révisions</button></section>` : ''}
+      <div class="stack-s"><button class="btn primary big block" data-act="talk-again" data-v="${s.id}">${icon('refresh')} Refaire cette conversation</button><button class="btn ghost block" data-act="go" data-v="scen">Autres conversations</button></div></div>`;
+  }
+  const t = s.turns[talk.i], j = talk.res;
+  const past = talk.log.map((x, k) => `<li class="them"><p lang="en">${esc(s.turns[k].en)}</p></li><li class="me"><p lang="en">${esc(x.u || '…')}</p></li>`).join('');
+  let fb = '';
+  if (talk.checked) {
+    const cls = j.verdict === 'correct' || j.verdict === 'alt' ? 'ok' : j.verdict === 'register' ? 'warn' : j.verdict === 'unknown' || j.verdict === 'skipped' ? 'unk' : 'ko';
+    const marks = j.res && j.res.ops && j.verdict === 'grammar' ? marked(j.res.U, j.res.ops, 'u') : '';
+    fb = `<section class="fb ${cls}" role="status"><h2>${icon(cls === 'ok' ? 'check' : 'info')}${esc(j.title)}</h2>${j.aiFail ? `<p class="small mute">${esc(j.aiFail)}</p>` : ''}
+      ${j.verdict === 'unknown' ? `<p>Ta phrase ne ressemble à aucune des réponses que je connais. Elle est peut-être juste : compare-la avec ce modèle.</p>` : ''}
+      ${marks ? `<div class="fb-line"><p class="lbl">Ta réponse</p><p class="sent" lang="en">${marks}</p></div>` : ''}
+      ${j.verdict === 'correct' ? '' : `<div class="fb-line"><p class="lbl">${j.verdict === 'grammar' ? 'Correction' : j.verdict === 'alt' ? 'Ta phrase est juste. On dit aussi' : 'Réponse possible'}</p><p class="sent" lang="en">${esc(j.best)}</p><div class="say-tools">${spk(j.best, { noPron: true, noWords: true })}</div></div>`}
+      ${j.better ? `<div class="fb-line"><p class="lbl">Encore plus naturel</p><p class="sent" lang="en">${esc(j.better)}</p></div>` : ''}
+      ${j.note ? `<div class="fb-line"><p class="lbl">Pourquoi ?</p>${ex(j.note)}</div>` : j.verdict === 'grammar' && j.res && j.res.errors && j.res.errors.length ? `<div class="fb-line"><p class="lbl">Pourquoi ?</p><ul class="why">${j.res.errors.slice(0, 2).map(e => `<li>${ex(cap(e.why))}</li>`).join('')}</ul></div>` : ''}
+      ${j.verdict === 'unknown' ? `<div class="fb-acts"><button class="link" data-act="talk-self">Ma phrase disait la même chose</button></div>` : ''}</section>`;
+  }
+  const dockH = talk.busy ? `<footer class="dock"><div class="busy"><i></i>${aiOn() ? 'Claude lit ta phrase…' : 'Vérification…'}</div></footer>`
+    : talk.checked ? `<footer class="dock"><button class="btn primary big grow" id="talk-next" data-act="talk-next">${talk.i === 4 ? 'Voir le bilan' : 'Continuer'} ${icon('next')}</button></footer>`
+      : `<footer class="dock"><button class="btn ghost" data-act="talk-idk">Je ne sais pas</button><button class="btn primary big grow" id="talk-send" data-act="talk-send" ${(talk.typed || '').trim() ? '' : 'disabled'}>Envoyer</button></footer>`;
+  return `<div class="screen narrow ex-screen talk">${top}<div class="ex-body">
+    ${talk.i === 0 ? `<section class="card tint-soft"><p class="eyebrow">${icon('chat')}${SC.CATS[s.cat]} · ${esc(s.level)}</p>${biBlock(s.ctx[0], s.ctx[1])}</section>` : `<ol class="bubbles past" aria-label="Début de la conversation">${past}</ol>`}
+    <ol class="bubbles"><li class="them"><small>${esc(s.who)}</small><p lang="en">${esc(t.en)}</p><div class="tr-block">${wantFr() ? `<p class="tr-fr" lang="fr">${esc(t.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(t.ar)}</p>` : ''}</div><div class="say-tools">${spk(t.en, { noPron: true, noWords: true })}</div></li>
+      ${talk.checked && talk.typed.trim() ? `<li class="me"><p lang="en">${esc(talk.typed.trim())}</p></li>` : ''}</ol>
+    ${talk.checked ? fb : `<section class="card task"><p class="eyebrow">${icon('edit')}À toi de répondre</p>${biBlock(t.task[0], t.task[1])}
+      <label class="lbl" for="talk-in">Ta réponse en anglais</label><textarea id="talk-in" class="say" lang="en" rows="3" placeholder="Écris ta phrase…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false">${esc(talk.typed)}</textarea></section>`}
+    </div>${dockH}</div>`;
+}
+
+// ---------- s'enregistrer et se réécouter ----------
+const REC = window.Recorder.create();
+REC.on(() => { if (V.view === 'pron') render(); });
+function recBox(text) {
+  const mine = REC.key === text, st = mine ? REC.state : 'idle';
+  if (st === 'asking') return `<div class="rec" role="status"><span class="busy"><i></i>Autorise le micro dans la fenêtre du navigateur…</span></div>`;
+  if (st === 'recording') return `<div class="rec on" role="status"><span class="pulse" aria-hidden="true"></span><b>Enregistrement…</b><button class="btn danger" data-act="rec-stop">${icon('stop')} Arrêter</button></div>`;
+  if (st === 'ready') return `<div class="rec ready"><p class="lbl">Ta voix (${Math.max(1, Math.round(REC.ms / 1000))} s) · elle reste sur cet appareil</p><audio controls src="${REC.url}" aria-label="Ton enregistrement"></audio>
+    <div class="row-btns"><button class="btn soft" data-act="rec-start" data-text="${esc(text)}">${icon('mic')} Recommencer</button><button class="btn ghost" data-act="rec-del">Effacer</button></div>
+    <p class="small mute">Écoute le modèle, puis ta voix, et compare. L’appli ne note pas ta prononciation.</p></div>`;
+  if (st === 'denied' || st === 'unavailable') return `<div class="rec"><p class="note-box ko">${icon('info')}<span>${esc(REC.why)} Tu peux continuer sans micro : écoute, répète à voix haute, puis réécoute en vitesse lente.</span></p>${st === 'denied' ? `<button class="btn soft" data-act="rec-start" data-text="${esc(text)}">Réessayer</button>` : ''}</div>`;
+  return `<div class="rec"><button class="btn soft" data-act="rec-start" data-text="${esc(text)}">${icon('mic')} M’enregistrer</button></div>`;
+}
+function recStart(text) {
+  if (!S.micOk) { modal = { type: 'confirm', title: 'Utiliser le micro ?', text: 'Ton enregistrement sert seulement à te réécouter. Il reste dans cette page, n’est envoyé nulle part, et disparaît quand tu l’effaces ou quand tu quittes l’écran. L’appli ne calcule aucune note de prononciation.', yes: 'Activer le micro', no: 'Non merci', act: 'rec-consent', arg: text, safe: true }; render(); return; }
+  player.stop && player.stop();
+  REC.start(text);
+}
+
+// ---------- compétences : tout vient des réponses enregistrées ----------
+function skills() {
+  const pct = (ok, n) => n ? Math.round(ok / n * 100) : null;
+  const lex = Object.entries(S.cards || {}).filter(([id]) => id.startsWith('lex:')).map(([, c]) => c);
+  const sum = (a, k) => a.reduce((x, c) => x + (c[k] || 0), 0);
+  const kinds = { write: ['tr', 'build', 'fix', 'free'], listen: ['listen'], choose: ['gap', 'mcq'] };
+  const hist = k => { const h = S.hist.filter(x => { const it = D.ITEMS.find(i => i.id === x.id); return it && kinds[k].includes(it.k); }); return [h.filter(x => x.ok).length, h.length]; };
+  const tags = Object.keys(D.TAGS).filter(t => S.tags[t] && S.tags[t].n >= 2);
+  const turns = Object.values(S.scen || {}).flatMap(r => r.log || []).filter(x => x.v !== 'unknown' && x.v !== 'skipped');
+  const [wOk, wN] = hist('write'), [lOk, lN] = hist('listen');
+  return [
+    ['Grammaire', tags.length ? Math.round(tags.reduce((a, t) => a + S.tags[t].s, 0) / tags.length * 100) : null, tags.length ? `${plural(tags.length, 'notion')} travaillée${tags.length > 1 ? 's' : ''}` : ''],
+    ['Vocabulaire : reconnaître', pct(sum(lex, 'pok'), sum(lex, 'pn')), sum(lex, 'pn') ? plural(sum(lex, 'pn'), 'réponse') : ''],
+    ['Vocabulaire : utiliser dans une phrase', pct(sum(lex, 'aok'), sum(lex, 'an')), sum(lex, 'an') ? plural(sum(lex, 'an'), 'réponse') : ''],
+    ['Écrire des phrases', pct(wOk, wN), wN ? `sur tes ${wN} dernières phrases` : ''],
+    ['Comprendre à l’écoute', pct(lOk, lN), lN ? plural(lN, 'dictée') : ''],
+    ['Conversation', pct(turns.filter(x => V_OK.has(x.v)).length, turns.length), turns.length ? plural(turns.length, 'réplique') + ' vérifiée' + (turns.length > 1 ? 's' : '') : '']
+  ];
+}
+// La prochaine action la plus utile, d'après l'état réel.
+function nextBest() {
+  const due = dueIds().length, dc = dueCards().length, weak = E.weakTags(S, D.TAGS, S.level || 0, 1), nx = nextLesson();
+  if (due) return ['review-go', '', `Revoir ${plural(due, 'phrase')} arrivée${due > 1 ? 's' : ''} à échéance`, 'Elles reviennent aujourd’hui pour ne pas être oubliées.'];
+  if (dc) return ['cards-go', '', `Réviser ${plural(dc, 'carte')} (mots, verbes, règles)`, 'Celles que tu as choisi de revoir, ou qui arrivent à échéance.'];
+  if (weak.length) return ['train', `data-tag="${weak[0]}"`, `Retravailler : ${D.TAGS[weak[0]].name}`, 'C’est la notion où tu fais le plus d’erreurs en ce moment.'];
+  if (nx) return ['course', `data-tag="${nx.tag}"`, `Continuer la leçon : ${D.TAGS[nx.tag].name}`, 'La suite de ton parcours.'];
+  return ['go', 'data-v="scen"', 'Faire une conversation', 'Pour utiliser ce que tu sais dans une vraie situation.'];
 }
 
 // ---------- fenêtres ----------
@@ -928,9 +1268,10 @@ function viewModal() {
       <ul class="say-list">${T.ex.map(([en, fr]) => sayCard(en, fr)).join('')}</ul>
       <div class="row-btns">${inSession ? '' : `<button class="btn primary" data-act="course" data-tag="${modal.tag}">Ouvrir la leçon</button><button class="btn soft" data-act="train" data-tag="${modal.tag}">S’entraîner</button>`}<button class="btn ghost" data-act="close">${inSession ? 'Revenir à l’exercice' : 'Fermer'}</button></div></div></div>`;
   }
+  if (modal.type === 'lex') return lexModal();
   if (modal.type === 'confirm') {
     return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet small-sheet"><h2 id="mt">${esc(modal.title)}</h2><p>${esc(modal.text)}</p>
-      <div class="row-btns"><button class="btn primary" data-act="close">${esc(modal.no)}</button><button class="btn ghost danger" data-act="${modal.act}">${esc(modal.yes)}</button></div></div></div>`;
+      <div class="row-btns">${modal.safe ? `<button class="btn primary" data-act="${modal.act}">${esc(modal.yes)}</button><button class="btn ghost" data-act="close">${esc(modal.no)}</button>` : `<button class="btn primary" data-act="close">${esc(modal.no)}</button><button class="btn ghost danger" data-act="${modal.act}">${esc(modal.yes)}</button>`}</div></div></div>`;
   }
   if (modal.type === 'io') {
     return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet"><h2 id="mt">${modal.mode === 'export' ? 'Ta progression' : 'Importer une progression'}</h2>
@@ -943,9 +1284,9 @@ function viewModal() {
 }
 
 // ---------- rendu principal, navigation ----------
-const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile };
-const NO_NAV = new Set(['intro', 'test', 'testres', 'lesson', 'done']);
-const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon' };
+const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile, vocab: viewVocab, tenses: viewTenses, scen: viewScen, talk: viewTalk };
+const NO_NAV = new Set(['intro', 'test', 'testres', 'lesson', 'done', 'talk']);
+const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon', vocab: 'vocabulaire', tenses: 'temps', scen: 'conversations' };
 function applyMode() {
   const m = S.mode || 'light';
   const dark = m === 'dark' || (m === 'auto' && (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)));
@@ -955,20 +1296,24 @@ function isTyping() { return document.activeElement && document.activeElement.id
 function render(top) {
   const v = VIEWS[V.view] ? V.view : 'home';
   applyMode();
-  const had = isTyping();
+  const had = isTyping(), hadTalk = document.activeElement && document.activeElement.id === 'talk-in';
   const set = document.querySelector('details.settings'); if (set && v === 'profile') V.setOpen = set.open; // l'événement toggle arrive parfois après le redessin
   app.className = 'shell' + (NO_NAV.has(v) ? ' no-nav' : '');
   app.innerHTML = (NO_NAV.has(v) ? '' : tabBar()) + `<div class="main" data-view="${v}">${VIEWS[v]()}</div>` + viewModal();
   if (top) window.scrollTo(0, 0);
   if (HASH[v] && location.hash !== '#' + HASH[v]) { try { history.replaceState(null, '', '#' + HASH[v]); } catch (e) { /* cadre sans historique */ } }
+  const ti = document.getElementById('talk-in');
+  if (ti && (hadTalk || top) && !modal) { ti.focus({ preventScroll: true }); ti.setSelectionRange(ti.value.length, ti.value.length); }
   const ta = document.getElementById('say');
-  if (ta && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  if (ta && cur && !cur.checked && (had || top) && !modal) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
   syncAudioUI();
   fillArabic();
   player.prefetch([...new Set([...document.querySelectorAll('[data-act="say"],[data-act="say-word"]')].map(b => b.dataset.text))], S.accent);
 }
 function go(view, extra) {
   if (view === 'home' || view === 'practice') planned = null;
+  if (REC.state !== 'idle') REC.reset();
+  if (view !== 'talk') talk = null;
   V = Object.assign({ view }, extra || {});
   modal = null;
   render(true);
@@ -1000,10 +1345,14 @@ document.addEventListener('click', e => {
     case 'mistakes': startSession('mistakes'); break;
     case 'course': openCourse(b.dataset.tag, b.dataset.step); break;
     case 'step': { const i = +b.dataset.i, r = lessonRec(V.tag, true); r.step = Math.max(r.step || 0, i); save(); V.step = i; render(true); break; }
-    case 'rev-toggle': { S.rev = S.rev || {}; if (S.rev[b.dataset.tag]) delete S.rev[b.dataset.tag]; else S.rev[b.dataset.tag] = E.day(); save(); render(); break; }
+    case 'rev-toggle': { const id = 'rule:' + b.dataset.tag, c = CD.get(S, id); if (c && c.due) CD.unschedule(S, id); else CD.schedule(S, id); save(); render(); break; }
     case 'path-level': V.pl = +b.dataset.v; render(); break;
-    case 'fav': { S.fav = S.fav || {}; const k = b.dataset.k; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); render(); break; }
-    case 'vstat': { S.vst = S.vst || {}; if (b.dataset.v) S.vst[b.dataset.b] = b.dataset.v; else delete S.vst[b.dataset.b]; save(); render(); break; }
+    case 'fav': CD.toggleFav(S, b.dataset.k); save(); render(); break;
+    case 'cstat': CD.setStatus(S, b.dataset.k, b.dataset.v); save(); render(); break;
+    case 'card-add': { const c = CD.get(S, b.dataset.k); if (c && c.due) CD.unschedule(S, b.dataset.k); else CD.schedule(S, b.dataset.k); save(); render(); break; }
+    case 'card-snooze': CD.snooze(S, b.dataset.k, +b.dataset.d || 3); save(); render(); break;
+    case 'card-train': modal = null; startCards([b.dataset.k], b.dataset.m || 'both'); break;
+    case 'cards-go': startCards(dueCards().slice(0, 10)); break;
     case 'theme': S.theme = b.dataset.v; planned = null; save(); render(); break;
     case 'tile': if (!cur.checked) { cur.built.push(+b.dataset.i); render(); } break;
     case 'untile': if (!cur.checked) { cur.built.splice(+b.dataset.k, 1); render(); } break;
@@ -1026,6 +1375,21 @@ document.addEventListener('click', e => {
     case 'fiche': modal = { type: 'fiche', tag: b.dataset.tag }; render(); break;
     case 'verb': modal = { type: 'verb', verb: b.dataset.v, tense: 'ps' }; render(); break;
     case 'vfilter': V.vf = b.dataset.v; render(); break;
+    case 'lex': modal = { type: 'lex', id: b.dataset.v }; render(); break;
+    case 'lcat': V.lc = b.dataset.v; render(); break;
+    case 'tense': if (b.dataset.v) go('tenses', { tc: b.dataset.v }); else go('tenses'); break;
+    case 'talk': startTalk(b.dataset.v); break;
+    case 'talk-again': startTalk(b.dataset.v, true); break;
+    case 'talk-send': talkCheck(false); break;
+    case 'talk-idk': talkCheck(true); break;
+    case 'talk-next': talkNext(false); break;
+    case 'talk-self': talkNext(true); break;
+    case 'talk-quit': { const back = talk && talk.back; if (talk && !talk.summary && talk.log.length) saveTalk(false); go(VIEWS[back] && !NO_NAV.has(back) ? back : 'scen'); break; }
+    case 'scen-rev': { const sc = SC.get(b.dataset.v); if (sc) { sc.lex.forEach(id => CD.schedule(S, 'lex:' + id)); save(); b.disabled = true; b.textContent = 'Ajoutées à tes révisions'; } break; }
+    case 'rec-start': recStart(b.dataset.text); break;
+    case 'rec-consent': { const t = modal && modal.arg; S.micOk = true; save(); modal = null; render(); REC.start(t); break; }
+    case 'rec-stop': REC.stop(); break;
+    case 'rec-del': REC.reset(); break;
     case 'close': case 'close-bg': modal = null; render(); break;
     case 'ask-quit': modal = { type: 'confirm', title: 'Quitter la séance ?', text: 'Les réponses déjà données sont gardées. La série du jour compte quand une séance est terminée.', yes: 'Quitter', no: 'Continuer la séance', act: 'quit' }; render(); break;
     case 'quit': quit(); break;
@@ -1039,17 +1403,19 @@ document.addEventListener('click', e => {
       break;
     case 'import': modal = { type: 'io', mode: 'import' }; render(); break;
     case 'do-import': {
-      try { const x = JSON.parse(document.getElementById('io').value); if (!x || x.v !== 1) throw new Error(); S = Object.assign(E.blank(), x); save(); modal = null; planned = null; V = { view: S.level === null ? 'intro' : 'home' }; render(true); }
-      catch (err) { modal.err = 'Ce texte n’est pas une progression valide.'; render(); }
+      try { const x = JSON.parse(document.getElementById('io').value), bad = CD.validate(x); if (bad) throw new Error(bad); S = adopt(x); save(); modal = null; planned = null; V = { view: S.level === null ? 'intro' : 'home' }; render(true); }
+      catch (err) { modal.err = 'Ce texte n’est pas une progression valide.' + (err && err.message && !/JSON|token/i.test(err.message) ? ' ' + err.message : ''); render(); }
       break;
     }
     case 'ask-reset': modal = { type: 'confirm', title: 'Tout effacer ?', text: 'Ta progression, ta série, tes favoris et ton carnet d’erreurs seront supprimés de cet appareil.', yes: 'Tout effacer', no: 'Annuler', act: 'reset' }; render(); break;
-    case 'reset': { const keep = { goal: S.goal, rate: S.rate, lang: S.lang, accent: S.accent, engine: S.engine, heard: S.heard, mode: S.mode }; S = Object.assign(E.blank(), keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
+    case 'reset': { const keep = { goal: S.goal, rate: S.rate, lang: S.lang, accent: S.accent, engine: S.engine, heard: S.heard, mode: S.mode }; S = adopt(keep); save(); modal = null; planned = null; V = { view: 'intro' }; render(true); break; }
   }
 });
 // Garder le panneau des réglages ouvert quand la page est redessinée.
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('settings')) V.setOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
+  if (e.target.id === 'lq') { V.lq = e.target.value; const l = document.getElementById('llist'); if (l) l.innerHTML = lexRows(); return; }
+  if (e.target.id === 'talk-in' && talk) { talk.typed = e.target.value; const c = document.getElementById('talk-send'); if (c) c.disabled = !talk.typed.trim(); return; }
   if (e.target.id === 'vq') { V.vq = e.target.value; const l = document.getElementById('vlist'); if (l) l.innerHTML = verbButtons(); return; }
   if (e.target.id === 'say' && cur) {
     cur.typed = e.target.value;
@@ -1069,6 +1435,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && modal) { modal = null; render(); return; }
   if (e.key !== 'Enter' || e.shiftKey || modal || e.isComposing) return;
+  if (V.view === 'talk' && talk && !talk.summary) { if (e.target.id === 'talk-in' && !talk.checked) { e.preventDefault(); talkCheck(false); } else if (talk.checked && !talk.busy && e.target.tagName !== 'BUTTON') { e.preventDefault(); talkNext(false); } return; }
   if (V.view !== 'lesson' && V.view !== 'test') return;
   if (e.target.tagName === 'BUTTON' && e.target.id !== 'say') return;
   if (!cur) return;

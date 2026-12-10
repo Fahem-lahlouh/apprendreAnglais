@@ -40,7 +40,14 @@ const ids = new Set(M.ids.split(' '));
 const missing = texts.filter(t => !ids.has(t.id));
 ok(missing.length === 0, `manifeste : ${missing.length} texte(s) sans audio, ex. ${missing.slice(0, 3).map(t => t.text).join(' / ')} → relancer tools/gen_audio.py`);
 eq(M.count, ids.size, 'manifeste : compteur');
-for (const acc of Object.keys(M.voices)) {
+// Livraison : chaque paquet annoncé par le manifeste est présent, intact (SHA-256) et découpable.
+const delivery = require('../tools/check-audio.js').check();
+ok(delivery.errors.length === 0, `paquets audio : ${delivery.errors.slice(0, 3).join(' ; ')}`);
+ok(delivery.packs === 32 && delivery.clips > 1000, 'paquets audio : 32 paquets présents');
+// Les enregistrements sources (audio/us, audio/uk) ne sont pas dans l'archive de livraison : on ne les contrôle que s'ils sont là.
+const HAS_SRC = Object.keys(M.voices).every(acc => fs.existsSync(path.join(__dirname, '..', 'audio', acc)));
+if (!HAS_SRC) console.log(' · enregistrements sources absents (archive de livraison) : contrôle des paquets seulement');
+for (const acc of HAS_SRC ? Object.keys(M.voices) : []) {
   let bad = 0;
   for (const id of ids) {
     const p = path.join(__dirname, '..', 'audio', acc, id + '.mp3');
@@ -55,7 +62,7 @@ for (const acc of Object.keys(M.voices)) {
 }
 
 // paquets : chaque paquet est exactement la concaténation annoncée par le manifeste
-for (const acc of Object.keys(M.voices)) {
+for (const acc of HAS_SRC ? Object.keys(M.voices) : []) {
   let bad = 0, n = 0;
   for (const [c, list] of Object.entries(M.packs[acc])) {
     const pack = fs.readFileSync(path.join(__dirname, '..', 'audio', `${acc}-${c}.mp3`));

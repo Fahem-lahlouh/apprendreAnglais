@@ -2,6 +2,9 @@
 
 Date : 9 décembre 2026. Branche : `claude/sweet-babbage-ocvfn1`.
 
+> Mise à jour du 10 décembre 2026 : l'état réel après la V3 (vocabulaire, temps, conversations, cartes,
+> enregistrement de la voix), la recette Q01–Q35 et les limites sont dans [`V3.md`](V3.md).
+
 Ce document répond à la première étape demandée : auditer l'existant avant toute grosse modification, proposer une architecture et une feuille de route réalistes, puis corriger en priorité la lecture audio. La phase 1 (audio) est réalisée et testée ; son bilan est en fin de document (§ 10).
 
 ---

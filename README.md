@@ -24,6 +24,14 @@ avec trois objectifs : voyager, travailler, comprendre.
   (accent américain ou britannique), en vitesse normale ou lente, phrase entière ou
   mot par mot. Si un son ne peut pas être joué, la page le dit et propose un diagnostic.
 - 126 exercices, 17 fiches de grammaire, thèmes Voyage / Boulot / Quotidien.
+- **Vocabulaire en contexte** : 40 mots et expressions (travail, informatique, réunions, voyage,
+  quotidien), par sens, avec construction, exemple, pièges, collocations, français et arabe.
+- **Comprendre les temps** : 4 comparaisons (dont past continuous / past simple / used to) avec frise,
+  contrastes et phrases à écrire.
+- **Conversations guidées** : 4 situations de 5 répliques à écrire soi-même, avec un verdict
+  (juste, juste mais moins naturel, registre, grammaire, sens, ou « impossible à évaluer »).
+- **Favoris, statuts et révisions** communs aux mots, verbes, règles et temps.
+- **S'enregistrer et se réécouter** : sans note de prononciation, rien n'est envoyé ni conservé.
 
 L'audit de l'existant, l'architecture cible et la feuille de route vers la plateforme
 complète (A0 à C1, arabe, prononciation, verbes, anglais IT…) sont dans
@@ -31,9 +39,18 @@ complète (A0 à C1, arabe, prononciation, verbes, anglais IT…) sont dans
 
 ## Utiliser
 
-Ouvre `index.html` dans un navigateur : aucune installation, aucun serveur.
-La progression est enregistrée dans le navigateur (bouton « Copier ma progression »
-pour la transférer sur un autre appareil).
+L'appli doit être servie en **HTTP ou HTTPS**. Ouverte par double-clic (`file://`), elle s'affiche,
+mais le navigateur bloque le chargement des enregistrements : elle le dit et passe à la voix du
+navigateur, moins bonne.
+
+```
+npm ci        # une fois : installe Playwright, seul outil de test
+npm start     # sert l'appli sur http://localhost:8080/
+```
+
+Aucune compilation. La progression est enregistrée dans le navigateur (bouton « Copier ma
+progression » pour la transférer sur un autre appareil). Le micro (s'enregistrer pour se
+réécouter) demande HTTPS ou `localhost`.
 
 Publiée comme artefact Claude, la page utilise en plus, quand ils sont disponibles :
 la correction des phrases libres par Claude, la voix de Claude pour les phrases sans
@@ -49,19 +66,30 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `js/data.js` : le contenu (exercices, fiches, mini-test)
 - `js/engine.js` : le moteur (normalisation, correction expliquée, adaptation, série)
 - `js/audio.js` : la lecture audio (enregistrements → voix Claude → voix du navigateur)
+- `js/cards.js` : favoris, statuts, révisions espacées, conversion de l'ancienne sauvegarde, fusion entre appareils
+- `js/lexicon.js`, `js/tenses.js`, `js/scenarios.js` : vocabulaire, temps et conversations
+- `js/judge.js` : verdict d'une phrase libre ; `js/recorder.js` : enregistrement de la voix
 - `js/app.js` : l'interface
 - `audio/us`, `audio/uk` : les enregistrements MP3 sources ; `audio/us-*.mp3`, `audio/uk-*.mp3` : les paquets chargés par l'appli (`tools/pack_audio.py`) ; `audio/manifest.js` : leur contenu
-- `tools/` : génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
+- `tools/` : serveur local (`serve.js`), contrôle des paquets audio (`check-audio.js`), archive de livraison (`bundle.js`), génération (`gen_audio.py`) et vérification (`verify_audio.py`) des enregistrements
 - `tests/` : moteur, audio, et test de bout en bout dans Chromium
+- `docs/V3.md` : état réel, tickets, recette Q01–Q35, procédure de test sur iPhone, limites
 - `docs/AUDIT.md` : audit, architecture cible, feuille de route
 - `docs/DESIGN.md` : refonte de l'interface (audit des écrans, système de design, vérifications, limites) ; captures dans `docs/captures/`
 
 ## Tests
 
 ```
-npm test       # moteur de correction + audio + contenu + verbes + leçons (Node seul)
-npm run e2e    # audio, verbes et parcours complet de l'interface dans Chromium (Playwright)
+npm ci             # installe la version exacte de Playwright (package-lock.json)
+npm test           # moteur, audio, contenu, verbes, leçons, cartes et verdicts (Node seul)
+npm run e2e        # audio, verbes, interface et fonctions V3 dans Chromium (Playwright)
+npm run audio:check  # chaque paquet audio est présent et intact (empreintes SHA-256)
+npm run bundle     # dist/anglais-pas-a-pas.zip : archive complète, audio compris
 ```
+
+`npm run e2e` a besoin d'un Chromium : `npx playwright install chromium` s'il n'y en a pas.
+L'archive de livraison contient les paquets audio mais pas les enregistrements sources
+(`audio/us/`, `audio/uk/`) : `npm test` contrôle alors les paquets seuls et le dit.
 
 ## Audio
 

@@ -4,12 +4,25 @@ Chaque fichier a été retranscrit par Whisper (faster-whisper, modèle `small.e
 
 | | Contrôlés | Retranscription identique | Écarts restants |
 |---|---|---|---|
-| Phrases (US + UK) | 488 | 488 (100.0 %) | 0 |
-| Mots isolés (US + UK) | 822 | 729 (88.7 %) | 93 |
+| Phrases (US + UK) | 804 | 796 (99.0 %) | 8 |
+| Mots isolés (US + UK) | 856 | 762 (89.0 %) | 94 |
 
-Fichiers corrigés par régénération : 274.
+Fichiers corrigés par régénération : 311.
 
 Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe aussi, surtout sur les phrases très courtes, les noms propres et les mots isolés (le contrôle des mots est donc indicatif). Les écarts sont listés ci-dessous pour une écoute humaine.
+
+## Phrases
+
+| Fichier | Texte attendu | Retranscription | WER |
+|---|---|---|---|
+| us/09b1debd | on schedule | Unschedule. | 1.00 |
+| uk/261d90e9 | work on | Work One | 0.50 |
+| us/80a34127 | listen to | Listen, Sunlei. | 0.50 |
+| uk/b91a648a | Yesterday I fixed the login bug. | Yesterday I fixed the log in bug. | 0.33 |
+| us/ae149a6e | We eventually found the cause. | We eventually found the cars. | 0.20 |
+| us/d1156627 | That's forty pounds, please. | That's 40 pounds, please. | 0.20 |
+| uk/09e22d6b | I can't reproduce the bug. | I can't reproduce the bark. | 0.17 |
+| uk/cf5400fa | I was working on a bug when my colleague called me. | I was working on a buck when my colleague called me. | 0.09 |
 
 ## Mots isolés
 
@@ -62,6 +75,7 @@ Un écart n'est pas forcément une erreur de prononciation : Whisper se trompe a
 | uk/b401e629 | tea | T | 1.00 |
 | uk/b40eb21c | the | So... | 1.00 |
 | uk/b6032c0f | hour | Aww. | 1.00 |
+| uk/c1948a38 | book | oof | 1.00 |
 | uk/c7eb512c | were | wha | 1.00 |
 | uk/d3ad6a29 | met | Matt | 1.00 |
 | uk/dd1c9ddc | Sam | Some | 1.00 |

@@ -136,16 +136,16 @@ async function answerRight(page) {
     ok(await page.locator('.keep').count() === 1 && await page.locator('.stepper [aria-selected="true"]').textContent().then(t => t.includes('Retenir')), T('après les exercices : synthèse « Retenir »'));
     await page.click('[data-act="rev-toggle"]');
     S = await state(page);
-    ok(S.rev && S.rev.there, T('synthèse : leçon ajoutée aux révisions'));
+    ok(S.v === 2 && S.cards['rule:there'] && S.cards['rule:there'].due === E.day(), T('synthèse : leçon ajoutée aux révisions (carte « règle »)'));
     await page.click('.nav [data-v="path"]');
     await page.click('.lv-tabs [data-v="1"]');
     ok(await page.locator('.steps li.done').count() === 1, T('parcours : la leçon apparaît « Terminée »'));
 
     // révisions : données réelles
     await page.click('.nav [data-v="review"]');
-    const due = Object.values(S.items).filter(x => x.box < 5 && x.due <= E.day()).length;
-    ok(+(await page.locator('.stats3 .stat b').first().textContent()) === due, T(`révisions : ${due} phrase(s) dues, chiffre calculé sur les réponses`));
-    ok((await page.locator('.screen').textContent()).includes('Leçons que tu veux revoir'), T('révisions : la leçon ajoutée y figure'));
+    const due = Object.values(S.items).filter(x => x.box < 5 && x.due <= E.day()).length + Object.values(S.cards).filter(c => c.due && c.due <= E.day()).length;
+    ok(+(await page.locator('.stats3 .stat b').first().textContent()) === due, T(`révisions : ${due} phrase(s) et carte(s) dues, chiffre calculé sur les réponses`));
+    ok((await page.locator('#due-cards').textContent()).includes('There is'), T('révisions : la leçon ajoutée y figure'));
     ok(await page.locator('.note').count() >= 1, T('révisions : carnet d’erreurs rempli par la vraie erreur'));
     ok(await noOverflow(page), T('révisions : pas de défilement horizontal'));
     await shot('reviser');
@@ -153,12 +153,12 @@ async function answerRight(page) {
     // verbes : favoris et statut
     await page.click('.nav [data-v="practice"]');
     await page.click('[data-act="go"][data-v="verbs"]');
-    await page.click('.vrow [data-k="v:go"]');
+    await page.click('.vrow [data-k="verb:go"]');
     await page.click('.vmain[data-v="go"]');
-    await page.click('.vmodal [data-act="vstat"][data-v="known"]');
+    await page.click('.vmodal [data-act="cstat"][data-v="known"]');
     await page.click('.sheet-head [data-act="close"]');
     S = await state(page);
-    ok(S.fav['v:go'] === 1 && S.vst.go === 'known', T('verbes : favori et statut « appris » enregistrés'));
+    ok(S.cards['verb:go'].fav === true && S.cards['verb:go'].st === 'known', T('verbes : favori et statut « appris » enregistrés'));
     await page.click('[data-act="vfilter"][data-v="fav"]');
     ok(await page.locator('#vlist .vmain').count() === 1, T('verbes : filtre « Favoris »'));
     await shot('verbes');
@@ -202,13 +202,20 @@ async function answerRight(page) {
   page.on('pageerror', e => errs.push('ancien état ' + e));
   const old = { v: 1, level: 1, placement: { level: 1 }, xp: 120, streak: 3, best: 4, lastDay: E.addDays(E.day(), -1), days: {}, sd: { [E.addDays(E.day(), -1)]: 1 }, goal: 40, theme: 'all', rate: 0.9,
     tags: { be: { s: 0.8, n: 6, ko: 1 }, prep: { s: 0.4, n: 5, ko: 3 } }, items: { b1: { box: 2, due: E.day(), n: 2, ok: 2, ko: 0, last: 1 }, b2: { box: 4, due: E.addDays(E.day(), 3), n: 4, ok: 4, ko: 0, last: 2 } },
+    fav: { 'v:take': 1 }, vst: { take: 'known', go: 'doing' }, rev: { be: E.addDays(E.day(), -1) },
     hist: [{ t: 1, id: 'b1', l: 0, ok: true }, { t: 2, id: 'b2', l: 0, ok: false }], mistakes: [{ t: 1, id: 'b2', user: 'We is from France', right: 'We are from France.', why: 'we → are', tag: 'be' }], sessions: 2, updated: 5 };
   await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify(old)]);
   await page.goto(url);
   ok(await page.locator('.today').count() === 1 && (await page.locator('.streak-chip').textContent()).trim() === '3', 'ancien état : accueil affiché, série de 3 jours conservée');
   ok((await page.locator('.review-mini').textContent()).includes('1 phrase'), 'ancien état : 1 phrase à réviser aujourd’hui');
   await page.click('.nav [data-v="review"]');
-  ok(await page.locator('.rowcard').count() === 1 && (await page.locator('.rowcard').textContent()).includes('Prépositions'), 'ancien état : notion fragile (prépositions) listée');
+  ok(await page.locator('ul.list:not(#due-cards) .rowcard').count() === 1 && (await page.locator('ul.list:not(#due-cards) .rowcard').textContent()).includes('Prépositions'), 'ancien état : notion fragile (prépositions) listée');
+  const mig = await page.evaluate(k => ({ now: JSON.parse(localStorage.getItem(k)), backup: JSON.parse(localStorage.getItem('anglais-pas-a-pas.backup-v1')) }), KEY);
+  ok(mig.backup && mig.backup.v === 1 && mig.backup.fav['v:take'] === 1 && mig.backup.xp === 120, 'ancien état : copie de la sauvegarde v1 gardée avant conversion');
+  ok((await page.locator('#favs').textContent()).includes('to take') && (await page.locator('#due-cards').textContent()).includes('be'), 'ancien état : favori (verbe) et leçon à revoir repris dans les révisions');
+  await page.click('.nav [data-v="profile"]'); await page.click('.nav [data-v="review"]');
+  const now = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+  ok(now.xp === 120 && now.streak === 3 && now.items.b2.box === 4 && now.mistakes.length === 1 && now.tags.prep.ko === 3, 'ancien état : XP, série, phrases, erreurs et notions identiques après conversion');
   await page.click('[data-act="review-go"]');
   ok(await page.locator('.ex-top .segs span').count() === 1, 'ancien état : la révision contient exactement la phrase due');
   await ctx.close();

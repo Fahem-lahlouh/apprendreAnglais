@@ -74,6 +74,7 @@ const MESSAGES = {
   not_allowed: "Le navigateur a bloqué le son. Touche à nouveau le bouton.",
   no_start: "La lecture n'a pas démarré.",
   missing: "L'enregistrement n'a pas pu être chargé.",
+  local_file: "La page est ouverte comme un simple fichier : le navigateur bloque le chargement des enregistrements. Ouvre l'appli en ligne, ou lance « npm start » puis http://localhost:8080.",
   network: "L'enregistrement n'a pas pu être chargé (connexion ?).",
   not_granted: "La voix Claude est désactivée pour cette page.",
   busy: "La voix Claude est occupée (dictée en cours).",
@@ -187,6 +188,8 @@ function createPlayer(opts) {
 
   function viaFile(text, accent, rate, my) {
     const id = audioId(text);
+    // En file://, fetch() est bloqué par le navigateur : inutile d'essayer, et le message doit le dire.
+    if (win.location && win.location.protocol === 'file:') return Promise.reject({ code: 'local_file' });
     if (!ids.has(id)) return Promise.reject({ code: 'missing' });
     const voices = (manifest.voices || {});
     const acc = voices[accent] ? accent : Object.keys(voices)[0];

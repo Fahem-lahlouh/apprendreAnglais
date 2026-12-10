@@ -7,6 +7,9 @@ const D = require(path.join(__dirname, '../js/data.js'));
 const E = require(path.join(__dirname, '../js/engine.js'));
 const A = require(path.join(__dirname, '../js/audio.js'));
 const V = require(path.join(__dirname, '../js/verbs.js'));
+const LX = require(path.join(__dirname, '../js/lexicon.js'));
+const TN = require(path.join(__dirname, '../js/tenses.js'));
+const SC = require(path.join(__dirname, '../js/scenarios.js'));
 
 // Phrase du test audio (js/app.js, TEST_PHRASE).
 const UI_PHRASES = ['Hello! Can you hear me?'];
@@ -37,6 +40,18 @@ function collect() {
   words.forEach(w => add(w === 'i' ? 'I' : w, 'w'));
   // Formes des verbes (base, prétérit, participe passé) de la rubrique Verbes.
   for (const v of V.VERBS) for (const f of [v.base, v.past, v.pp]) f.split(' / ').forEach(w => add(w, 'w', 'verb'));
+  // Vocabulaire, comparaisons de temps, conversations : mots, exemples, expressions, répliques et réponses modèles.
+  for (const e of LX.ENTRIES) {
+    add(e.w.replace(' someone ', ' you '), e.w.includes(' ') ? 's' : 'w', 'v3');
+    for (const s of e.senses) { add(s.ex[0], 's', 'v3'); for (const c of s.col || []) add(c[0], 's', 'v3'); }
+  }
+  for (const c of TN.LIST) {
+    add(c.story.en.replace(' — ', ' '), 's', 'v3');
+    for (const m of c.more) add(m[0], 's', 'v3');
+    for (const q of c.quiz) add(q.s.replace('___', q.o[q.a]), 's', 'v3');
+    for (const k of c.make) add(k.en.split('|')[0], 's', 'v3');
+  }
+  for (const s of SC.LIST) for (const t of s.turns) { add(t.en, 's', 'v3'); add(t.models.split('|')[0], 's', 'v3'); }
   return out;
 }
 if (require.main === module) process.stdout.write(JSON.stringify(collect(), null, 0));
