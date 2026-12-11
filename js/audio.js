@@ -62,6 +62,14 @@ function pickVoice(voices, accent) {
   return en.slice().sort((a, b) => score(b) - score(a))[0];
 }
 // Ordre des moteurs à essayer, selon la préférence et ce qui a échoué pendant la session.
+// Région d'une voix du navigateur → 'us', 'uk', ou null quand ce n'est ni l'un ni l'autre (en-AU, en-IN, inconnue…).
+function playedAccent(lang) { return /^en[-_](GB|UK)/i.test(lang || '') ? 'uk' : /^en[-_]US/i.test(lang || '') ? 'us' : null; }
+// Voix du navigateur disponibles par accent : { us: [noms], uk: [noms], other: [noms] }.
+function voicesByAccent(voices) {
+  const out = { us: [], uk: [], other: [] };
+  for (const v of voices || []) if (/^en([-_]|$)/i.test(v.lang || '')) out[playedAccent(v.lang) || 'other'].push(v.name + ' (' + v.lang + ')');
+  return out;
+}
 function engineOrder(pref, avail, broken) {
   const all = ['file', 'claude', 'browser'];
   const ok = e => avail[e] && !(broken && broken[e]);
@@ -285,7 +293,7 @@ function createPlayer(opts) {
         let started = false, endRes;
         const ended = new Promise(r => { endRes = r; });
         const timer = setTimeout(() => { if (!started) { try { synth.cancel(); } catch (e) { /* rien */ } reject({ code: voices.length ? 'no_start' : 'no_voice' }); } }, P.timeouts.browser);
-        u.onstart = () => { if (my !== token) return; started = true; clearTimeout(timer); resolve({ ended, voice: v ? v.name + ' (' + v.lang + ')' : u.lang }); };
+        u.onstart = () => { if (my !== token) return; started = true; clearTimeout(timer); resolve({ ended, voice: v ? v.name + ' (' + v.lang + ')' : u.lang, lang: v ? v.lang : '' }); };
         u.onend = () => { if (!started) { started = true; clearTimeout(timer); resolve({ ended, voice: v && v.name }); } endRes('completed'); };
         u.onerror = e => {
           clearTimeout(timer);
@@ -330,10 +338,12 @@ function createPlayer(opts) {
         P.current = { text, speed, engine: eng };
         delete P.broken[eng]; P.fails[eng] = 0;
         log({ engine: eng, ok: true, ms: Date.now() - t0, text, detail: r.voice || r.accent || '', via: r.via || '' });
-        P.last = { text, engine: eng, speed, accent };
+        // Accent réellement joué : celui du fichier, ou la région de la voix du navigateur ; la voix Claude n'en garantit aucun.
+        const played = eng === 'file' ? (r.accent === 'uk' ? 'uk' : 'us') : eng === 'browser' ? playedAccent(r.lang) : null;
+        P.last = { text, engine: eng, speed, accent, played, voice: r.voice || '' };
         emit();
         r.ended.then(() => { if (my === token && P.current) { P.current = null; emit(); } });
-        return { ok: true, engine: eng, tried, ended: r.ended };
+        return { ok: true, engine: eng, tried, ended: r.ended, accent, played, voice: r.voice || '' };
       } catch (e) {
         const code = (e && e.code) || 'failed';
         if (code === 'aborted' && my !== token) return { ok: false, code };
@@ -363,5 +373,5 @@ function createPlayer(opts) {
   return P;
 }
 
-return { audioKey, audioId, wordsOf, rateFor, pickVoice, engineOrder, message, createPlayer, RATES };
+return { audioKey, audioId, wordsOf, rateFor, pickVoice, playedAccent, voicesByAccent, engineOrder, message, createPlayer, RATES };
 });

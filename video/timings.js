@@ -1,0 +1,3 @@
+/* Durées réelles des phrases de chaque vidéo (secondes). Fichier écrit par tools/gen_video.py : ne pas modifier à la main. */
+(function (root) { const T = {"a1-new-job": {"dur": 17.11, "cues": [[0.7, 2.27], [2.87, 4.05], [4.65, 7.16], [7.76, 9.93], [10.53, 12.76], [13.36, 16.11]]}, "a2-lost-keys": {"dur": 21.46, "cues": [[0.7, 4.03], [4.63, 8.34], [8.94, 11.14], [11.74, 13.69], [14.29, 16.92], [17.52, 20.46]]}, "b1-login-bug": {"dur": 28.52, "cues": [[0.7, 5.33], [5.93, 10.07], [10.67, 16.46], [17.06, 22.55], [23.15, 27.52]]}};
+if (typeof module === 'object' && module.exports) module.exports = T; else root.VIDEO_TIMINGS = T; })(typeof self !== 'undefined' ? self : this);

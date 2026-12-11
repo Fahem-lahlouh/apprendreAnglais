@@ -37,6 +37,15 @@ avec trois objectifs : voyager, travailler, comprendre.
   Chaque fiche donne le mot, son pluriel, la traduction française et arabe, la prononciation écrite dans les
   deux alphabets, l'écoute normale et lente, et deux phrases. Exercices avec l'image : image → mot,
   mot → image, écouter → image, le mot dans une phrase, écrire le mot, écrire la phrase. Détails et limites : `docs/V4.md`.
+- **Accent américain ou britannique** (V5) : un réglage clair, appliqué partout sans recharger, avec mots d'essai,
+  comparaison US / UK sur les fiches, aide écrite britannique pour 28 mots, et un message quand l'appareil doit
+  lire avec une autre voix que celle demandée.
+- **Mots par niveau** (V5) : 397 verbes, noms, adjectifs, adverbes, prépositions, connecteurs et expressions classés de
+  A0 à C1 (niveaux proposés par l'appli), avec filtres par niveau, catégorie, thème et état, exemple traduit, écoute,
+  favori et révision. Chaque mot réutilise sa fiche et sa carte existantes.
+- **Comprendre des vidéos** (V5) : 3 vidéos originales (voix américaine de synthèse). On prépare 5 mots, on regarde
+  sans sous-titres, on raconte par écrit ou à l'oral, on reçoit un retour fondé sur des points-clés validés (sans note
+  chiffrée), on réécoute avec sous-titres, puis on redit. Détails, droits et limites : `docs/V5.md`.
 - **100 verbes** (50 irréguliers, 50 réguliers) avec leurs trois formes, 10 temps conjugués et l'écoute.
 - **Favoris, statuts et révisions** communs aux mots, verbes, règles, temps et expressions enregistrées.
 - **S'enregistrer et se réécouter** : sans note de prononciation, rien n'est envoyé ni conservé.
@@ -78,6 +87,8 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `js/lexicon.js`, `js/tenses.js`, `js/scenarios.js` : vocabulaire, temps et conversations
 - `js/dict.js` : dictionnaire contextuel (glossaire, formes → mot de base, constructions, passages)
 - `js/pictures.js` : cartes illustrées (fiches, thèmes, validation, recherche) ; `img/vocab/` : les images
+- `js/catalog.js` : catalogue des mots par niveau (A0 à C1), bâti sur les fiches existantes
+- `js/videos.js` : vidéos, points-clés validés, correction d'un résumé ; `video/` : les fichiers MP4, les affiches et les repères de temps
 - `js/verbs.js` : les 100 verbes et la conjugaison
 - `js/judge.js` : verdict d'une phrase libre ; `js/recorder.js` : enregistrement de la voix
 - `js/app.js` : l'interface
@@ -86,6 +97,7 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 - `tests/` : moteur, audio, et test de bout en bout dans Chromium
 - `docs/V3.md` : état réel, tickets, recette Q01–Q35, procédure de test sur iPhone, limites
 - `docs/V4.md` : vocabulaire illustré et 100 verbes (écart avec le pack V4, recette T01–T25, limites) ; `docs/v4/` : listes candidates du pack et rapport d'import
+- `docs/V5.md` : accent US / UK, mots par niveau, vidéos (réemploi, fichiers, fonctions, tests par phase, droits, limites)
 - `docs/AUDIT.md` : audit, architecture cible, feuille de route
 - `docs/DESIGN.md` : refonte de l'interface (audit des écrans, système de design, vérifications, limites) ; captures dans `docs/captures/`
 
@@ -93,8 +105,8 @@ Pas de son ? Réglages → « Tester le son » indique quel moteur fonctionne su
 
 ```
 npm ci             # installe la version exacte de Playwright (package-lock.json)
-npm test           # moteur, audio, contenu, verbes, leçons, cartes, dictionnaire, images et import (Node seul)
-npm run e2e        # audio, verbes, interface, fonctions V3, dictionnaire et galerie illustrée dans Chromium (Playwright)
+npm test           # moteur, audio, contenu, verbes, leçons, cartes, dictionnaire, images, import et V5 (Node seul)
+npm run e2e        # audio, verbes, interface, V3, dictionnaire, galerie illustrée et V5 (iPhone émulé + ordinateur) dans Chromium
 npm run import:check # contrôle des listes candidates du pack V4 (ne publie rien)
 npm run audio:check  # chaque paquet audio est présent et intact (empreintes SHA-256)
 npm run bundle     # dist/anglais-pas-a-pas.zip : archive complète, audio compris

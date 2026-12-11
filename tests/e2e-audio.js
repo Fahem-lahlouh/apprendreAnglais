@@ -138,7 +138,7 @@ const FAKE_SYNTH = `(() => {
     // accent UK
     await page.click('.nav [data-v="profile"]');
     await page.click('details.settings summary');
-    await page.selectOption('#accent', 'uk');
+    await page.click('[data-act="set-accent"][data-v="uk"]');
     await openEx(page);
     await page.locator('.course [data-act="say"]').first().click();
     await page.waitForSelector('.course [data-act="say"][aria-pressed="true"]', { timeout: 6000 }).catch(() => {});

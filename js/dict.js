@@ -528,6 +528,88 @@ scotland|name|Écosse|اسكتلندا
 spain|name|Espagne|إسبانيا
 york|name|New York (ville)|نيويورك
 renault|name|Renault (entreprise)|رونو (شركة)
+half|n|moitié|نصف
+dance|v|danser|يرقص
+dance|n|danse|رقص
+chance|n|chance, occasion|فرصة
+bath|n|bain|حمّام (استحمام)
+student|n|étudiant, élève|طالب
+mobile|n|téléphone portable|هاتف محمول
+garage|n|garage|مرأب
+vitamin|n|vitamine|فيتامين
+privacy|n|vie privée, confidentialité|خصوصية
+leisure|n|loisirs, temps libre|وقت الفراغ
+downtown|adv|en centre-ville|في وسط المدينة
+hi|int|salut|مرحبًا
+alex|name|Alex (prénom)|أليكس (اسم)
+couldn't|aux|ne pouvait pas, n’a pas pu (could not)|لم يستطع
+while|conj|pendant que|بينما
+finally|adv|finalement, enfin|أخيرًا
+sign|v|signer ; sign in = se connecter|يوقّع ؛ يسجّل الدخول
+roll|v|rouler ; roll back = revenir en arrière|يتدحرج ؛ يتراجع عن
+disappear|v|disparaître|يختفي
+teammate|n|coéquipier, collègue d’équipe|زميل في الفريق
+review|v|relire, vérifier|يراجع
+review|n|relecture, revue|مراجعة
+stand-up|n|point d’équipe quotidien (réunion debout)|اجتماع يومي قصير
+others|pron|les autres, d’autres|الآخرون
+application|n|application ; candidature|تطبيق ؛ طلب توظيف
+notice|v|remarquer|يلاحظ
+recent|adj|récent|حديث
+confirm|v|confirmer|يؤكّد
+prepare|v|préparer|يحضّر
+message|n|message|رسالة
+over|prep|au-dessus de ; plus de|فوق ؛ أكثر من
+over|adv|là-bas (over there) ; terminé|هناك ؛ انتهى
+someone|pron|quelqu’un|شخص ما
+root|n|racine|جذر
+trade-off|n|compromis, arbitrage|موازنة
+between|prep|entre|بين
+speed|n|vitesse|سرعة
+quality|n|qualité|جودة
+either|det|l’un ou l’autre ; non plus|أيّ من الاثنين ؛ أيضًا (في النفي)
+neither|det|ni l’un ni l’autre|لا هذا ولا ذاك
+after|prep|après|بعد
+class|n|cours, classe|صف، درس
+sport|n|sport|رياضة
+number|n|numéro ; nombre|رقم ؛ عدد
+idea|n|idée|فكرة
+question|n|question|سؤال
+photo|n|photo|صورة
+film|n|film|فيلم
+screen|n|écran|شاشة
+short|adj|court|قصير
+risk|n|risque|خطر
+claim|n|affirmation ; réclamation|ادعاء ؛ مطالبة
+data|n|données|بيانات
+clearly|adv|clairement|بوضوح
+investigate|v|examiner, enquêter sur|يفحص، يحقّق في
+suggest|v|proposer, suggérer|يقترح
+prioritize|v|traiter en priorité, hiérarchiser|يعطي الأولوية لـ
+mitigate|v|atténuer, limiter (un risque)|يخفّف، يحدّ من
+substantiate|v|étayer, justifier par des preuves|يدعم بالأدلة
+articulate|v|formuler clairement, exprimer|يعبّر بوضوح عن
+person|n|personne|شخص
+easy|adj|facile|سهل
+different|adj|différent|مختلف
+reliable|adj|fiable|موثوق
+complex|adj|complexe|معقّد
+scalable|adj|évolutif, qui supporte la montée en charge|قابل للتوسّع
+feasible|adj|réalisable, faisable|قابل للتنفيذ
+ambiguous|adj|ambigu|ملتبس، غامض
+nuanced|adj|nuancé|دقيق، متوازن
+often|adv|souvent|كثيرًا، غالبًا
+probably|adv|probablement|على الأرجح
+consistently|adv|de façon constante, régulièrement|باستمرار، بانتظام
+roughly|adv|à peu près, environ|تقريبًا
+inadvertently|adv|par inadvertance, sans le vouloir|عن غير قصد
+consequently|adv|par conséquent|وبالتالي
+notwithstanding|prep|malgré, nonobstant|على الرغم من
+because|conj|parce que|لأنّ
+if|conj|si|إذا
+however|conj|cependant, toutefois|ومع ذلك
+although|conj|bien que, même si|رغم أنّ
+nevertheless|conj|néanmoins|مع ذلك
 `;
 
 // ---------- base : glossaire, puis verbes, puis fiches de vocabulaire ----------

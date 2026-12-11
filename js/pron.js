@@ -6,6 +6,177 @@
 (function (root) {
 'use strict';
 const RAW = `
+left|lèft|لَفت
+gave|guêïv|غيڤ
+told|tôld|تولد
+showed|chôd|شود
+started|STÂR-tid|ستارتِد
+see|sî|سي
+know|nô|نو
+say|sêï|ساي
+tell|tèl|تَل
+write|raït|رايت
+try|traï|تراي
+test|tèst|تَست
+bring|brinng|برِنغ
+choose|tchouz|تشوز
+drive|draïv|درايڤ
+fall|fôl|فول
+feel|fîl|فيل
+forget|feur-GUÈT|فَرغَت
+lose|louz|لوز
+spend|spènnd|سپَند
+teach|tîtch|تيتش
+wear|ouèr|وَير
+win|ouinn|وِن
+cut|keut|كَت
+hold|hôld|هولد
+grow|grô|غرو
+throw|srô|ثرو
+stand|stannd|ستاند
+change|tchêïndj|تشينج
+move|mouv|موڤ
+stop|stop|ستوپ
+plan|plann|پلان
+travel|TRA-veul|تراڤَل
+stay|stêï|ستاي
+walk|ouôk|ووك
+study|STEU-di|ستَدي
+save|sêïv|سيڤ
+share|chèr|شَير
+add|ad|أد
+click|klik|كلِك
+copy|KO-pi|كوپي
+download|DAOUN-lôd|داونلود
+remember|ri-MÈM-beur|ريمَمبَر
+decide|di-SAÏD|ديسايد
+cook|kouk|كوك
+clean|klîn|كلين
+enjoy|inn-DJOÏ|إنجوي
+turn|teurn|تَرن
+cancel|KANN-seul|كانسَل
+someone|SEUM-oueun|سَموَن
+roll|rôl|رول
+build|bild|بِلد
+looked|loukt|لوكت
+asked|askt|أسكت
+explained|ik-SPLÊÏND|إكسپليند
+arrived|eu-RAÏVD|أرايڤد
+sport|sport|سپورت
+emails|I-mêïlz|إيميلز
+friends|frènndz|فرَندز
+friend|frènnd|فرَند
+well|ouèl|وَل
+door|dôr|دور
+stops|stops|ستوپس
+number|NEUM-beur|نَمبَر
+idea|aï-DI-eu|آيديا
+question|KOUÈS-tcheun|كوَستشَن
+photo|FÔ-tô|فوتو
+film|film|فِلم
+begins|bi-GUINNZ|بيغِنز
+drives|draïvz|درايڤز
+wears|ouèrz|وَيرز
+coat|kôt|كوت
+team|tîm|تيم
+wins|ouinnz|وِنز
+often|O-feun|أوفَن
+prices|PRAÏ-siz|پرايسِز
+price|praïs|پرايس
+hours|AOU-eurz|آوَرز
+teaches|TÎ-tchiz|تيتشِز
+bread|brèd|برَد
+bag|bag|باغ
+grows|grôz|غروز
+password|PASS-oueurd|پاسوَرد
+screen|skrîn|سكرين
+document|DO-kiou-meunt|دوكيومَنت
+folder|FÔL-deur|فولدَر
+seat|sît|سيت
+investigate|inn-VÈS-ti-guêït|إنڤَستيغيت
+suggest|seug-DJÈST|سَغجَست
+short|chôrt|شورت
+prioritize|praï-OR-i-taïz|پرايوريتايز
+mitigate|MI-ti-guêït|مِتيغيت
+mitigates|MI-ti-guêïts|مِتيغيتس
+risk|risk|رِسك
+substantiate|seub-STANN-chi-êït|سَبستانشييت
+claim|klêïm|كليم
+data|DÊÏ-teu|ديتا
+articulate|âr-TI-kiou-lêït|آرتِكيوليت
+articulated|âr-TI-kiou-lêï-tid|آرتِكيوليتِد
+clearly|KLIR-li|كليرلي
+minute|MI-nit|مِنِت
+child|tchaïld|تشايلد
+person|PEUR-seun|پَرسَن
+cloud|klaoud|كلاود
+happy|HA-pi|هاپي
+sad|sad|ساد
+hand|hannd|هاند
+cheap|tchîp|تشيپ
+orange|O-rinndj|أورِنج
+easy|Î-zi|إيزي
+angry|ANN-gri|أنغري
+calm|kâm|كام
+afraid|eu-FRÊÏD|أفريد
+surprised|seur-PRAÏZD|سَرپرايزد
+excited|ik-SAÏ-tid|إكسايتِد
+proud|praoud|پراود
+different|DI-freunt|دِفرَنت
+solution|seu-LOU-cheun|سولوشَن
+confused|keun-FIOUZD|كَنفيوزد
+confident|KONN-fi-deunt|كونفِدَنت
+reliable|ri-LAÏ-eu-beul|ريلايَبل
+server|SEUR-veur|سَرڤَر
+complex|KOMM-plèks|كومپلَكس
+scalable|SKÊÏ-leu-beul|سكيلَبل
+feasible|FÎ-zeu-beul|فيزَبل
+ambiguous|amm-BI-guiou-eus|أمبِغيوَس
+message|MÈ-sidj|مَسِج
+nuanced|NOU-ânnst|نوانست
+over|Ô-veur|أوڤَر
+back|bak|باك
+probably|PRO-beu-bli|پروبَبلي
+consistently|keun-SIS-teunt-li|كَنسِستَنتلي
+roughly|REUF-li|رَفلي
+inadvertently|i-neud-VEUR-teunt-li|إنَدڤَرتَنتلي
+consequently|KONN-si-kouènnt-li|كونسِكوَنتلي
+missed|mist|مِست
+car|kâr|كار
+walks|ouôks|ووكس
+notwithstanding|not-ouiz-STANN-dinng|نوتوِذستاندِنغ
+delay|di-LÊÏ|ديلاي
+because|bi-KOZ|بيكوز
+however|haou-È-veur|هاوَڤَر
+although|ôl-ZÔ|أولذو
+nevertheless|nè-veur-zeu-LÈS|نَڤَرذَلَس
+root|rout|روت
+trade-off|TRÊÏD-of|تريد أوف
+between|bi-TOUÎN|بيتوين
+speed|spîd|سپيد
+quality|KOUO-li-ti|كووليتي
+downtown|daoun-TAOUN|داونتاون
+hi|haï|هاي
+alex|A-lèks|ألَكس
+couldn't|KOU-deunt|كودَنت
+while|ouaïl|وايل
+finally|FAÏ-neu-li|فاينَلي
+stand-up|STANND-eup|ستاند أپ
+users|YOU-zeurz|يوزَرز
+sign|saïn|ساين
+others|EU-zeurz|أذَرز
+received|ri-SÎVD|ريسيڤد
+reviewed|ri-VIOUD|ريڤيود
+application|a-pli-KÊÏ-cheun|أپليكيشَن
+noticed|NÔ-tist|نوتِست
+recent|RÎ-seunt|ريسَنت
+rolled|rôld|رولد
+environment|inn-VAÏ-reun-meunt|إنڤايرَنمَنت
+confirmed|keun-FEURMD|كَنفَرمد
+disappeared|di-seu-PIRD|دِسَپيرد
+prepare|pri-PÈR|پريپَير
+teammate|TÎM-mêït|تيمّيت
+review|ri-VIOU|ريڤيو
 i|aï|آي
 am|am|أَم
 on|onn|أون
@@ -541,23 +712,79 @@ forty|FOR-ti|فورتي
 pounds|paoundz|پاوندز
 past|past|پاست
 day|dèï|دَي
+tomato|teu-MÈÏ-tô|تَمَيتو
+either|Î-zeur|إيذَر
+neither|NÎ-zeur|نيذَر
+after|AF-teur|أفتَر
+ask|ask|أسك
+class|klass|كلاس
+fast|fast|فاست
+half|haf|هاف
+dance|danns|دانس
+chance|tchanns|تشانس
+bath|bass|باث
+student|STOU-deunnt|ستودَنت
+mobile|MÔ-beul|موبَل
+garage|gueu-RÂJ|ڨَراج
+vitamin|VAÏ-teu-minn|ڤايتَمِن
+privacy|PRAÏ-veu-si|پرايڤَسي
+banana|beu-NA-neu|بَنانا
+leisure|LÎ-jeur|ليجَر
 `;
 const PRON = {};
 for (const line of RAW.trim().split('\n')) { const [w, fr, ar] = line.split('|'); PRON[w] = [fr, ar]; }
+// Variante britannique, seulement pour les mots où la différence s'entend nettement. Pour tous les autres mots l'aide écrite
+// est commune aux deux accents (on n'invente pas de différence). La liste de base ci-dessus suit l'usage américain.
+// Rappel général, non répété mot par mot : en britannique le « r » en fin de syllabe ne se prononce presque pas.
+const UK_RAW = `
+water|OUÔ-teu|ووتَه
+schedule|CHÈ-dioul|شَديول
+can't|kânt|كآنت
+tomato|teu-MÂ-tô|تَماتو
+either|AÏ-zeu|آيذَه
+neither|NAÏ-zeu|نايذَه
+past|pâst|پآست
+last|lâst|لآست
+after|ÂF-teu|آفتَه
+afternoon|âf-teu-NOUNN|آفتَنون
+ask|âsk|آسك
+answer|ÂNN-seu|آنسَه
+class|klâss|كلآس
+glass|glâss|ڨلآس
+fast|fâst|فآست
+half|hâf|هآف
+dance|dânns|دآنس
+chance|tchânns|تشآنس
+bath|bâss|بآث
+new|niou|نيو
+tuesday|TIOUZ-dèï|تيوزدَي
+student|STIOU-deunnt|ستيودَنت
+mobile|MÔ-baïl|موبايل
+garage|GA-ridj|ڨارِدج
+vitamin|VI-teu-minn|ڤِتَمِن
+privacy|PRI-veu-si|پرِڤَسي
+banana|beu-NÂ-neu|بَنآنا
+leisure|LÈ-jeu|لَجَه
+`;
+const UK = {};
+for (const line of UK_RAW.trim().split('\n')) { const [w, fr, ar] = line.split('|'); UK[w] = [fr, ar]; }
+const differs = w => !!UK[String(w || '').toLowerCase().replace(/[‘’]/g, "'")];
 
 // Prononciation d'une phrase : mot à mot. Renvoie null si un mot est inconnu (on n'invente rien).
-function pronounce(text) {
+function pronounce(text, accent) {
   const words = String(text || '').toLowerCase().replace(/[‘’]/g, "'").split(/\s+/)
     .map(w => w.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '')).filter(Boolean);
   if (!words.length) return null;
-  const fr = [], ar = [];
+  const fr = [], ar = []; let variant = false;
   for (const w of words) {
-    const p = PRON[w] || PRON[w.replace(/-/g, '')];
+    const p = (accent === 'uk' && UK[w]) || PRON[w] || PRON[w.replace(/-/g, '')];
     if (!p) return null;
+    if (accent === 'uk' && UK[w]) variant = true;
     fr.push(p[0]); ar.push(p[1]);
   }
-  return { fr: fr.join(' '), ar: ar.join(' ') };
+  // variant : au moins un mot a une aide propre à l'accent britannique.
+  return { fr: fr.join(' '), ar: ar.join(' '), variant };
 }
-const API = { PRON, pronounce };
+const API = { PRON, UK, differs, pronounce };
 if (typeof module === 'object' && module.exports) module.exports = API; else root.Pron = API;
 })(typeof self !== 'undefined' ? self : this);

@@ -11,6 +11,9 @@ const LX = require(path.join(__dirname, '../js/lexicon.js'));
 const TN = require(path.join(__dirname, '../js/tenses.js'));
 const SC = require(path.join(__dirname, '../js/scenarios.js'));
 const PX = require(path.join(__dirname, '../js/pictures.js'));
+const CT = require(path.join(__dirname, '../js/catalog.js'));
+const VD = require(path.join(__dirname, '../js/videos.js'));
+const PR = require(path.join(__dirname, '../js/pron.js'));
 
 // Phrase du test audio (js/app.js, TEST_PHRASE).
 const UI_PHRASES = ['Hello! Can you hear me?'];
@@ -55,6 +58,14 @@ function collect() {
   for (const s of SC.LIST) for (const t of s.turns) { add(t.en, 's', 'v3'); add(t.models.split('|')[0], 's', 'v3'); }
   // Vocabulaire illustré : le mot, ses deux phrases, et chaque mot de ces phrases.
   for (const c of PX.CARDS) { add(c.en, 'w', 'v4'); for (const e of c.ex) { add(e.en, 's', 'v4'); for (const w of A.wordsOf(e.en)) add(w === 'i' ? 'I' : w, 'w', 'v4'); } }
+  // V5 : mots et exemples du catalogue par niveaux, mots qui diffèrent entre les deux accents, vidéos (mots-clés, expressions utiles, phrases).
+  for (const e of CT.ENTRIES) { add(e.w, e.w.includes(' ') ? 's' : 'w', 'v5'); add(e.ex.en, 's', 'v5'); for (const w of A.wordsOf(e.ex.en)) add(w === 'i' ? 'I' : w, 'w', 'v5'); }
+  for (const w of Object.keys(PR.UK)) add(w, 'w', 'v5');
+  for (const v of VD.VIDEOS) {
+    for (const k of v.keywords.concat(v.useful)) add(k.en.replace('…', ''), k.en.includes(' ') ? 's' : 'w', 'v5');
+    for (const c of v.cues) { add(c.en, 's', 'v5'); for (const w of A.wordsOf(c.en)) add(w === 'i' ? 'I' : w, 'w', 'v5'); }
+    for (const p of v.points) add(p.model, 's', 'v5');
+  }
   return out;
 }
 if (require.main === module) process.stdout.write(JSON.stringify(collect(), null, 0));

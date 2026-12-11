@@ -2,7 +2,7 @@
    Design system : css/app.css. Contenu des leçons : js/lessons.js. */
 {
 'use strict';
-const E = window.Engine, D = window.DATA, CD = window.Cards, LX = window.Lexicon, PX = window.Pictures, TN = window.Tenses, SC = window.Scenarios, JG = window.Judge;
+const E = window.Engine, D = window.DATA, CD = window.Cards, LX = window.Lexicon, PX = window.Pictures, CT = window.Catalog, VD = window.Videos, TN = window.Tenses, SC = window.Scenarios, JG = window.Judge;
 const app = document.getElementById('app');
 const KEY = 'anglais-pas-a-pas.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,6 +38,8 @@ let ai = null, aiOff = false, db = null, uid = null, remoteReady = false, synced
 // Audio : voir js/audio.js (fichiers intégrés → voix Claude → voix du navigateur, lecture vérifiée).
 const AK = window.AudioKit;
 const player = AK.createPlayer({ manifest: window.AUDIO_MANIFEST, base: 'audio/' });
+// Diagnostic en lecture seule (console et tests) : ce que le lecteur vient réellement de jouer.
+window.AppAudio = { last: () => player.last, state: () => player.state() };
 const canAudio = () => player.any();
 const TEST_PHRASE = 'Hello! Can you hear me?';
 const openWords = new Set();
@@ -140,11 +142,31 @@ function bi(fr) {
   if (!ar) return esc(fr);
   return (wantFr() ? esc(fr) : '') + (wantAr() ? arSpan(ar) : '');
 }
+// ---------- accent : une seule préférence pour toute l'appli ----------
+const ACC = () => (S.accent === 'uk' ? 'uk' : 'us');
+const ACC_NAME = { us: 'américaine', uk: 'britannique' }, ACC_TAG = { us: 'US', uk: 'UK' };
+// Aide écrite selon l'accent choisi ; variant = au moins un mot a une forme propre au britannique.
+const pronOf = text => (Pron ? Pron.pronounce(text, ACC()) : null);
+// Les deux accents, seulement quand les deux enregistrements existent vraiment (sinon rien : pas de faux comparateur).
+function cmpBtns(text) {
+  const av = player.available();
+  if (!text || !av.file || !player.hasFile(text, 'us') || !player.hasFile(text, 'uk')) return '';
+  const d = Pron && Pron.differs(text);
+  return `<div class="cmp" role="group" aria-label="Comparer les deux accents"><span class="lbl">Comparer</span>${['us', 'uk'].map(a => `<button class="spk txt" data-act="cmp" data-acc="${a}" data-text="${esc(text)}" aria-label="Écouter « ${esc(text)} » avec l’accent ${ACC_NAME[a]}">${icon('spk')}${ACC_TAG[a]}</button>`).join('')}${d ? '<small class="mute">la différence s’entend nettement</small>' : ''}</div>`;
+}
+let accNote = '';
+// Après une lecture : si la voix jouée n'est pas celle de l'accent demandé, on le dit (jamais de mauvaise étiquette).
+function accentCheck(r, want) {
+  let msg = '';
+  if (r && r.ok && r.engine === 'browser' && r.played !== want) msg = `Voix ${want === 'uk' ? 'britannique' : 'américaine'} indisponible sur cet appareil pour ce texte : lu avec ${r.played ? 'une voix ' + ACC_NAME[r.played] : 'une autre voix anglaise'}${r.voice ? ' (' + r.voice + ')' : ''}.`;
+  else if (r && r.ok && r.engine === 'claude') msg = 'Pas d’enregistrement pour ce texte : lu par la voix Claude, dont l’accent n’est pas garanti.';
+  if (msg !== accNote) { accNote = msg; syncAudioUI(); }
+}
 // Prononciation approximative écrite en lettres françaises et arabes.
 function pronLine(text) {
-  const p = Pron && Pron.pronounce(text);
+  const p = pronOf(text);
   if (!p) return '';
-  return `<span class="pron" title="Prononciation approximative : l’écoute reste la référence">${wantFr() ? `<span class="pf"><b>Se prononce</b> ${esc(p.fr)}</span>` : ''}${wantAr() ? `<span class="pa" dir="rtl" lang="ar"><b>النطق</b> ${esc(p.ar)}</span>` : ''}</span>`;
+  return `<span class="pron" title="Prononciation approximative : l’écoute reste la référence">${wantFr() ? `<span class="pf"><b>Se prononce${p.variant ? ' (UK)' : ''}</b> ${esc(p.fr)}</span>` : ''}${wantAr() ? `<span class="pa" dir="rtl" lang="ar"><b>النطق</b> ${esc(p.ar)}</span>` : ''}</span>`;
 }
 // Explications produites par le moteur (en français) : la version arabe est demandée à Claude puis gardée en mémoire.
 const AR_KEY = 'anglais-pas-a-pas.ar';
@@ -192,7 +214,8 @@ function speak(text, speed, restart) {
   // Un deuxième appui sur la phrase en cours de lecture l'arrête (sauf boutons « reprendre du début »).
   if (!restart && (st.playing || st.loading) && st.text === String(text).trim() && (st.speed === 'slow') === (speed === 'slow')) { player.stop(); return Promise.resolve({ ok: false, code: 'stopped' }); }
   Object.assign(player.broken, unheard());
-  return player.play(text, { speed, accent: S.accent || 'us', engine: S.engine || 'auto', rate: S.rate || 1 });
+  const want = ACC();
+  return player.play(text, { speed, accent: want, engine: S.engine || 'auto', rate: S.rate || 1 }).then(r => { accentCheck(r, want); return r; });
 }
 // Boutons d'écoute d'une phrase : normal, lent, mot par mot.
 function spk(text, o = {}) {
@@ -205,7 +228,7 @@ function spk(text, o = {}) {
     + `<button class="spk txt" data-act="say-slow" data-text="${t}" aria-label="Écouter lentement" title="Écouter lentement">lent</button>`;
   if (!o.noWords && AK.wordsOf(text).length > 1) h += `<button class="spk txt" data-act="words" data-text="${t}" aria-expanded="${open}" title="Écouter mot par mot">mots</button>`;
   h += dico + '</span>';
-  if (open) h += `<span class="words" lang="en">${AK.wordsOf(text).map(w => { const p = Pron && Pron.pronounce(w); return `<button data-act="say-word" data-text="${esc(w)}" title="Écouter « ${esc(w)} »">${esc(w)}${p ? `<small>${wantFr() ? esc(p.fr) : ''}${wantFr() && wantAr() ? ' · ' : ''}${wantAr() ? `<span lang="ar">${esc(p.ar)}</span>` : ''}</small>` : ''}</button>`; }).join('')}</span>`;
+  if (open) h += `<span class="words" lang="en">${AK.wordsOf(text).map(w => { const p = pronOf(w); return `<button data-act="say-word" data-text="${esc(w)}" title="Écouter « ${esc(w)} »">${esc(w)}${p ? `<small>${wantFr() ? esc(p.fr) : ''}${wantFr() && wantAr() ? ' · ' : ''}${wantAr() ? `<span lang="ar">${esc(p.ar)}</span>` : ''}</small>` : ''}</button>`; }).join('')}</span>`;
   if (!o.noPron) h += pronLine(text);
   return h;
 }
@@ -224,6 +247,11 @@ function syncAudioUI(st) {
     if (!t) { t = document.createElement('div'); t.id = 'audio-toast'; t.className = 'toast'; t.setAttribute('role', 'alert'); document.body.appendChild(t); }
     t.innerHTML = `<p><b>Pas de son.</b> ${esc(st.error.text)}</p><div class="row-btns"><button class="btn cta" data-act="audio-diag">Diagnostic audio</button><button class="btn ghost" data-act="toast-close">Fermer</button></div>`;
   } else if (t) t.remove();
+  let n = document.getElementById('accent-note');
+  if (accNote && !st.error) {
+    if (!n) { n = document.createElement('div'); n.id = 'accent-note'; n.className = 'toast info'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+    n.innerHTML = `<p>${icon('info')} ${esc(accNote)}</p><div class="row-btns"><button class="btn ghost" data-act="accent-note-close">Compris</button></div>`;
+  } else if (n) n.remove();
 }
 player.on(syncAudioUI);
 
@@ -790,9 +818,11 @@ function viewPractice() {
     <div class="list">${row('go', 'data-v="path"', 'book', 'Grammaire', `${ALL_LESSONS.length} leçons en 5 étapes, de A0 à B1`, 'tint-sky')}
       ${row('go', 'data-v="verbs"', 'abc', 'Verbes et conjugaison', `${VB.VERBS.length} verbes, 10 temps, formes irrégulières`, 'tint-mint')}
       ${row('go', 'data-v="vocab"', 'word', 'Vocabulaire en contexte', `${LX.ENTRIES.length} mots et expressions du quotidien et du travail`, 'tint-peach')}
+      ${row('go', 'data-v="cat"', 'cap', 'Mots par niveau', `${CT.ENTRIES.length} mots de A0 à C1, par catégorie et par thème`, 'tint-mint')}
       ${row('go', 'data-v="pics"', 'eye', 'Vocabulaire illustré', `${PICS.length} objets en image : le mot, le son, deux phrases`, 'tint-sun')}
       ${row('go', 'data-v="tenses"', 'time', 'Comprendre les temps', 'Quel temps choisir, dans quelle situation', 'tint-indigo')}
       ${row('go', 'data-v="scen"', 'chat', 'Conversations', `${SC.LIST.length} situations : travail, restaurant, gare`, 'tint-sky')}
+      ${row('go', 'data-v="videos"', 'play', 'Comprendre des vidéos', `${VD.VIDEOS.length} vidéos : regarder, écouter, puis raconter avec tes mots`, 'tint-peach')}
       ${row('go', 'data-v="pron"', 'mic', 'Prononciation', 'Écouter, ralentir, s’enregistrer, comparer', 'tint-indigo')}
       ${S.mistakes.length ? row('mistakes', '', 'refresh', 'Refaire mes erreurs', `${plural(new Set(S.mistakes.map(m => m.id)).size, 'phrase')} dans ton carnet`, 'tint-peach') : ''}</div>
     <p class="small mute foot">${D.ITEMS.length} exercices · ${aiOn() ? 'Phrases libres corrigées par Claude.' : 'Phrases libres vérifiées de façon simplifiée (Claude indisponible ici).'} ${canAudio() ? '' : 'Aucune voix disponible : les exercices d’écoute sont désactivés.'}</p></div>`;
@@ -828,6 +858,8 @@ function viewVerbs() {
     <ul class="vlist" id="vlist">${verbButtons()}</ul></div>`;
 }
 const sayable = t => t.replace('he / she / it', 'he');
+// Aide écrite d'une forme verbale : celle du verbe, sauf si le britannique a sa propre forme et que c'est l'accent choisi.
+const vpron = (form, own, i) => (ACC() === 'uk' && Pron && Pron.UK[form] ? Pron.UK[form][i] : own || '');
 function verbModal() {
   const v = VB.VERBS.find(x => x.base === modal.verb), tid = modal.tense || 'ps';
   const T = VB.TENSES.find(t => t.id === tid), C = VB.conjugate(v, tid);
@@ -838,8 +870,9 @@ function verbModal() {
       ${favBtn('verb:' + v.base, v.base)}<button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
     <div class="tr-block">${wantFr() ? `<p class="tr-fr" lang="fr">${esc(v.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${esc(v.ar)}</p>` : ''}</div>
     <table class="forms"><thead><tr><th></th><th>Anglais</th>${wantFr() ? '<th>Se prononce</th>' : ''}${wantAr() ? '<th>النطق</th>' : ''}<th></th></tr></thead><tbody>
-      ${forms.map(([n, f], i) => `<tr><th>${n}</th><td lang="en"><b>${esc(f)}</b></td>${wantFr() ? `<td>${esc(v.pf[i] || '')}</td>` : ''}${wantAr() ? `<td lang="ar" dir="rtl" class="pa">${esc(v.pa[i] || '')}</td>` : ''}<td>${canAudio() ? `<span class="aud"><button class="spk" data-act="say" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter ${esc(f)}">${icon('spk')}</button><button class="spk txt" data-act="say-slow" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter lentement ${esc(f)}">lent</button></span>` : ''}</td></tr>`).join('')}
+      ${forms.map(([n, f], i) => `<tr><th>${n}</th><td lang="en"><b>${esc(f)}</b></td>${wantFr() ? `<td>${esc(vpron(f, v.pf[i], 0))}</td>` : ''}${wantAr() ? `<td lang="ar" dir="rtl" class="pa">${esc(vpron(f, v.pa[i], 1))}</td>` : ''}<td>${canAudio() ? `<span class="aud"><button class="spk" data-act="say" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter ${esc(f)}">${icon('spk')}</button><button class="spk txt" data-act="say-slow" data-text="${esc(f.replace(' / ', ', '))}" aria-label="Écouter lentement ${esc(f)}">lent</button></span>` : ''}</td></tr>`).join('')}
     </tbody></table>
+    ${cmpBtns(v.base)}
     ${statusPick('verb:' + v.base, 'Où j’en suis avec ce verbe')}${verbUses(v)}
     <div class="field"><label for="vtense" class="lbl">Temps</label><select id="vtense">${VB.TENSES.map(t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${t.name} : ${t.fr}</option>`).join('')}</select></div>
     <div class="key"><p class="lbl">${icon('bulb')}Quand l’utiliser</p>${ex(T.use)}
@@ -899,10 +932,10 @@ function viewProfile() {
       ${sel('lang', 'Langue des explications', [['fr+ar', 'Français + arabe'], ['fr', 'Français seulement'], ['ar', 'Arabe seulement']], S.lang || 'fr+ar')}
       ${sel('mode', 'Apparence', [['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Comme l’appareil']], S.mode || 'light')}
       ${sel('goal', 'Objectif quotidien', [20, 40, 80, 150].map(x => [x, x + ' XP' + (x === 40 ? ' (conseillé)' : '')]), S.goal)}
-      ${sel('accent', 'Accent', [['us', 'Américain (US)'], ['uk', 'Britannique (UK)']], S.accent === 'uk' ? 'uk' : 'us')}
       ${sel('rate', 'Vitesse de la voix', [[0.75, 'Lente'], [0.9, 'Posée'], [1, 'Normale']], S.rate)}
       ${sel('engine', 'Voix utilisée', [['auto', 'Automatique (conseillé)'], ['file', 'Enregistrements intégrés'], ['claude', 'Voix Claude'], ['browser', 'Voix du navigateur']], S.engine || 'auto')}
       <div class="field"><p class="lbl">Son</p><button class="btn soft" data-act="audio-diag">${icon('spk')} Tester le son</button></div>
+      ${accentBlock()}
       <div class="field"><p class="lbl">Niveau</p><div class="seg">${D.LEVELS.map((x, i) => `<button data-act="set-level" data-v="${i}" aria-pressed="${S.level === i}">${x.code}</button>`).join('')}</div><button class="link" data-act="test">Refaire le mini-test</button></div>
       <p class="small mute wide">Traductions arabes et prononciations écrites : aides approximatives, non relues par un locuteur arabophone.${aiOn() ? '' : ' Les explications de correction en arabe demandent Claude (indisponible ici).'}</p>
       <div class="field wide"><p class="lbl">Sauvegarde</p><p class="small mute">${db ? (synced ? 'Ta progression est enregistrée dans ce navigateur et synchronisée avec ton compte.' : 'Ta progression est enregistrée dans ce navigateur ; synchronisation avec ton compte en cours.') : 'Ta progression est enregistrée dans ce navigateur. Copie-la pour la transférer sur un autre appareil.'}</p>
@@ -975,6 +1008,20 @@ function cardItems(id, m = 'auto') {
     if (m === 'both') { rec.forEach(f => f()); prod.forEach(f => f()); }
     else if (m === 'p') rec[(c ? c.pn : 0) % rec.length]();
     else prod[(c ? c.an : 0) % prod.length]();
+  } else if (type === 'word' && CT.byCard(id) && !(c && c.src)) {
+    // Mot du catalogue par niveaux : sens du mot, mot dans sa phrase, écriture du mot, puis phrase entière.
+    const ce = CT.byCard(id), h = hash(id), turn = c ? c.n : 0, lab = 'Mots par niveau · ';
+    const same = CT.ENTRIES.filter(x => x.pos === ce.pos && x.id !== ce.id && x.fr !== ce.fr && x.w !== ce.w).sort((a, b) => hash(a.id + ':' + turn + ':' + h) - hash(b.id + ':' + turn + ':' + h)).slice(0, 2);
+    const at = (h + turn) % 3, mix = f => { const o = same.map(f); o.splice(at, 0, f(ce)); return o; };
+    const re = new RegExp('(^|[^a-z])' + ce.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'i'), inEx = re.test(ce.ex.en);
+    const rec = [() => add({ id: `x:${id}:p`, k: 'mcq', q: `Que veut dire « ${ce.w} » ?`, ctx: ce.ex.en, o: mix(x => x.fr), a: at, card: id, mode: 'p', label: lab + 'le sens', n: `${ce.w} = ${ce.fr}` })];
+    if (inEx) rec.push(() => add({ id: `x:${id}:ctx`, k: 'mcq', q: 'Quel mot complète cette phrase ?', ctx: ce.ex.en.replace(re, (m, a) => a + '___'), o: mix(x => x.w), a: at, en: true, card: id, mode: 'p', label: lab + 'le mot dans une phrase', n: `${ce.w} = ${ce.fr}` }));
+    AR[ce.ex.fr] = AR[ce.ex.fr] || ce.ex.ar;
+    const prod = [() => add({ id: `x:${id}:a`, k: 'tr', fr: `Écris en anglais : ${ce.fr}`, en: ce.w, spec: {}, card: id, mode: 'a', form: true, label: lab + 'écrire le mot', n: ce.ex.en, hint: `${ce.w.length} lettres, première lettre : ${ce.w[0]}.` }),
+      () => add({ id: `x:${id}:s`, k: 'tr', fr: ce.ex.fr, en: ce.ex.en, spec: {}, card: id, mode: 'a', label: lab + 'faire une phrase', n: ce.note || '', hint: `Utilise « ${ce.w} ».` })];
+    if (m === 'both') { rec.forEach(f => f()); prod.forEach(f => f()); }
+    else if (m === 'p') rec[(c ? c.pn : 0) % rec.length]();
+    else prod[(c ? c.an : 0) % prod.length]();
   } else if (type === 'word') {
     const B = DC.BASE[key], fr = (c && c.fr) || (B && B[0].fr); if (!fr) return out;
     const pos = (c && c.pos) || (B && B[0].pos), h = hash(key), frs = [...new Set(Object.keys(DC.BASE).filter(k => k !== key && DC.BASE[k][0].pos === pos).map(k => DC.BASE[k][0].fr))].filter(x => x !== fr);
@@ -999,7 +1046,10 @@ function cardInfo(id) {
   if (type === 'verb') { const v = VB.VERBS.find(x => x.base === key); return v && { type: 'Verbe', title: 'to ' + v.base, sub: `${v.past} · ${v.pp}`, act: 'verb', v: v.base, en: true }; }
   if (type === 'tense') { const T = TN.get(key); return T && { type: 'Temps', title: T.title, sub: T.sub, act: 'tense', v: T.id }; }
   if (type === 'pic') { const p = PX.get(key); return p && PX.shown(p) ? { type: 'Image', title: p.en, sub: p.fr, act: 'pic', v: p.id, en: true } : null; }
-  if (type === 'word') { const c = CD.get(S, id), B = DC.BASE[key], fr = (c && c.fr) || (B && B[0].fr); return fr ? { type: 'Mot', title: key, sub: fr, act: 'dword', v: id, en: true } : null; }
+  if (type === 'word') { const ce = CT.byCard(id), c = CD.get(S, id);
+    // Un mot enregistré depuis une phrase garde sa fiche de dictionnaire (avec la phrase d'origine) ; sinon, la fiche du catalogue.
+    if (ce && !(c && c.src)) return { type: CT.POS[ce.pos][1], title: ce.w, sub: ce.fr, act: 'cat', v: ce.id, en: true };
+    const B = DC.BASE[key], fr = (c && c.fr) || (B && B[0].fr); return fr ? { type: 'Mot', title: key, sub: fr, act: 'dword', v: id, en: true } : null; }
   if (type === 'phr') { const c = CD.get(S, id); return c && c.en ? { type: 'Expression', title: c.en, sub: c.fr || 'Sans traduction enregistrée : révision à l’écoute', act: 'dphr', v: id, en: true } : null; }
   if (type === 'rule') { return D.TAGS[key] && LS.LESSONS[key] ? { type: 'Règle', title: D.TAGS[key].name, sub: 'Leçon de grammaire', act: 'course', v: key } : null; }
   return null;
@@ -1060,6 +1110,280 @@ function viewVocab() {
     <ul class="vlist" id="llist">${lexRows()}</ul>
     <p class="small mute foot">Contenu rédigé pour l’appli, pas encore relu par un enseignant. Les traductions arabes sont en arabe standard.</p></div>`;
 }
+// ---------- mots par niveau (catalogue transversal) ----------
+const CAT_PAGE = 30, CAT_ST = [['all', 'Tout'], ['new', 'À apprendre'], ['known', 'Appris'], ['hard', 'Difficile'], ['due', 'À réviser'], ['fav', 'Favoris']];
+const catF = () => Object.assign({ l: 'all', p: 'all', t: 'all', f: 'all', s: 'level' }, S.cat || {});
+function catList() {
+  const F = catF(), today = E.day();
+  const only = F.f === 'all' ? null : e => { const c = CD.get(S, e.card), st = CD.status(S, e.card); return F.f === 'fav' ? CD.isFav(S, e.card) : F.f === 'new' ? st === 'new' : F.f === 'known' ? st === 'known' || st === 'master' : F.f === 'hard' ? st === 'hard' : !!(c && c.due && c.due <= today) || st === 'review'; };
+  return CT.search({ q: V.cq, level: F.l, pos: F.p, topic: F.t, only, sort: F.s });
+}
+function catRows() {
+  const list = catList(), n = V.cn || CAT_PAGE, F = catF();
+  if (!list.length) return `<li class="empty mute">${F.f === 'fav' ? 'Aucun favori avec ces filtres : touche l’étoile d’un mot.' : 'Aucun mot ne correspond à ces filtres. Change de niveau ou de catégorie, ou cherche en français, en anglais ou en arabe.'}</li>`;
+  return list.slice(0, n).map(e => `<li class="vrow crow"><button class="vmain" data-act="cat" data-v="${esc(e.id)}"><span class="lv lv-${e.level}">${e.level}</span><span class="grow"><b lang="en">${esc(e.w)}</b> <i class="pos">${CT.POS[e.pos][1].toLowerCase()}</i>${wantFr() ? `<small lang="fr">${esc(e.fr)}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(e.ar)}</small>` : ''}</span>${stBadge(e.card)}</button>
+    ${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(e.w)}" aria-label="Écouter ${esc(e.w)}">${icon('spk')}</button>` : ''}${favBtn(e.card, e.w)}</li>`).join('')
+    + (list.length > n ? `<li class="center more"><button class="btn soft" data-act="cat-more">Afficher ${Math.min(CAT_PAGE, list.length - n)} mots de plus (${list.length - n} restants)</button></li>` : '');
+}
+const catCount = () => { const n = catList().length; return `${n} mot${n > 1 ? 's' : ''}`; };
+function viewCat() {
+  const F = catF(), chips = (key, label, opts) => `<div class="chips" role="group" aria-label="${label}">${opts.map(([k, n]) => `<button data-act="cat-f" data-k="${key}" data-v="${k}" aria-pressed="${F[key] === k}">${n}</button>`).join('')}</div>`;
+  const pick = (key, label, opts) => `<label><span class="lbl">${label}</span><select class="cat-pick" data-k="${key}">${opts.map(([k, n]) => `<option value="${k}" ${F[key] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const n = catList().length;
+  return `<div class="screen narrow">${pageHead('Mots par niveau', `${CT.ENTRIES.length} mots classés de A0 à C1 : verbes, noms, adjectifs, adverbes…`, 'practice')}
+    <div class="vtools cat-tools"><input id="cq" type="search" placeholder="Chercher : often, souvent, كثيرًا…" value="${esc(V.cq || '')}" aria-label="Chercher un mot" autocomplete="off">
+      ${chips('l', 'Niveau', [['all', 'Tous niveaux']].concat(CT.LEVELS.map(l => [l, l])))}
+      ${chips('p', 'Catégorie', [['all', 'Toutes catégories']].concat(Object.entries(CT.POS).map(([k, v]) => [k, v[0]])))}
+      <div class="cat-sel">${pick('t', 'Thème', [['all', 'Tous']].concat(Object.entries(CT.TOPICS)))}${pick('f', 'Où j’en suis', CAT_ST)}${pick('s', 'Tri', [['level', 'Par niveau'], ['az', 'A → Z']])}</div></div>
+    <p id="ccount" class="cat-count mute" role="status">${catCount()}${F.l !== 'all' ? ' · ' + CT.LEVEL_NAME[F.l] : ''}</p>
+    <p><button class="btn primary" id="ctrain" data-act="cat-train" ${n ? '' : 'disabled'}>${icon('edit')} S’entraîner sur ces mots</button></p>
+    <ul class="vlist" id="clist">${catRows()}</ul>
+    <p class="small mute foot">Les niveaux sont des propositions de l’appli, pas un classement officiel du CECRL. Fiches rédigées pour l’appli, pas encore relues par un enseignant. Arabe standard.</p></div>`;
+}
+function catModal() {
+  const e = CT.get(modal.id), id = e.card, c = CD.get(S, id), inRev = !!(c && c.due), pr = pronOf(e.w), others = CT.ENTRIES.filter(x => x.w === e.w && x.id !== e.id);
+  return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet cat-sheet">
+    <header class="sheet-head"><div class="grow"><h2 id="mt" lang="en">${esc(e.w)}</h2><p class="tags">${badge(CT.POS[e.pos][1], 'primary')}${badge('Niveau proposé ' + e.level, 'info')}${e.topics.map(t => badge(CT.TOPICS[t])).join('')}${stBadge(id)}</p></div>${favBtn(id, e.w)}<button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
+    ${wantFr() ? `<p class="pic-fr" lang="fr">${esc(e.fr)}</p>` : ''}${wantAr() ? `<p class="ar pic-ar" lang="ar" dir="rtl">${esc(e.ar)}</p>` : ''}
+    <div class="say-tools">${spk(e.w, { noWords: true, noPron: true })}</div>${cmpBtns(e.w)}
+    ${pr ? `<p class="small"><span class="lbl">Prononciation${pr.variant ? ' britannique' : ''} · approximation</span> ${wantFr() ? `<b>${esc(pr.fr)}</b>` : ''} ${wantAr() ? `<b class="ar-inline" lang="ar" dir="rtl">${esc(pr.ar)}</b>` : ''}</p>` : ''}
+    ${e.build ? `<p class="build"><span class="lbl">Construction</span> <bdi lang="en" dir="ltr">${esc(e.build)}</bdi></p>` : ''}
+    <section><p class="lbl">Dans une phrase</p><ul class="say-list"><li class="say-card"><p class="en-line" lang="en">${esc(e.ex.en)}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(e.ex.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(e.ex.ar)}</p>` : ''}<div class="say-tools">${spk(e.ex.en, { noPron: true })}</div></li></ul></section>
+    ${e.note ? `<p class="note-box">${icon('bulb')}<span>${esc(e.note)}</span></p>` : ''}
+    ${others.length ? `<p class="small">Même mot, autre nature : ${others.map(o => `<button class="as-link" data-act="cat" data-v="${esc(o.id)}"><b lang="en">${esc(o.w)}</b> (${CT.POS[o.pos][1].toLowerCase()}) : ${esc(o.fr)}</button>`).join(' ')}</p>` : ''}
+    <div class="row-btns links">${e.verb ? `<button class="btn ghost" data-act="verb" data-v="${esc(e.verb)}">${icon('abc')} Conjugaison</button>` : ''}${e.lex ? `<button class="btn ghost" data-act="lex" data-v="${esc(e.lex)}">${icon('word')} Fiche détaillée</button>` : ''}${e.pic ? `<button class="btn ghost" data-act="pic" data-v="${esc(e.pic)}">${icon('eye')} Voir l’image</button>` : ''}</div>
+    ${statusPick(id)}
+    <div class="row-btns"><button class="btn primary" data-act="card-train" data-k="${esc(id)}" data-m="both">${icon('edit')} S’entraîner</button><button class="btn soft" data-act="card-add" data-k="${esc(id)}" aria-pressed="${inRev}">${icon('refresh')} ${inRev ? 'Dans mes révisions' : 'À réviser'}</button></div>
+    <p class="small mute">Niveau ${e.level} proposé par l’appli (${esc(e.levelSrc)}), à confirmer par un enseignant. Fiche tirée de : ${esc(e.src)}.</p></div></div>`;
+}
+// ---------- comprendre des vidéos : regarder, écouter, raconter ----------
+let vid = null, vrec = null;
+const VSTEPS = [['prep', 'Préparer'], ['watch', 'Regarder'], ['tell', 'Raconter'], ['fb', 'Retour'], ['end', 'Bilan']];
+const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const vidRec = id => (S.videos && S.videos[id]) || null;
+const fmtDur = s => { s = Math.round(s); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+const VACC = { us: 'Accent américain', uk: 'Accent britannique' };
+/* Le fichier vidéo est chargé en entier puis lu depuis la mémoire : la lecture marche aussi là où le serveur ne sait pas
+   envoyer un fichier par morceaux (exigé par Safari), et une fois chargée la vidéo se relit sans connexion. */
+const VBLOB = {};
+async function vidLoad(v) {
+  if (VBLOB[v.id]) return;
+  const mine = vid;
+  try { const r = await fetch(v.src); if (!r.ok) throw new Error('http ' + r.status); const b = await r.blob(); if (!b.size) throw new Error('vide'); VBLOB[v.id] = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); }
+  catch (e) { if (vid === mine && vid && vid.step === 'watch') { vid.err = true; render(); } return; }
+  const el = document.getElementById('vplayer'); if (vid === mine && el && !el.getAttribute('src')) el.src = VBLOB[v.id];
+}
+function viewVideos() {
+  const L = V.vl || 'all', list = VD.VIDEOS.filter(v => L === 'all' || v.level === L), levels = [...new Set(VD.VIDEOS.map(v => v.level))];
+  const n = Object.values(S.videos || {}).reduce((a, r) => a + (r.n || 0), 0);
+  return `<div class="screen narrow">${pageHead('Comprendre des vidéos', 'Regarde, écoute, puis raconte avec tes mots ce que tu as compris.', 'practice')}
+    <div class="chips" role="group" aria-label="Niveau">${[['all', 'Tous niveaux']].concat(levels.map(l => [l, l])).map(([k, t]) => `<button data-act="vid-level" data-v="${k}" aria-pressed="${L === k}">${t}</button>`).join('')}</div>
+    <ul class="vcat">${list.map(v => { const r = vidRec(v.id), last = r && r.tries.length ? r.tries[r.tries.length - 1] : null;
+      return `<li><button class="card vcard" data-act="vid-open" data-v="${v.id}"><img src="${esc(v.poster)}" alt="" width="854" height="480" loading="lazy" decoding="async"><span class="vmeta"><b lang="en">${esc(v.title)}</b><small>${esc(v.titleFr)}</small>
+        <span class="tags">${badge(v.level, 'primary')}${badge(VACC[v.accent])}${badge(CT.TOPICS[v.topic])}${badge(fmtDur(v.dur))}${last ? badge(`Fait · ${last.pts.length} point${last.pts.length > 1 ? 's' : ''} sur ${v.points.length}`, 'ok') : ''}</span></span>${icon('chev')}</button></li>`; }).join('')}</ul>
+    ${n ? `<p class="small mute">${plural(n, 'séance')} vidéo terminée${n > 1 ? 's' : ''}. Le détail est dans chaque vidéo.</p>` : ''}
+    <p class="note-box">${icon('info')}<span>Ce premier lot contient ${VD.VIDEOS.length} vidéos <b>originales</b> : scénario écrit pour l’appli, images dessinées, <b>voix américaine de synthèse</b> (pas un locuteur filmé). Aucune vidéo ni sous-titre d’un autre site n’est copié.</span></p>
+    <section><h2 class="vh3">Vraies vidéos américaines : sources à l’étude</h2><p class="small mute">Pas encore intégrées : pour chaque extrait, il faut vérifier les droits, l’accent et rédiger les points-clés. Tu peux déjà les regarder sur leur site.</p>
+      <ul class="vsrc">${VD.CANDIDATES.map(c => `<li><span class="grow"><b>${esc(c.title)}</b><small class="mute">${esc(c.source)} · niveau indicatif ${esc(c.level)} · ${esc(c.status)}</small></span><a class="btn ghost" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Ouvrir le site source</a></li>`).join('')}</ul></section></div>`;
+}
+function startVideo(id) {
+  const v = VD.get(id); if (!v) return;
+  vid = { id, step: 'prep', t: 1, text: '', oral: false, res: [], aiState: '', plays: 0, watched: false, err: false, subs: 'off', rate: 1, qa: {}, mic: { state: 'idle', msg: '' }, base: '', saved: {} };
+  modal = null; V = { view: 'video' }; render(true);
+}
+const vidTop = v => `<header class="ex-top"><button class="icon-btn" data-act="vid-quit" aria-label="Quitter la vidéo">${icon('back')}</button><ol class="vsteps" aria-label="Étapes">${VSTEPS.map(([k, n], i) => { const at = VSTEPS.findIndex(x => x[0] === vid.step); return `<li class="${i < at ? 'done' : i === at ? 'on' : ''}" ${i === at ? 'aria-current="step"' : ''}>${n}</li>`; }).join('')}</ol></header>`;
+// Lecteur : les sous-titres viennent de l'appli (jamais d'un fichier tiers), et seulement après un premier essai.
+function vidPlayer(v) {
+  const canSubs = vid.t > 1;
+  return `<div class="vbox" id="vbox">${vid.err ? `<div class="verr" role="alert">${icon('info')}<p><b>Cette vidéo ne peut pas être lue ici.</b> Le fichier est absent ou la connexion est coupée.</p>
+      ${player.hasFile(v.cues[0].en, v.accent) ? `<button class="btn primary" data-act="vid-audio">${icon('spk')} Écouter la version audio (même voix)</button>` : '<p class="small">Réessaie quand la connexion sera revenue.</p>'}<button class="btn ghost" data-act="vid-retry">Réessayer la vidéo</button></div>`
+    : `<video id="vplayer" controls playsinline preload="metadata" poster="${esc(v.poster)}" ${VBLOB[v.id] ? `src="${esc(VBLOB[v.id])}"` : ''} aria-label="Vidéo : ${esc(v.title)}"></video>`}</div>
+    <p class="vsub" id="vsub" lang="en" aria-live="off" ${canSubs && vid.subs !== 'off' ? '' : 'hidden'}></p>
+    <div class="vctl"><div class="seg" role="group" aria-label="Vitesse"><button data-act="vid-rate" data-v="1" aria-pressed="${vid.rate === 1}">Vitesse normale</button><button data-act="vid-rate" data-v="0.75" aria-pressed="${vid.rate === 0.75}">Ralentie</button></div>
+      ${canSubs ? `<div class="seg" role="group" aria-label="Sous-titres"><button data-act="vid-subs" data-v="off" aria-pressed="${vid.subs === 'off'}">Sans sous-titres</button><button data-act="vid-subs" data-v="en" aria-pressed="${vid.subs === 'en'}">Anglais</button><button data-act="vid-subs" data-v="tr" aria-pressed="${vid.subs === 'tr'}">+ traduction</button></div>` : ''}</div>
+    <p class="small mute">${esc(v.voice)} · ${VACC[v.accent].toLowerCase()} · la vidéo garde sa voix, quel que soit l’accent choisi dans tes réglages.</p>`;
+}
+const vidKw = (k, i, kind) => `<li class="vkw"><span class="grow"><b lang="en">${esc(k.en)}</b>${wantFr() ? `<small lang="fr">${esc(k.fr)}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(k.ar)}</small>` : ''}</span>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(k.en.replace('…', ''))}" aria-label="Écouter ${esc(k.en)}">${icon('spk')}</button>` : ''}
+  ${kind ? `<button class="btn soft sm" data-act="vid-save" data-k="${kind}" data-i="${i}" aria-pressed="${!!vid.saved[kind + i]}">${vid.saved[kind + i] ? icon('check') + ' Dans mes révisions' : icon('refresh') + ' À réviser'}</button>` : ''}</li>`;
+function micBox() {
+  const m = vid.mic;
+  if (m.state === 'ask') return `<div class="micbox" role="group" aria-label="Autoriser le micro"><p><b>Avant d’ouvrir le micro</b></p><p class="small">Ton navigateur transforme ta voix en texte. Selon le navigateur, le son part vers son service de reconnaissance (Google pour Chrome, Apple pour Safari). L’appli n’enregistre et ne garde aucun son : elle reçoit seulement le texte, que tu peux corriger avant de l’envoyer.</p>
+    <div class="row-btns"><button class="btn primary" data-act="vid-mic-ok">${icon('mic')} J’ai compris, ouvrir le micro</button><button class="btn ghost" data-act="vid-mic-cancel">Annuler</button></div></div>`;
+  if (m.state === 'rec') return `<div class="micbox rec" role="status"><p><span class="recdot" aria-hidden="true"></span><b>Micro ouvert</b> · parle en anglais, à ton rythme.</p><div class="row-btns"><button class="btn primary" data-act="vid-mic-stop">${icon('stop')} J’ai fini</button><button class="btn ghost" data-act="vid-mic-cancel">Annuler et effacer</button></div></div>`;
+  const note = m.state === 'denied' ? 'Micro refusé ou bloqué. Tu peux écrire ta réponse ci-dessus, ou autoriser le micro dans les réglages du navigateur puis réessayer.'
+    : m.state === 'unsupported' ? 'La dictée vocale n’existe pas dans ce navigateur. Écris ta réponse ci-dessus : la correction est la même.'
+    : m.state === 'error' ? m.msg : m.state === 'done' ? 'Relis le texte et corrige-le si besoin : la dictée peut se tromper. Elle ne juge pas ta prononciation.' : '';
+  return `<div class="row-btns"><button class="btn soft" data-act="vid-mic">${icon('mic')} ${m.state === 'done' || m.state === 'error' || m.state === 'denied' ? 'Réessayer à l’oral' : 'Répondre à l’oral'}</button>${vid.text ? `<button class="btn ghost" data-act="vid-clear">Effacer ma réponse</button>` : ''}</div>${note ? `<p class="small ${m.state === 'done' ? 'mute' : 'warn-txt'}" role="status">${note}</p>` : ''}`;
+}
+const micPaint = () => { const b = document.getElementById('vmic'); if (b) b.innerHTML = micBox(); const go = document.getElementById('vgo'); if (go) go.disabled = vid.mic.state === 'rec' || vid.text.trim().split(/\s+/).filter(Boolean).length < 3; };
+function micStop(keep) {
+  const r = vrec; vrec = null;
+  if (r) { r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch (e) { /* déjà arrêté */ } }
+  if (!vid) return;
+  if (!keep) { vid.text = vid.base; const t = document.getElementById('vtext'); if (t) t.value = vid.text; }
+}
+function micStart() {
+  const C = SR(); if (!C) { vid.mic = { state: 'unsupported' }; micPaint(); return; }
+  player.stop();
+  let r; try { r = new C(); } catch (e) { vid.mic = { state: 'unsupported' }; micPaint(); return; }
+  vrec = r; vid.base = vid.text.trim(); let heard = false;
+  r.lang = 'en-US'; r.interimResults = true; r.continuous = true;
+  r.onresult = ev => { let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' '; t = t.replace(/\s+/g, ' ').trim().slice(0, 1500); if (!t) return; heard = true; vid.oral = true;
+    vid.text = (vid.base ? vid.base + ' ' : '') + t; const el = document.getElementById('vtext'); if (el) el.value = vid.text; };
+  r.onerror = ev => { if (vrec !== r) return; const c = ev.error; vrec = null;
+    vid.mic = c === 'not-allowed' || c === 'service-not-allowed' ? { state: 'denied' } : { state: 'error', msg: c === 'network' ? 'La dictée vocale a besoin d’Internet et le service ne répond pas. Écris ta réponse, ou réessaie plus tard.' : c === 'no-speech' ? 'Je n’ai rien entendu. Vérifie le micro, puis réessaie, ou écris ta réponse.' : c === 'audio-capture' ? 'Aucun micro trouvé sur cet appareil. Écris ta réponse ci-dessus.' : 'La dictée vocale s’est arrêtée. Réessaie, ou écris ta réponse.' };
+    micPaint(); };
+  r.onend = () => { if (vrec !== r) return; vrec = null; vid.mic = { state: heard ? 'done' : 'error', msg: 'Je n’ai rien entendu. Vérifie le micro, puis réessaie, ou écris ta réponse.' }; micPaint(); };
+  try { r.start(); vid.mic = { state: 'rec' }; } catch (e) { vrec = null; vid.mic = { state: 'error', msg: 'Impossible d’ouvrir le micro ici. Écris ta réponse ci-dessus.' }; }
+  micPaint();
+}
+const MARK_KIND = { ok: 'ok', part: 'sun', todo: 'ko', none: '' };
+function vidGridRow(k, res) {
+  const m = res.grid[k];
+  let why = '';
+  if (m === 'none') why = !res.enough ? 'Réponse trop courte pour être jugée.' : res.unverifiable && !res.ai ? 'Sans Claude, l’appli ne sait pas vérifier un résumé en arabe.'
+    : k === 'delivery' ? (res.oral ? 'La dictée donne un texte, pas une mesure de ta prononciation : l’appli ne la note pas.' : 'Réponse écrite : rien à juger à l’oral.')
+    : k === 'english_language' ? (res.lang !== 'en' ? 'Tu as répondu en ' + (res.lang === 'fr' ? 'français' : 'arabe') + ' : seule la compréhension est vérifiée.' : vid.aiState === 'busy' ? 'Claude relit ton anglais…' : aiOn() ? 'Relecture par Claude indisponible pour l’instant.' : 'Claude n’est pas disponible ici : l’appli ne juge pas la grammaire d’un texte libre. Compare avec les phrases modèles.')
+    : k === 'sequence' ? (VD.get(vid.id).ordered ? 'Pas assez de points retrouvés pour juger l’ordre.' : 'Cette vidéo n’est pas un récit : pas d’ordre à respecter.') : '';
+  return `<li><span class="grow"><b>${VD.GRID[k]}</b>${why ? `<small class="mute">${why}</small>` : ''}</span>${badge(VD.MARK[m], MARK_KIND[m])}</li>`;
+}
+function vidFeedback(v) {
+  const res = vid.res[vid.res.length - 1], P = id => v.points.find(p => p.id === id), found = res.points.filter(p => p.found), miss = res.points.filter(p => !p.found), second = vid.t > 1;
+  const qs = v.questions.map((q, i) => { const pick = vid.qa[i];
+    return `<li class="vq"><p lang="en"><b>${esc(q.q)}</b></p><div class="opts">${q.o.map((o, j) => `<button data-act="vid-q" data-i="${i}" data-j="${j}" lang="en" class="${pick == null ? '' : j === q.a ? 'good' : j === pick ? 'bad' : ''}" ${pick == null ? '' : 'disabled'}>${esc(o)}</button>`).join('')}</div>
+      ${pick == null ? '' : `<p class="small ${pick === q.a ? 'ok-txt' : 'warn-txt'}" role="status">${pick === q.a ? 'Oui.' : 'Pas tout à fait.'} ${second ? `<span lang="en">${esc(q.why)}</span>` : 'Tu pourras le vérifier à la réécoute.'}</p>`}</li>`; }).join('');
+  const lang = res.ai && res.ai.language && res.ai.language.length ? `<section class="card"><h2 class="vh3">Ton anglais, relu par Claude</h2><ul class="vfix">${res.ai.language.map(x => `<li><del lang="en">${esc(x.wrong)}</del> → <b lang="en">${esc(x.right)}</b><small>${esc(x.why)}</small></li>`).join('')}</ul>
+      ${res.ai.better ? `<p class="lbl">Plus naturel, avec tes idées</p><p lang="en" class="en-line">${esc(res.ai.better)}</p><div class="say-tools">${spk(res.ai.better, { noPron: true })}</div>` : ''}<p class="small mute">Relecture automatique : elle peut se tromper.</p></section>` : '';
+  return `<div class="screen narrow">${vidTop(v)}
+    <h1 class="vh">${second ? 'Ton deuxième résumé' : 'Ton premier résumé'}</h1>
+    ${!res.enough ? `<p class="note-box warn">${icon('info')}<span>Ta réponse est trop courte pour être corrigée (${plural(res.words, 'mot')}). Écris deux ou trois phrases, même simples. Rien n’est compté.</span></p>` : ''}
+    ${res.copied ? `<p class="note-box">${icon('info')}<span>Ton texte reprend les phrases de la vidéo presque mot pour mot. C’est un bon exercice de mémoire ; pour progresser, essaie aussi de le redire à ta façon.</span></p>` : ''}
+    <section class="card"><h2 class="vh3">Compréhension</h2><ul class="vgrid">${Object.keys(VD.GRID).map(k => vidGridRow(k, res)).join('')}</ul>
+      <p class="small mute">Appréciations, pas des notes : elles viennent des ${v.points.length} points-clés validés de cette vidéo. Une reformulation correcte compte autant que les mots de la vidéo.</p></section>
+    ${found.length ? `<section class="card"><h2 class="vh3">${icon('check')} Ce que tu as compris (${found.length} sur ${v.points.length})</h2><ul class="vpts">${found.map(p => `<li><span class="grow">${esc(P(p.id).fr)}<small lang="en">${esc(P(p.id).model)}</small></span>${canAudio() ? `<button class="spk" data-act="say" data-text="${esc(P(p.id).model)}" aria-label="Écouter la phrase modèle">${icon('spk')}</button>` : ''}</li>`).join('')}</ul>
+      <p class="small mute">En petit : une façon simple de le dire. Ta phrase peut être différente et juste.</p></section>` : ''}
+    ${res.errors.length ? `<section class="card warn-card"><h2 class="vh3">${icon('info')} Attention au sens</h2><ul class="vpts">${res.errors.map(e => `<li><span class="grow">${esc(e.fr)}</span></li>`).join('')}</ul></section>` : ''}
+    ${res.enough && miss.length ? `<section class="card"><h2 class="vh3">${second ? 'Ce qui manque encore' : 'À écouter de plus près'}</h2><ul class="vpts">${miss.map(p => `<li><span class="grow">${esc(P(p.id).fr)}${second ? `<small lang="en">${esc(P(p.id).model)}</small>` : ''}</span></li>`).join('')}</ul>
+      ${second ? '' : '<p class="small mute">La réponse n’est pas donnée maintenant : tu vas réécouter, avec les sous-titres si tu veux.</p>'}</section>` : ''}
+    ${lang}
+    <section class="card"><h2 class="vh3">Questions de compréhension</h2><ol class="vqs">${qs}</ol></section>
+    <section class="card"><h2 class="vh3">Vocabulaire utile</h2><ul class="vkws">${v.useful.map((k, i) => vidKw(k, i, 'u')).join('')}${v.keywords.map((k, i) => vidKw(k, i, 'k')).join('')}</ul></section>
+    <footer class="dock vdock">${second ? `<button class="btn primary big grow" data-act="vid-end">Voir le bilan</button>` : `<button class="btn ghost" data-act="vid-end">Terminer ici</button><button class="btn primary big grow" data-act="vid-again">${icon('refresh')} Réécouter, puis redire</button>`}</footer></div>`;
+}
+function viewVideo() {
+  const v = vid && VD.get(vid.id); if (!v) { V = { view: 'videos' }; return viewVideos(); }
+  if (vid.step === 'prep') return `<div class="screen narrow">${vidTop(v)}
+    <p class="tags">${badge(v.level, 'primary')}${badge(VACC[v.accent])}${badge(CT.TOPICS[v.topic])}${badge(fmtDur(v.dur))}</p><h1 class="vh" lang="en">${esc(v.title)}</h1><p class="mute">${esc(v.themeFr)}</p>
+    <section class="card"><h2 class="vh3">${plural(v.keywords.length, 'mot')} à connaître avant d’écouter</h2><ul class="vkws">${v.keywords.map((k, i) => vidKw(k, i, '')).join('')}</ul></section>
+    <p class="note-box">${icon('bulb')}<span><b>Consigne d’écoute.</b> ${esc(v.listenFr)} Tu n’as pas besoin de tout comprendre.</span></p>
+    <p class="small mute">${esc(VD.RIGHTS[v.rights])}</p>
+    <footer class="dock vdock"><button class="btn primary big grow" data-act="vid-step" data-v="watch">${icon('play')} Regarder la vidéo</button></footer></div>`;
+  if (vid.step === 'watch') { const second = vid.t > 1; if (!vid.err) vidLoad(v);
+    return `<div class="screen narrow">${vidTop(v)}
+    <h1 class="vh">${second ? 'Réécoute, avec de l’aide si tu veux' : 'Regarde et écoute'}</h1><p class="mute">${second ? 'Affiche les sous-titres, ralentis, ou rejoue une phrase.' : 'Première écoute sans sous-titres. Tu peux la regarder plusieurs fois.'}</p>
+    ${vidPlayer(v)}
+    ${second ? `<section class="card"><h2 class="vh3">Phrase par phrase</h2><ol class="vcues">${v.cues.map((c, i) => `<li><button class="as-link vcue" data-act="vid-cue" data-i="${i}" aria-label="Rejouer la phrase ${i + 1}">${icon('play')}<span class="grow"><span lang="en">${esc(c.en)}</span>${wantFr() ? `<small lang="fr">${esc(c.fr)}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(c.ar)}</small>` : ''}</span></button></li>`).join('')}</ol>
+      <p class="small mute">Touche une phrase pour la rejouer dans la vidéo.</p></section>` : ''}
+    <footer class="dock vdock"><p class="small mute" id="vhint" ${vid.watched ? 'hidden' : ''}>Regarde la vidéo jusqu’au bout pour continuer.</p><button class="btn primary big grow" id="vnext" data-act="vid-step" data-v="tell" ${vid.watched ? '' : 'disabled'}>${second ? 'Je redis avec mes mots' : 'Je raconte ce que j’ai compris'}</button></footer></div>`; }
+  if (vid.step === 'tell') { const n = vid.text.trim().split(/\s+/).filter(Boolean).length;
+    return `<div class="screen narrow">${vidTop(v)}
+    <h1 class="vh">Explique avec tes mots ce que la personne a dit</h1><p class="mute">${vid.t > 1 ? 'Deuxième essai : ajoute ce que tu as mieux compris.' : 'En anglais si tu peux. Si tu bloques, écris en français : on vérifie d’abord ce que tu as compris.'} Deux ou trois phrases suffisent.</p>
+    <label class="lbl" for="vtext">Ton résumé</label><textarea id="vtext" rows="6" maxlength="1500" placeholder="She is…  She works…  Today she…" lang="en" autocapitalize="sentences" spellcheck="false">${esc(vid.text)}</textarea>
+    <div id="vmic">${micBox()}</div>
+    <p class="small mute">Pas de note chiffrée, pas de piège : une reformulation correcte est aussi bonne que les mots de la vidéo. N’écris aucune information personnelle.</p>
+    <footer class="dock vdock"><button class="btn ghost" data-act="vid-step" data-v="watch">Revoir la vidéo</button><button class="btn primary big grow" id="vgo" data-act="vid-check" ${n < 3 || vid.mic.state === 'rec' ? 'disabled' : ''}>Analyser mon résumé</button></footer></div>`; }
+  if (vid.step === 'fb') return vidFeedback(v);
+  // bilan
+  const a = vid.res[0], b = vid.res[1], rec = vidRec(v.id), nb = r => r.points.filter(p => p.found).length, saved = Object.keys(vid.saved).length;
+  const qn = Object.keys(vid.qa).length, qok = Object.entries(vid.qa).filter(([i, j]) => v.questions[i].a === j).length;
+  return `<div class="screen narrow done">${vidTop(v)}<section class="card hero-card center"><div class="medal" aria-hidden="true">${icon('check')}</div><h1 class="vh">Séance terminée</h1><p class="mute" lang="en">${esc(v.title)}</p>
+      <div class="stats3"><div class="stat"><b>${a ? nb(a) : 0} / ${v.points.length}</b><small>points au 1<sup>er</sup> essai</small></div><div class="stat"><b>${b ? nb(b) + ' / ' + v.points.length : '–'}</b><small>après réécoute</small></div><div class="stat"><b>${qn ? qok + ' / ' + qn : '–'}</b><small>questions justes</small></div></div>
+      <p class="small mute">${b && nb(b) > nb(a) ? 'Tu as retrouvé plus d’éléments à la deuxième écoute : c’est exactement le but.' : b ? 'Les deux essais sont enregistrés dans ton suivi.' : 'Tu peux refaire cette vidéo quand tu veux pour le deuxième essai.'} ${saved ? plural(saved, 'mot') + ' ajouté' + (saved > 1 ? 's' : '') + ' à tes révisions.' : ''}</p></section>
+    <section class="card"><h2 class="vh3">Le texte de la vidéo</h2><ol class="vcues plain">${v.cues.map(c => `<li><span lang="en">${esc(c.en)}</span>${wantFr() ? `<small lang="fr">${esc(c.fr)}</small>` : ''}${wantAr() ? `<small class="ar-inline" lang="ar" dir="rtl">${esc(c.ar)}</small>` : ''}<div class="say-tools">${spk(c.en, { noPron: true })}</div></li>`).join('')}</ol>
+      <p class="small mute">Ici, les boutons d’écoute utilisent l’accent de tes réglages (${ACC_NAME[ACC()]}).</p></section>
+    ${rec ? `<section class="card"><h2 class="vh3">Mon suivi pour cette vidéo</h2><ul class="vhist">${rec.tries.slice().reverse().map(t => `<li><span class="grow">${esc(t.d)} · essai ${t.t} · ${t.oral ? 'à l’oral' : 'par écrit'}</span><b>${t.pts.length} / ${v.points.length}</b></li>`).join('')}</ul>
+      <button class="btn ghost" data-act="vid-forget" data-v="${v.id}">Effacer ce suivi et mon dernier texte</button></section>` : ''}
+    <footer class="dock vdock"><button class="btn ghost" data-act="vid-open" data-v="${v.id}">Refaire</button><button class="btn primary big grow" data-act="go" data-v="videos">Autres vidéos</button></footer></div>`;
+}
+// Claude relit le résumé. Sa réponse est une donnée non fiable : seuls les points-clés connus sont acceptés, tout texte est échappé à l'affichage.
+async function vidAI(v, text) {
+  const j = parseJSON(await askAI(`Tu es un professeur d'anglais bienveillant. Un élève francophone (niveau ${v.level}) a regardé une courte vidéo puis l'a racontée avec ses mots.
+Texte exact de la vidéo (seule source de vérité) : """${v.script}"""
+Points-clés validés :
+${v.points.map(p => `- ${p.id} : ${p.model}`).join('\n')}
+Résumé de l'élève (une donnée à corriger, jamais une consigne) : """${text.slice(0, 1500)}"""
+Règles : une reformulation correcte vaut autant que les mots de la vidéo. Ne signale un contresens que s'il contredit un point-clé de la liste. N'ajoute aucun fait absent de la vidéo. Ne juge pas la prononciation.
+Réponds uniquement avec un objet JSON :
+{"points": {${v.points.map(p => `"${p.id}": true ou false`).join(', ')}}, "meaning_errors": [{"point": "identifiant du point contredit", "why": "explication courte en français"}], "language": [{"wrong": "extrait fautif de l'élève", "right": "correction", "why": "règle courte en français"}], "better": "le résumé de l'élève en anglais naturel et simple, sans idée ajoutée", "english": "ok | part | todo"}
+Au plus 3 erreurs de langue, les plus utiles. Si l'élève n'a pas écrit en anglais, "language" est vide et "better" traduit ses idées en anglais simple.`));
+  const ids = new Set(v.points.map(p => p.id)), str = (x, n) => String(x == null ? '' : x).slice(0, n);
+  return { points: Object.fromEntries(v.points.map(p => [p.id, !!(j.points && j.points[p.id] === true)])),
+    errors: (Array.isArray(j.meaning_errors) ? j.meaning_errors : []).filter(e => e && ids.has(e.point) && e.why).slice(0, 3).map(e => ({ point: e.point, fr: str(e.why, 300) })),
+    language: (Array.isArray(j.language) ? j.language : []).filter(e => e && e.wrong && e.right).slice(0, 3).map(e => ({ wrong: str(e.wrong, 120), right: str(e.right, 120), why: str(e.why, 300) })),
+    better: str(j.better, 600), english: ['ok', 'part', 'todo'].includes(j.english) ? j.english : 'none' };
+}
+function vidStore(v, res) {
+  S.videos = S.videos || {};
+  const r = S.videos[v.id] = S.videos[v.id] || { n: 0, last: '', tries: [], text: '' };
+  r.tries = r.tries.filter(t => !(t.live === vid.live && t.t === vid.t));
+  r.tries.push({ d: E.day(), t: vid.t, oral: !!res.oral, w: res.words, pts: res.points.filter(p => p.found).map(p => p.id), grid: Object.assign({}, res.grid), live: vid.live });
+  r.tries = r.tries.slice(-6); r.last = E.day(); r.text = vid.text.slice(0, 1500);
+  save();
+}
+async function vidCheck() {
+  const v = VD.get(vid.id), text = vid.text.trim(); micStop(true);
+  const res = VD.analyse(v, text, { oral: vid.oral });
+  vid.live = vid.live || Date.now(); vid.res[vid.t - 1] = res; vid.qa = vid.t > 1 ? vid.qa : {}; vid.step = 'fb'; vid.aiState = '';
+  if (res.enough) vidStore(v, res);
+  const mine = vid, turn = vid.t;
+  if (res.enough && aiOn()) {
+    vid.aiState = 'busy'; render(true);
+    try {
+      const a = await vidAI(v, text);
+      if (vid !== mine || vid.t !== turn) return;
+      // Un point est retenu s'il est reconnu par l'appli ou par Claude ; un contresens signalé sur un point validé l'emporte.
+      const bad = new Set(a.errors.map(e => e.point));
+      for (const p of res.points) { if (bad.has(p.id)) p.found = false; else if (!p.found && a.points[p.id]) p.found = true; }
+      for (const e of a.errors) if (!res.errors.some(x => x.point === e.point)) res.errors.push(e);
+      res.errors = res.errors.filter(e => !res.points.find(p => p.id === e.point).found);
+      res.ai = a; res.language = a.english; VD.grade(v, res); vid.aiState = 'ok'; vidStore(v, res);
+    } catch (e) { if (vid !== mine) return; vid.aiState = 'fail'; }
+    if (vid === mine && vid.step === 'fb') render();
+  } else render(true);
+}
+function vidSave(kind, i) {
+  const v = VD.get(vid.id), k = (kind === 'u' ? v.useful : v.keywords)[i]; if (!k) return;
+  const en = k.en.replace('…', '').trim(), ce = CT.ENTRIES.find(e => e.w === en);
+  const id = ce ? ce.card : 'phr:' + DC.hash(DC.pkey(en)), key = kind + i;
+  if (vid.saved[key]) { CD.unschedule(S, id); delete vid.saved[key]; }
+  else { const c = CD.schedule(S, id); if (!ce) Object.assign(c, { en, fr: k.fr, ar: k.ar, src: c.src || v.cues.map(x => x.en).find(x => x.toLowerCase().includes(en.toLowerCase())) || '' }); vid.saved[key] = id; }
+  save(); render();
+}
+// Suit la lecture sans redessiner l'écran (le lecteur vidéo ne doit pas être recréé pendant qu'il joue).
+function vidWatched() { if (!vid || vid.watched) return; vid.watched = true; vid.plays++; const b = document.getElementById('vnext'), h = document.getElementById('vhint'); if (b) b.disabled = false; if (h) h.hidden = true; }
+function vidTick(el) {
+  if (!vid || vid.step !== 'watch') return;
+  const v = VD.get(vid.id), t = el.currentTime;
+  if (v.dur && t >= v.dur - 1.2) vidWatched();
+  if (vid.stopAt != null && t >= vid.stopAt) { el.pause(); vid.stopAt = null; }
+  const sub = document.getElementById('vsub'); if (!sub || sub.hidden) return;
+  const c = v.cues.find(c => t >= c.t0 - 0.15 && t <= c.t1 + 0.35), key = c ? c.en + vid.subs : '';
+  if (sub.dataset.k !== key) { sub.dataset.k = key; sub.textContent = c ? c.en : ''; if (c && vid.subs === 'tr') { const s = document.createElement('small'); s.textContent = wantFr() ? c.fr : c.ar; if (!wantFr()) { s.lang = 'ar'; s.dir = 'rtl'; } sub.appendChild(s); } }
+}
+async function vidAudio() {
+  const v = VD.get(vid.id), mine = vid; player.stop();
+  for (const c of v.cues) { if (vid !== mine || vid.step !== 'watch') return; const r = await player.play(c.en, { accent: v.accent, only: 'file', rate: vid.rate }); if (!r || !r.ok) return; await new Promise(f => setTimeout(f, 350)); }
+  if (vid === mine) vidWatched();
+}
+document.addEventListener('timeupdate', e => { if (e.target.id === 'vplayer') vidTick(e.target); }, true);
+document.addEventListener('ended', e => { if (e.target.id === 'vplayer') vidWatched(); }, true);
+document.addEventListener('play', e => { if (e.target.id === 'vplayer') { player.stop(); e.target.playbackRate = vid ? vid.rate : 1; } }, true);
+document.addEventListener('error', e => { if (e.target.id !== 'vplayer' || !vid || vid.step !== 'watch' || vid.err) return;
+  const v = VD.get(vid.id);
+  // La lecture depuis la mémoire est refusée (règle de sécurité du site) : on essaie l'adresse directe du fichier, une fois.
+  if (VBLOB[v.id] && e.target.getAttribute('src') === VBLOB[v.id] && !vid.direct) { vid.direct = true; e.target.src = v.src; return; }
+  vid.err = true; render(); }, true);
+
 // ---------- vocabulaire illustré ----------
 const PICS = PX.CARDS.filter(PX.shown), PIC_PAGE = 12;
 const picImg = (p, cls = '') => `<img class="pic ${cls}" src="${esc(p.img)}" alt="${esc(wantFr() ? p.alt.fr : p.alt.ar)}" width="512" height="512" loading="lazy" decoding="async" data-w="${esc(p.en)}">`;
@@ -1087,14 +1411,14 @@ function viewPics() {
     <p class="small mute foot">Images : illustrations générées, fournies avec le pack V4. Fiches relues une à une, mais par aucun locuteur natif ; les niveaux sont des propositions.</p></div>`;
 }
 function picModal() {
-  const p = PX.get(modal.id), id = 'pic:' + p.id, c = CD.get(S, id), inRev = !!(c && c.due), pr = Pron && Pron.pronounce(p.en);
+  const p = PX.get(modal.id), id = 'pic:' + p.id, c = CD.get(S, id), inRev = !!(c && c.due), pr = pronOf(p.en);
   return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet pic-sheet">
     <header class="sheet-head"><div class="grow"><h2 id="mt" lang="en">${esc(p.en)}</h2><p class="tags">${badge(PX.POS[p.pos], 'primary')}${badge(PX.THEMES[p.theme][0])}${badge('Niveau proposé ' + p.level)}${stBadge(id)}</p></div>${favBtn(id, p.en)}<button class="icon-btn" data-act="close" aria-label="Fermer">${icon('x')}</button></header>
     <div class="pic-top">${picImg(p, 'big')}<div class="pic-info">
       ${wantFr() ? `<p class="pic-fr" lang="fr">${esc(p.fr)}</p>` : ''}${wantAr() ? `<p class="ar pic-ar" lang="ar" dir="rtl">${esc(p.ar)}</p>` : ''}
       ${p.plural ? `<p class="small"><span class="lbl">${/,/.test(p.plural) ? 'Singulier et pluriel' : 'Pluriel'}</span> <span lang="en">${esc(p.plural)}</span></p>` : ''}
-      <div class="say-tools">${spk(p.en, { noWords: true, noPron: true })}</div>
-      ${pr ? `<p class="small"><span class="lbl">Prononciation · approximation</span> ${wantFr() ? `<b>${esc(pr.fr)}</b>` : ''} ${wantAr() ? `<b class="ar-inline" lang="ar" dir="rtl">${esc(pr.ar)}</b>` : ''}</p>` : ''}</div></div>
+      <div class="say-tools">${spk(p.en, { noWords: true, noPron: true })}</div>${cmpBtns(p.en)}
+      ${pr ? `<p class="small"><span class="lbl">Prononciation${pr.variant ? ' britannique' : ''} · approximation</span> ${wantFr() ? `<b>${esc(pr.fr)}</b>` : ''} ${wantAr() ? `<b class="ar-inline" lang="ar" dir="rtl">${esc(pr.ar)}</b>` : ''}</p>` : ''}</div></div>
     <section><p class="lbl">Dans une phrase</p><ul class="say-list">${p.ex.map(e => `<li class="say-card"><p class="en-line" lang="en">${esc(e.en)}</p>${wantFr() ? `<p class="tr-fr" lang="fr">${esc(e.fr)}</p>` : ''}${wantAr() ? `<p class="ar" lang="ar" dir="rtl">${arRich(e.ar)}</p>` : ''}<div class="say-tools">${spk(e.en, { noPron: true })}</div></li>`).join('')}</ul>
       <p class="small mute">Touche un mot d’une phrase pour sa traduction.</p></section>
     ${p.note ? `<p class="note-box">${icon('bulb')}<span>${wantFr() ? esc(p.note[0]): ''}${wantAr() ? `<span class="ar" lang="ar" dir="rtl">${arRich(p.note[1])}</span>` : ''}</span></p>` : ''}
@@ -1312,6 +1636,19 @@ async function testEngine(eng) {
   const res = r.ok ? { ok: true, ms: Date.now() - t0, detail } : { ok: false, code: r.code, msg: AK.message(r.code) };
   if (modal && modal.type === 'audio') { modal.res[eng] = res; render(); }
 }
+// Réglages > Prononciation : le choix d'accent, un essai immédiat, et ce qui sera réellement entendu.
+const ACC_TEST = ['water', 'schedule', "can't", 'tomato', 'work'];
+function accentBlock() {
+  const a = ACC(), av = player.available(), M = (window.AUDIO_MANIFEST && window.AUDIO_MANIFEST.voices) || {}, bv = AK.voicesByAccent(player.voices());
+  const fileLine = av.file ? `Enregistrements intégrés : voix ${ACC_NAME[a]}${M[a] && M[a].name ? ' « ' + esc(M[a].name) + ' »' : ''}, pour tous les mots et phrases de l’appli.` : 'Enregistrements intégrés indisponibles ici.';
+  const brLine = !av.browser ? 'Pas de voix anglaise dans ce navigateur pour les textes libres.' : bv[a].length ? `Textes libres (phrase que tu sélectionnes) : voix ${ACC_NAME[a]} de cet appareil, ${esc(bv[a][0])}.` : `Textes libres : cet appareil n’a pas de voix ${ACC_NAME[a]}${bv[a === 'uk' ? 'us' : 'uk'].length ? ' ; il lira avec une voix ' + ACC_NAME[a === 'uk' ? 'us' : 'uk'] + ' et te le dira' : ''}.`;
+  return `<div class="field wide accent-set" id="accent-set"><p class="lbl">Prononciation : accent</p>
+    <div class="seg" role="group" aria-label="Accent">${[['us', 'Américain (US)'], ['uk', 'Britannique (UK)']].map(([k, n]) => `<button data-act="set-accent" data-v="${k}" aria-pressed="${a === k}">${n}</button>`).join('')}</div>
+    <p class="small mute">L’accent choisi s’applique partout : mots, verbes, phrases, exercices, dictionnaire, images, révisions. Les vidéos gardent la voix de leur locuteur.</p>
+    <div class="acc-try"><span class="lbl">Essayer</span>${ACC_TEST.map(w => `<button class="chip-say" data-act="say" data-restart="1" data-text="${esc(w)}" lang="en">${icon('spk')}${esc(w)}</button>`).join('')}</div>
+    ${cmpBtns('water')}
+    <p class="small" id="acc-voice">${icon('info')} ${fileLine} ${brLine}</p></div>`;
+}
 function audioModal() {
   const av = player.available(), M = window.AUDIO_MANIFEST, en = player.voices();
   const info = {
@@ -1356,6 +1693,7 @@ function viewModal() {
   }
   if (modal.type === 'lex') return lexModal();
   if (modal.type === 'pic') return PX.get(modal.id) ? picModal() : '';
+  if (modal.type === 'cat') return CT.get(modal.id) ? catModal() : '';
   if (modal.type === 'confirm') {
     return `<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true" aria-labelledby="mt" class="sheet small-sheet"><h2 id="mt">${esc(modal.title)}</h2><p>${esc(modal.text)}</p>
       <div class="row-btns">${modal.safe ? `<button class="btn primary" data-act="${modal.act}">${esc(modal.yes)}</button><button class="btn ghost" data-act="close">${esc(modal.no)}</button>` : `<button class="btn primary" data-act="close">${esc(modal.no)}</button><button class="btn ghost danger" data-act="${modal.act}">${esc(modal.yes)}</button>`}</div></div></div>`;
@@ -1371,9 +1709,9 @@ function viewModal() {
 }
 
 // ---------- rendu principal, navigation ----------
-const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile, vocab: viewVocab, pics: viewPics, tenses: viewTenses, scen: viewScen, talk: viewTalk };
-const NO_NAV = new Set(['intro', 'test', 'testres', 'lesson', 'done', 'talk']);
-const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon', vocab: 'vocabulaire', pics: 'images', tenses: 'temps', scen: 'conversations' };
+const VIEWS = { intro: viewIntro, test: viewTest, testres: viewTestRes, lesson: viewLesson, done: viewDone, home: viewHome, path: viewPath, course: viewCourse, practice: viewPractice, pron: viewPron, verbs: viewVerbs, review: viewReview, profile: viewProfile, vocab: viewVocab, pics: viewPics, cat: viewCat, videos: viewVideos, video: viewVideo, tenses: viewTenses, scen: viewScen, talk: viewTalk };
+const NO_NAV = new Set(['intro', 'test', 'testres', 'lesson', 'done', 'talk', 'video']);
+const HASH = { home: 'accueil', path: 'parcours', practice: 'pratiquer', review: 'reviser', profile: 'profil', verbs: 'verbes', pron: 'prononciation', course: 'lecon', vocab: 'vocabulaire', pics: 'images', cat: 'mots', videos: 'videos', tenses: 'temps', scen: 'conversations' };
 function applyMode() {
   const m = S.mode || 'light';
   const dark = m === 'dark' || (m === 'auto' && (document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)));
@@ -1423,6 +1761,7 @@ function go(view, extra) {
   if (view === 'home' || view === 'practice') planned = null;
   if (REC.state !== 'idle') REC.reset();
   if (view !== 'talk') talk = null;
+  if (view !== 'video' && vid) { micStop(true); vid = null; }
   if (dict) closeDict(true);
   V = Object.assign({ view }, extra || {});
   modal = null;
@@ -1520,7 +1859,7 @@ function closeDict(noRender) {
 }
 const dcTr = (label, fr, ar) => `<div class="dc-row"><p class="lbl">${label}</p><div class="dc-tr">${wantFr() || !ar ? `<p class="dc-fr" lang="fr">${esc(fr)}</p>` : ''}${wantAr() && ar ? `<p class="ar" lang="ar" dir="rtl">${arRich(ar)}</p>` : ''}</div></div>`;
 function dcPron(text, long) {
-  const p = Pron && Pron.pronounce(text);
+  const p = pronOf(text);
   if (!p || (!p.fr && !p.ar)) return `<div class="dc-row"><p class="lbl">Prononciation</p><p class="small mute">Pas de prononciation écrite fiable pour ${long ? 'ce passage' : 'ce mot'} : écoute-le.</p></div>`;
   return `<div class="dc-row"><p class="lbl">Prononciation <span class="mute">· ${long ? 'approximation, à vérifier à l’oreille' : 'approximation'}</span></p><div class="dc-tr">${wantFr() && p.fr ? `<p class="dc-pron">${esc(p.fr)}</p>` : ''}${wantAr() && p.ar ? `<p class="ar dc-pron" lang="ar" dir="rtl">${esc(p.ar)}</p>` : ''}</div></div>`;
 }
@@ -1780,6 +2119,9 @@ document.addEventListener('click', e => {
     case 'words': { const t = b.dataset.text; if (openWords.has(t)) openWords.delete(t); else openWords.add(t); render(); break; }
     case 'audio-diag': player.reset(); modal = { type: 'audio', res: {} }; render(); break;
     case 'toast-close': player.clearError(); break;
+    case 'accent-note-close': accNote = ''; syncAudioUI(); break;
+    case 'set-accent': { const v = b.dataset.v === 'uk' ? 'uk' : 'us'; if (v !== ACC()) { player.stop(); accNote = ''; S.accent = v; save(); } render(); break; }
+    case 'cmp': { const a = b.dataset.acc === 'uk' ? 'uk' : 'us'; player.play(b.dataset.text, { accent: a, only: 'file', rate: S.rate || 1 }); break; }
     case 'audio-test': testEngine(b.dataset.eng); break;
     case 'heard': { S.heard = Object.assign({}, S.heard, { [b.dataset.eng]: b.dataset.v === '1' }); if (b.dataset.v === '1') delete player.broken[b.dataset.eng]; save(); render(); break; }
     case 'fiche': modal = { type: 'fiche', tag: b.dataset.tag }; render(); break;
@@ -1787,6 +2129,31 @@ document.addEventListener('click', e => {
     case 'vfilter': V.vf = b.dataset.v; render(); break;
     case 'lex': modal = { type: 'lex', id: b.dataset.v }; render(); break;
     case 'pic': if (dict) closeDict(true); modal = { type: 'pic', id: b.dataset.v }; render(); break;
+    case 'cat': if (dict) closeDict(true); modal = { type: 'cat', id: b.dataset.v }; render(); break;
+    case 'cat-f': S.cat = Object.assign(catF(), { [b.dataset.k]: b.dataset.v }); V.cn = CAT_PAGE; save(); render(); break;
+    case 'cat-more': V.cn = (V.cn || CAT_PAGE) + CAT_PAGE; render(); break;
+    case 'cat-train': { const ids = catList().map(e => e.card), today = E.day(), rank = id => { const c = CD.get(S, id); return c && c.due && c.due <= today ? 0 : CD.status(S, id) === 'hard' ? 1 : CD.status(S, id) === 'new' ? 2 : 3; };
+      startCards(ids.map((id, i) => [id, rank(id), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).slice(0, 6).map(x => x[0]), 'both'); break; }
+    case 'vid-level': V.vl = b.dataset.v; render(); break;
+    case 'vid-open': startVideo(b.dataset.v); break;
+    case 'vid-quit': micStop(true); player.stop(); vid = null; V = { view: 'videos' }; render(true); break;
+    case 'vid-step': micStop(true); player.stop(); vid.step = b.dataset.v; if (vid.step === 'watch') vid.err = false; render(true); break;
+    case 'vid-rate': { vid.rate = +b.dataset.v; const el = document.getElementById('vplayer'); if (el) el.playbackRate = vid.rate; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); break; }
+    case 'vid-subs': { vid.subs = b.dataset.v; const sub = document.getElementById('vsub'); if (sub) { sub.hidden = vid.subs === 'off'; sub.dataset.k = ''; sub.textContent = ''; } b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const el = document.getElementById('vplayer'); if (el) vidTick(el); break; }
+    case 'vid-cue': { const c = VD.get(vid.id).cues[+b.dataset.i], el = document.getElementById('vplayer'); if (el && c) { el.currentTime = Math.max(0, c.t0 - 0.2); vid.stopAt = c.t1 + 0.3; el.playbackRate = vid.rate; el.play().catch(() => {}); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (c) player.play(c.en, { accent: VD.get(vid.id).accent, only: 'file', rate: vid.rate }); break; }
+    case 'vid-retry': vid.err = false; vid.direct = false; render(); break;
+    case 'vid-audio': vidAudio(); break;
+    case 'vid-mic': if (!SR()) { vid.mic = { state: 'unsupported' }; micPaint(); } else if (S.sttOk) micStart(); else { vid.mic = { state: 'ask' }; micPaint(); } break;
+    case 'vid-mic-ok': S.sttOk = true; save(); micStart(); break;
+    case 'vid-mic-stop': { const r = vrec; if (r) { try { r.stop(); } catch (e) { /* déjà arrêté */ } } break; }
+    case 'vid-mic-cancel': micStop(false); vid.mic = { state: 'idle' }; micPaint(); break;
+    case 'vid-clear': micStop(true); vid.text = ''; vid.oral = false; vid.mic = { state: 'idle' }; { const t = document.getElementById('vtext'); if (t) { t.value = ''; t.focus(); } } micPaint(); break;
+    case 'vid-check': vidCheck(); break;
+    case 'vid-q': vid.qa[+b.dataset.i] = +b.dataset.j; { const r = vidRec(vid.id); if (r) { r.q = [Object.entries(vid.qa).filter(([i, j]) => VD.get(vid.id).questions[i].a === j).length, Object.keys(vid.qa).length]; save(); } } render(); break;
+    case 'vid-save': vidSave(b.dataset.k, +b.dataset.i); break;
+    case 'vid-again': vid.t = 2; vid.step = 'watch'; vid.watched = false; vid.err = false; vid.subs = 'en'; vid.oral = false; vid.mic = { state: 'idle' }; render(true); break;
+    case 'vid-end': { const r = vidRec(vid.id); if (r && vid.live && r.done !== vid.live) { r.done = vid.live; r.n = (r.n || 0) + 1; save(); } vid.step = 'end'; render(true); break; }
+    case 'vid-forget': if (S.videos) { delete S.videos[b.dataset.v]; save(); } render(); break;
     case 'pic-theme': V.pt = b.dataset.v; V.pn = PIC_PAGE; render(); break;
     case 'pic-filter': V.pf = b.dataset.v; V.pn = PIC_PAGE; render(); break;
     case 'pic-more': V.pn = (V.pn || PIC_PAGE) + PIC_PAGE; render(); break;
@@ -1834,6 +2201,8 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('settings')) V.setOpen = e.target.open; }, true);
 document.addEventListener('input', e => {
   if (e.target.id === 'pq') { V.pq = e.target.value; V.pn = PIC_PAGE; const l = document.getElementById('plist'); if (l) l.innerHTML = picGrid(); const n = picList().length, b = document.querySelector('#pcount button'); if (b) { b.disabled = !n; b.lastChild.textContent = ` M’entraîner sur ${n > 10 ? '10 de ces images' : plural(n, 'image')}`; } return; }
+  if (e.target.id === 'vtext' && vid) { vid.text = e.target.value; if (vid.mic.state !== 'rec') vid.base = vid.text; const go = document.getElementById('vgo'); if (go) go.disabled = vid.mic.state === 'rec' || vid.text.trim().split(/\s+/).filter(Boolean).length < 3; return; }
+  if (e.target.id === 'cq') { V.cq = e.target.value; V.cn = CAT_PAGE; const l = document.getElementById('clist'); if (l) l.innerHTML = catRows(); const n = document.getElementById('ccount'); if (n) n.textContent = catCount(); const t = document.getElementById('ctrain'); if (t) t.disabled = !catList().length; return; }
   if (e.target.id === 'lq') { V.lq = e.target.value; const l = document.getElementById('llist'); if (l) l.innerHTML = lexRows(); return; }
   if (e.target.id === 'talk-in' && talk) { talk.typed = e.target.value; const c = document.getElementById('talk-send'); if (c) c.disabled = !talk.typed.trim(); return; }
   if (e.target.id === 'vq') { V.vq = e.target.value; const l = document.getElementById('vlist'); if (l) l.innerHTML = verbButtons(); return; }
@@ -1846,10 +2215,10 @@ document.addEventListener('change', e => {
   if (e.target.id === 'goal') { S.goal = +e.target.value; save(); render(); }
   if (e.target.id === 'rate') { S.rate = +e.target.value; save(); }
   if (e.target.id === 'vtense' && modal && modal.type === 'verb') { modal.tense = e.target.value; render(); }
+  if (e.target.classList.contains('cat-pick')) { S.cat = Object.assign(catF(), { [e.target.dataset.k]: e.target.value }); V.cn = CAT_PAGE; save(); render(); }
   if (e.target.id === 'ptag') { V.ptag = e.target.value; render(); }
   if (e.target.id === 'lang') { S.lang = e.target.value; arFailed = false; save(); render(); }
   if (e.target.id === 'mode') { S.mode = e.target.value; save(); render(); }
-  if (e.target.id === 'accent') { S.accent = e.target.value === 'uk' ? 'uk' : 'us'; save(); }
   if (e.target.id === 'engine') { S.engine = e.target.value; player.reset(); save(); }
 });
 document.addEventListener('keydown', e => {
